@@ -1,0 +1,8 @@
+# 정식 공개 전: 검색 엔진 접근 막음. 공개할 때 아래 2줄을 지우고 "Allow: /" 와 Sitemap 줄로 바꿔요.
+User-agent: *
+Disallow: /
+
+# (공개 후) User-agent: *
+# (공개 후) Allow: /
+# (공개 후) Disallow: /account.html
+# (공개 후) Sitemap: https://www.dayflow.ai.kr/sitemap.xml

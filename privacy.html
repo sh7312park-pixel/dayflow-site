@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow"><!-- 정식 공개 전까지 검색 엔진에 안 나오게 (공개할 때 이 줄을 지워요) -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DayFlow 개인정보 처리방침</title>
+<link rel="icon" type="image/png" href="images/favicon-32.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:#1E293B;background:#F6FAF8;line-height:1.8}
+header{background:#fff;border-bottom:1px solid #E0EBE5}.bar{max-width:880px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar a.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:#0E331F;text-decoration:none;margin-right:auto}.bar img{width:32px;height:32px;border-radius:8px}
+.bar a.nav{font-size:13px;color:#52665E;text-decoration:none}.bar a.nav.on{color:#087F5B;font-weight:700}
+main{max-width:880px;margin:24px auto;padding:0 20px 60px}.doc{background:#fff;border:1px solid #D4E5DC;border-radius:16px;padding:28px 30px}
+h1{font-size:26px;margin:0 0 6px;color:#0E331F}h2{font-size:18px;margin:30px 0 8px;color:#0E331F;border-left:5px solid #087F5B;padding-left:10px}
+p{margin:8px 0;word-break:keep-all}ul{margin:6px 0;padding-left:22px}li{margin:3px 0}code{background:#EAF5EF;padding:0 4px;border-radius:4px;font-size:.9em}
+.meta{font-size:12px;color:#64786D;margin-bottom:14px}
+.draftbar{background:#FEF3C7;border:1px solid #F5D77A;color:#7A5200;border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:18px}
+.ph{background:#FFF1A8;border-radius:4px;padding:0 3px}.draft-note{background:#FEF3C7;color:#7A5200;border-radius:4px;padding:0 3px;font-size:.92em}
+blockquote.draft-note{display:block;margin:10px 0;padding:8px 12px;border-left:4px solid #F5B301}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:13px}th{background:#087F5B;color:#fff;text-align:left;padding:7px 9px}td{border:1px solid #D4E5DC;padding:7px 9px;vertical-align:top}tr:nth-child(even) td{background:#F6FAF8}
+footer{max-width:880px;margin:0 auto;padding:0 20px 40px;font-size:12px;color:#64786D}footer a{color:#087F5B}
+@media(max-width:640px){.doc{padding:20px 16px}h1{font-size:22px}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="index.html"><img src="images/logo-emblem.png" alt="">DayFlow</a>
+  <a class="nav" href="terms.html">이용약관 · 환불 규정</a>
+  <a class="nav on" href="privacy.html">개인정보 처리방침</a>
+</div></header>
+<main><div class="doc">
+  <div id="draftbar" class="draftbar" hidden><strong>초안 (시행 전)</strong> — 이 문서는 법률 검토 전 초안이에요. <span class="ph">노란 표시</span>는 사업자 정보 · 가격 등 채워야 할 곳이고, <span class="draft-note">※ 표시</span>는 확인이 필요한 메모예요. 확정되면 이 표시들은 사라져요.</div>
+  <h1>개인정보 처리방침</h1>
+  <div class="meta">문서 버전: <span id="ver"></span></div>
+<p>시행일: <span class="ph">[YYYY-MM-DD]</span></p>
+<p><span class="ph">[사업자명]</span> (이하 "회사")은 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고 관련 고충을 신속히 처리하기 위해 이 방침을 둡니다.</p>
+<h2>1. 처리하는 개인정보 항목과 목적</h2>
+<div class="tw"><table><thead><tr><th>구분</th><th>항목</th><th>목적</th><th>보유 기간</th></tr></thead><tbody><tr><td>회원 가입 · 로그인</td><td>이메일 주소, 비밀번호(암호화되어 저장 — 회사는 원문을 알 수 없음)</td><td>이용자 식별 · 로그인 · 계정 안내</td><td>회원 탈퇴 시까지</td></tr><tr><td>이용 권한(구독) 관리</td><td>계정 식별 값, 구독 등급 · 시작/만료일, 무료 체험 여부</td><td>서비스 이용 권한 확인 · 만료 안내</td><td>회원 탈퇴 시까지 (결제 기록은 법령 보존기간)</td></tr><tr><td>회원 번호 유지 (탈퇴 후 재가입 확인)</td><td>회원 번호(UUID), 이메일 주소를 되돌릴 수 없게 변환한 값(해시), 가입 횟수 · 최초 가입/탈퇴 시각 — 이메일 원문은 탈퇴 시 삭제</td><td>탈퇴 후 다시 가입해도 같은 회원 번호를 이어서 쓰기 위함 · 중복 가입 확인</td><td><strong><span class="ph">[보관 기간 · 법적 근거 확인 필요 — 초안]</span></strong> (회원 탈퇴 후에도 위 기간 동안 보관)</td></tr><tr><td>기기 등록(동시 사용 PC 수 제한)</td><td>기기 식별 값(PC 정보를 해시한 값 — 원본 정보는 수집하지 않음), 최근 접속 시각</td><td>계정 공유 방지 · 동시 사용 기기 수(2대) 제한</td><td>회원 탈퇴 시까지</td></tr><tr><td>결제 (결제 기능 도입 시)</td><td>카드 번호 · 유효기간 등 결제 수단 정보는 결제대행사가 처리하며 <strong>회사는 보관하지 않음</strong>. 회사는 주문번호 · 금액 · 결제일 · 이용 기간 · 환불 내역과, 정기결제(자동결제)를 위한 <strong>결제대행사 발급 자동결제 식별 값(빌링키)</strong> · 가려진 카드번호(앞 6자리와 뒤 일부만 보임) · 카드 종류 코드를 보관</td><td>결제 확인 · 구독 연장 · 자동 갱신 결제 · 환불</td><td>결제 기록: 「전자상거래법」 5년 <span class="ph">[확인 필요]</span> · 자동결제 식별 값: <strong>해지 · 카드 정보 삭제 · 회원 탈퇴 시 즉시 삭제</strong></td></tr><tr><td>결제 약관 동의 기록 · 결제 원장 (결제 기능 도입 시)</td><td>회원 번호, 동의 시각, 동의한 문구의 종류(이용약관 · 개인정보 · 정기결제 · 환불규정) · 버전 · 지문, 선택한 요금제 · 기간 · 금액, <strong>접속 IP · 브라우저 정보(User-Agent)</strong>, 결제 · 실패 · 환불 · 카드 등록/삭제 이력(주문번호 · 결제대행사 거래키 · 금액 · 이용 기간 · 가려진 카드번호 · 영수증 주소 · 사유) — 이름 · 카드번호 원문 · 유효기간 · CVC 는 기록하지 않음</td><td>정기결제 · 환불 정책에 동의했다는 사실과 결제 내역의 증빙 (분쟁 대비 · 법령상 보존)</td><td><strong>각 결제 건의 이용 만료일(또는 환불 · 해지 완료일 중 늦은 날)부터 5년</strong> (갱신 결제마다 새 기록이 생기고 그 기록마다 기간이 따로 정해져요) — 회원 탈퇴 뒤에도 계정과 분리해 보관하고, 기간이 지나면 자동 파기</td></tr><tr><td>서비스 오류 개선 (선택 · 도입 시)</td><td>오류 기록(개인 일정 내용 제외)</td><td>오류 수정</td><td><span class="ph">[기간]</span></td></tr></tbody></table></div>
+<ul><li><strong>자동으로 생성 · 수집되는 정보</strong>: 서비스 이용 및 결제 · 동의 기록 검증 과정에서 IP 주소, 접속 일시, 브라우저 및 OS 버전 정보가 자동으로 생성 · 수집될 수 있습니다. (분쟁 방어를 위한 필수 기록이며, 결제 · 동의 이력과 함께 아래 보유 기간 동안 보관합니다.)</li><li><strong>일정 · 메모 등 이용자가 프로그램에 입력한 내용은 이용자의 PC에만 저장되며, 회사 서버로 전송하지 않습니다.</strong> (일정 클라우드 동기화 기능을 도입하는 경우 이 문장과 항목을 반드시 고쳐야 합니다.)</li></ul>
+<h2>2. 개인정보의 제3자 제공</h2>
+<p>회사는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 법령에 따라 수사기관 등이 적법한 절차로 요청하는 경우는 예외입니다.</p>
+<h2>3. 개인정보 처리의 위탁 · 국외 이전</h2>
+<div class="tw"><table><thead><tr><th>수탁자</th><th>위탁 업무</th><th>이전 국가 · 시기 · 방법</th><th>보유 · 이용 기간</th></tr></thead><tbody><tr><td>Supabase, Inc. (및 그 하위 인프라 사업자)</td><td>회원 인증 · 구독/기기 정보 저장(데이터베이스 · 서버 함수)</td><td><span class="ph">[서버 지역 확인 필요 — 예: 대한민국 외 지역일 경우 국외 이전 고지]</span> / 서비스 이용 시 네트워크로 전송</td><td>회원 탈퇴 또는 위탁 계약 종료 시까지</td></tr><tr><td><span class="ph">[결제대행사 — 토스페이먼츠 · 포트원 등]</span> (결제 도입 시)</td><td>결제 처리</td><td>국내</td><td>법령 보존기간</td></tr><tr><td><span class="ph">[이메일 발송 서비스 — SMTP 사업자]</span></td><td>가입 확인 · 비밀번호 재설정 메일 발송</td><td><span class="ph">[국가]</span></td><td>발송 완료 시까지</td></tr></tbody></table></div>
+<h2>4. 개인정보의 파기</h2>
+<p>보유 기간이 끝나거나 처리 목적이 달성되면 지체 없이 파기합니다. 전자적 파일은 복구할 수 없는 방법으로 삭제하고, 법령에 따라 보존해야 하는 정보는 별도로 분리해 보관한 뒤 기간이 끝나면 파기합니다.</p>
+<p><strong>자동결제 정보의 삭제</strong>: 이용자가 앱의 <span class="ph">[자동 결제 해지]</span>를 하면 이후 갱신 결제가 멈추고, <span class="ph">[카드 정보 삭제]</span>를 하면 결제대행사에 저장된 자동결제 식별 값과 회사 서버의 카드 표시 정보를 삭제합니다. 회원 탈퇴를 하면 계정을 지우기 <strong>전에</strong> 결제대행사의 자동결제 식별 값을 먼저 삭제하며, 삭제하지 못했다면(인터넷 · 서버 문제 · 결제 진행 중) 탈퇴를 진행하지 않고 안내합니다. 결제 내역(거래 기록)과 동의 이력은 계정과 분리된 별도 보관 영역에 위 보유 기간(각 결제 건의 이용 만료일 · 환불/해지 완료일로부터 5년) 동안 보관한 뒤 자동 파기합니다. 회원 탈퇴 시 그 밖의 계정 · 구독 · 기기 · 동기화 정보는 즉시 삭제합니다.</p>
+<p><strong>서버 데이터 삭제 동의 기록</strong>: 이용자가 <span class="ph">[서버 데이터 지우기]</span>를 할 때 동의한 사실(회원 번호 · 동의 시각 · 안내문 버전과 지문 · 지운 줄 수 · 앱 버전)을 서버에 기록합니다. 일정 · 메모 내용과 이메일은 기록하지 않으며, 회원 탈퇴 뒤에도 분쟁 대비를 위해 <span class="ph">[보관 기간 결정 필요]</span>까지 보관합니다.</p>
+<p><strong><span class="ph">[결정함 · 확인 필요]</span> 구독 만료 후 동기화 데이터 보관</strong>: 구독이 끝나 읽기 전용이 된 계정은 이용자가 계정을 삭제하기 전까지 계속 로그인해 볼 수 있습니다(계정은 자동으로 지우지 않음). 다만 서버에 올린 동기화 내용은 <strong>이용자가 안내에 동의한 날로부터 3일 후 자동 삭제</strong>합니다(유료 구독 · 무료 체험 모두 · 이용자 컴퓨터의 일정 · 메모와 백업 파일은 삭제되지 않음). 마지막 구독일(그날 이용하지 못했다면 구독일이 지난 뒤 처음 켜거나 로그인할 때)에 앱에서 이 사실을 안내하고 체크로 동의를 받으며, 동의한 사실(계정 번호 · 마지막 구독일 · 삭제 예정일 · 안내문 버전 · 시각)을 서버에 기록합니다(탈퇴 뒤에도 보관 — 보관 기간 결정 필요). 동의가 없으면 자동으로 삭제하지 않고, 삭제 전에 구독을 갱신하면 삭제하지 않습니다. 회원 탈퇴 시에는 동기화 내용을 즉시 삭제합니다.</p>
+<h2>5. 이용자의 권리</h2>
+<p>이용자는 언제든지 자신의 개인정보를 열람 · 정정 · 삭제 · 처리정지를 요구할 수 있고 회원 탈퇴(동의 철회)를 할 수 있습니다. <span class="ph">[문의 이메일]</span>로 요청하시면 지체 없이 조치합니다.</p>
+<h2>6. 안전성 확보 조치</h2>
+<ul><li>비밀번호는 암호화되어 저장되며, 서버 접근은 권한이 제한된 담당자만 할 수 있습니다.</li><li>프로그램에는 서버 전용 비밀 키를 넣지 않고, 이용 권한 정보는 서버가 서명한 값만 신뢰합니다.</li><li>서버 통신은 암호화(HTTPS)됩니다.</li><li>[그 밖에 실제로 하는 조치를 사실대로 적으세요 — 하지 않는 조치는 적지 마세요]</li></ul>
+<h2>7. 자동으로 수집되는 정보</h2>
+<p>프로그램은 이용 권한 확인을 위해 서버에 접속할 때 기기 식별 값 · 접속 시각이 전송됩니다. 쿠키는 사용하지 않습니다. (분석 · 광고 도구를 도입하면 이 항목을 고쳐야 합니다.)</p>
+<h2>8. 개인정보 보호책임자</h2>
+<p>성명: <span class="ph">[이름]</span> · 연락처: <span class="ph">[이메일 · 전화]</span></p>
+<h2>9. 방침의 변경</h2>
+<p>내용이 바뀌면 시행 7일 전(이용자에게 불리한 변경은 30일 전)에 프로그램 · 홈페이지로 알립니다.</p>
+</div></main>
+<footer>© DayFlow · <a href="index.html">홈으로</a> · <a href="terms.html">이용약관 · 환불 규정</a></footer>
+<script>
+(function () {
+  var C = window.DAYFLOW_CONFIG || {};
+  document.getElementById('ver').textContent = C.legalVersion || '-';
+  if (C.legalDraft === false) { Array.prototype.forEach.call(document.querySelectorAll('.draft-note'), function (e) { e.remove(); }); Array.prototype.forEach.call(document.querySelectorAll('.ph'), function (e) { e.classList.remove('ph'); }); }
+  else document.getElementById('draftbar').hidden = false;
+})();
+</script>
+</body>
+</html>

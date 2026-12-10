@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />  <!-- 정식 공개 전까지 검색 엔진에 안 나오게 (공개할 때 이 줄을 지워요) -->
+  <!-- 메일의 인증 · 재설정 버튼은 "이 주소/?token_hash=…" 로 와요 → 안내 페이지로 넘겨요 -->
+  <script>if (/[?&]token_hash=/.test(location.search) || /[#&]access_token=/.test(location.hash) || /[#&]error_code=/.test(location.hash)) location.replace('account.html' + location.search + location.hash);</script>
+  <script src="config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="바탕화면 달력부터 D-Day, 메모, 세무 마감까지. DayFlow로 하루의 모든 업무를 한곳에서 관리하세요. 가입 후 45일 무료 체험(카드 등록 없음)." />
+  <link rel="canonical" href="https://www.dayflow.ai.kr/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DayFlow" />
+  <meta property="og:title" content="DayFlow — 바탕화면 위에서 끝내는 가장 빠른 일정과 세무 관리" />
+  <meta property="og:description" content="바탕화면 달력 · D-Day · 메모 · 세무 마감. 45일 무료 체험, 카드 등록 없이 시작하세요." />
+  <meta property="og:url" content="https://www.dayflow.ai.kr/" />
+  <meta property="og:image" content="https://www.dayflow.ai.kr/images/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="images/favicon-32.png" />
+  <title>DayFlow — 바탕화면 위에서 끝내는 가장 빠른 일정과 세무 관리</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <style>
+    /* 커스텀 스크롤바 및 미세 애니메이션 */
+    .chalk-border {
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+    }
+    .task-item {
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  
+.df-calendar-cell{background:#2d555b;border:1px solid #416970;border-radius:10px;padding:16px;min-height:245px;color:white;box-shadow:inset 0 0 20px #18383c33}
+.df-day-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:32px;font-weight:600;line-height:1.2}.df-day-header button{font-size:12px;color:#d2e4e7;text-decoration:underline}
+#demo-task-list{display:grid;gap:5px}.df-event{display:flex;align-items:center;gap:6px;min-width:0;background:color-mix(in srgb,var(--event-color) 15%,transparent);border-radius:6px;padding:3px 9px 3px 2px;min-height:34px}.df-stripe{position:relative;flex:0 0 12px;height:28px;border:0;background:transparent;cursor:pointer;border-radius:4px}.df-stripe:before{content:'';position:absolute;left:4px;right:4px;top:3px;bottom:3px;background:var(--event-color);border-radius:2px}.df-stripe:hover{background:#ffffff20}.df-stripe:focus-visible{outline:2px solid white}.df-event-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}.df-done{background:rgba(255,255,255,.06)}.df-done .df-stripe:before{background:#64748B}.df-done .df-event-title{color:#94A3B8;text-decoration:line-through}
+</style>
+<style>
+:root{--df:#087F5B;--ink:#142c25}body{color:var(--ink)}header{box-shadow:0 3px 20px #123b2510} .df-wrap{max-width:1200px;margin:auto;padding-left:28px;padding-right:28px}.df-hero{background:radial-gradient(ellipse at 85% 35%,#d5eee1 0,transparent 58%),#f6faf8;padding:88px 0 76px;overflow:hidden}.df-hero-grid{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:45px}.df-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--df);margin-bottom:24px}.df-hero h1{font-size:clamp(35px,4.2vw,60px);line-height:1.23;letter-spacing:-.065em;font-weight:800;color:var(--ink)}.df-hero h1 em{font-style:normal;color:var(--df)}.df-hero p{font-size:16px;line-height:1.9;color:#52665e;margin:24px 0}.df-actions{display:flex;gap:10px;flex-wrap:wrap}.df-primary,.df-secondary{display:inline-flex;align-items:center;justify-content:center;padding:15px 22px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s}.df-primary{background:var(--df);color:white;box-shadow:0 8px 20px #087f5b25}.df-primary:hover{background:#065d43;transform:translateY(-2px)}.df-secondary{background:white;border:1px solid #cbded4;color:var(--df)}.df-secondary:hover{background:#eaf5ef}.df-note{font-size:12px;color:#60736a;margin-top:18px}.df-product{position:relative;padding:18px 38px 38px 0}.df-window{background:white;border:1px solid #d4e5dc;border-radius:18px;box-shadow:0 28px 65px #164c3024;overflow:hidden}.df-windowbar,.df-windowfoot{display:flex;justify-content:space-between;padding:14px;background:#087f5b;color:white;font-size:12px}.df-windowfoot{background:#f1f7f3;color:#087f5b}.df-calendar{padding:14px}.df-days,.df-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.df-days span{text-align:center;font-size:11px;color:#77877e;padding:8px}.df-dates>div{min-height:59px;border:1px solid #edf2ee;padding:5px;font-size:11px;overflow:hidden}.df-dates small{display:block;background:#eaf5ef;color:#087f5b;font-size:8px;padding:3px;margin-top:4px;border-radius:3px}.df-dates .red,.df-phone-task.red{background:#fff0ed;color:#b83d31}.df-today{background:#eaf5ef}.df-phone{position:absolute;right:0;bottom:26px;width:155px;background:white;border:5px solid #203e33;border-radius:23px;padding:13px 9px;box-shadow:0 14px 35px #163b3040;font-size:12px}.df-phone-top{color:#087f5b;font-weight:800;display:flex;justify-content:space-between;margin-bottom:20px}.df-phone small{display:block;color:#78867e;margin:5px 0 12px}.df-phone-task{background:#eaf5ef;border-left:3px solid #087f5b;margin:7px 0;padding:8px 5px;font-size:9px;border-radius:4px}.df-phone-bottom{font-size:9px;text-align:center;margin-top:24px;color:#087f5b}.df-shot{border-radius:16px;overflow:hidden;border:1px solid #d4e5dc;box-shadow:0 28px 65px #164c3024;background:#1c4a4f}.df-shot img{display:block;width:100%;height:auto}.df-compact{position:absolute;right:0;bottom:26px;width:150px;height:auto;border-radius:14px;box-shadow:0 14px 35px #163b3055;border:2px solid #ffffff55}.df-preview-label{position:absolute;bottom:0;left:0;font-size:11px;color:#64786d}.df-strip{border-block:1px solid #e0ebe5;background:white}.df-strip-grid{display:grid;grid-template-columns:repeat(3,1fr);padding-block:27px;gap:20px}.df-strip-grid b,.df-strip-grid span{display:block}.df-strip-grid b{font-size:16px;margin-bottom:6px}.df-strip-grid span,.df-download p{font-size:12px;color:#65786e}.df-download{display:flex;align-items:center;gap:12px;padding-block:26px;border-bottom:1px solid #e0ebe5}.df-download>div{margin-right:auto}#pricing [id^=price-] .text-2xl{font-size:29px;letter-spacing:-1px}#pricing h3{font-size:16px}#pricing li{line-height:1.65}#pricing button{font-size:13px}section[id]{scroll-margin-top:80px}@media(max-width:800px){.df-hero-grid{grid-template-columns:1fr;gap:25px}.df-hero{padding:48px 0}.df-wrap{padding-inline:20px}.df-strip-grid{grid-template-columns:1fr;gap:16px}.df-download{flex-wrap:wrap}.df-download>div{width:100%}.df-dates>div{min-height:43px}.df-compact{width:104px}.df-product{padding-right:24px}} 
+</style></head>
+<body class="bg-white text-slate-800 font-sans antialiased selection:bg-brand-tint selection:text-brand-dark">
+
+  <!-- ==================== 상단 네비게이션 바 ==================== -->
+  <div id="practice-banner" class="hidden bg-amber-100 text-amber-900 text-xs text-center px-3 py-1.5 font-semibold">⚠ 시험(연습) 서버에 연결된 시안이에요. 여기서 만든 계정은 시험용이에요. 공개 전에 상용 서버로 바꿔야 해요.</div>
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- 브랜드 로고 -->
+      <a href="#" class="flex items-center gap-2.5 group shrink-0">
+        <img src="images/logo-emblem.png" alt="DayFlow 로고" width="40" height="40" class="w-10 h-10 rounded-xl shadow-sm group-hover:scale-105 transition-transform" />
+        <div>
+          <span class="text-xl font-extrabold tracking-tight text-brand-dark">DayFlow</span>
+        </div>
+      </a>
+
+      <!-- 중앙 메뉴 -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#screens" class="hover:text-brand transition-colors">화면 둘러보기</a>
+        <a href="#interactive-demo" class="hover:text-brand transition-colors">핵심 기능 체험</a>
+        <a href="#versions" class="hover:text-brand transition-colors">일반·세무 비교</a>
+        <a href="#pricing" class="hover:text-brand transition-colors">요금제</a>
+        <a href="#faq" class="hover:text-brand transition-colors">자주 묻는 질문</a>
+        <a href="#support" class="hover:text-brand transition-colors">문의하기</a>
+      </nav>
+
+      <!-- 우측: 로그인 · 회원가입 (프로그램과 같은 DayFlow 계정) -->
+      <div id="nav-auth-out" class="flex items-center gap-2">
+        <button onclick="openAuthModal('login')" class="px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-brand rounded-xl hover:bg-slate-100 transition-colors">로그인</button>
+        <button onclick="openAuthModal('signup')" class="px-4 py-2 text-sm font-bold text-white bg-brand hover:bg-brand-medium rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+          <span>회원가입</span>
+          <span class="hidden sm:inline-block text-[11px] px-1.5 py-0.5 rounded-md bg-chalk-yellow text-brand-dark font-extrabold">45일 무료</span>
+        </button>
+      </div>
+      <div id="nav-auth-in" class="hidden items-center gap-2.5">
+        <button onclick="openAccountModal()" class="hidden sm:flex items-center gap-2 bg-brand-sage border border-brand/20 px-3 py-1.5 rounded-xl hover:bg-brand-tint transition-colors" title="내 계정">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="nav-user-email" class="text-xs font-semibold text-slate-700 max-w-[180px] truncate"></span>
+          <span id="nav-user-plan" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand text-white whitespace-nowrap"></span>
+        </button>
+        <button onclick="dfAuth.logout()" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-red-600 bg-slate-100 hover:bg-red-50 rounded-xl transition-colors">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+<section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 로컬 PC 무료체험 · 월 1,490원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-compact-hero.png" width="360" height="643" alt="DayFlow 간략히 보기: 오늘 하루 카드"><div class="df-preview-label">DayFlow 실제 화면 (샘플 일정으로 만든 그림)</div></div></div></section>
+<section class="df-strip"><div class="df-wrap df-strip-grid"><div><b>한눈에 보는 일정</b><span>바탕화면 위젯 · D-Day · 포스트잇</span></div><div><b>마감까지 꼼꼼하게</b><span>세무 일정 · 급여 · 부가세 계산</span></div><div><b>어디서든 이어지는 업무</b><span>클라우드 요금제 · 모바일 출시 준비 중</span></div></div></section>
+<section id="download" class="df-wrap df-download"><div><b>Windows 10 / 11</b><p>DayFlow v1.1.60 · 설치 안내</p></div><button class="df-secondary" onclick="triggerPcDownload()">Windows 설치 안내 ↓</button><button class="df-secondary" onclick="openStoreModal()">모바일 출시 안내</button></section>
+  <!-- ==================== 실제 화면 둘러보기 ==================== -->
+  <section id="screens" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-8">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand bg-brand-tint px-3 py-1 rounded-full">Screenshots</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3 mb-3">실제 DayFlow 화면을 둘러보세요</h2>
+        <p class="text-sm sm:text-base text-slate-600">샘플 일정으로 만든 실제 프로그램 화면이에요. <span class="font-bold text-brand">세무용</span> 표시가 있는 화면은 세무용에서 쓸 수 있어요.</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2 mb-6" role="tablist" aria-label="화면 종류"><button id="scr-tab-month" role="tab" aria-selected="true" onclick="setScreen('month')" class="scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors bg-brand text-white border-brand">월간</button><button id="scr-tab-week" role="tab" aria-selected="false" onclick="setScreen('week')" class="scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors bg-white text-slate-600 border-slate-200 hover:border-brand">주간</button><button id="scr-tab-list" role="tab" aria-selected="false" onclick="setScreen('list')" class="scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors bg-white text-slate-600 border-slate-200 hover:border-brand">목록</button><button id="scr-tab-editor" role="tab" aria-selected="false" onclick="setScreen('editor')" class="scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors bg-white text-slate-600 border-slate-200 hover:border-brand">일정 입력창</button><button id="scr-tab-compact" role="tab" aria-selected="false" onclick="setScreen('compact')" class="scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors bg-white text-slate-600 border-slate-200 hover:border-brand">간략히 보기</button><button id="scr-tab-tax" role="tab" aria-selected="false" onclick="setScreen('tax')" class="scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors bg-white text-slate-600 border-slate-200 hover:border-brand">세무 일정 <span class='text-[10px] ml-1 px-1.5 py-0.5 rounded bg-chalk-yellow text-brand-dark'>세무용</span></button><button id="scr-tab-salary" role="tab" aria-selected="false" onclick="setScreen('salary')" class="scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors bg-white text-slate-600 border-slate-200 hover:border-brand">급여 계산 <span class='text-[10px] ml-1 px-1.5 py-0.5 rounded bg-chalk-yellow text-brand-dark'>세무용</span></button><button id="scr-tab-agency" role="tab" aria-selected="false" onclick="setScreen('agency')" class="scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors bg-white text-slate-600 border-slate-200 hover:border-brand">관할 기관 찾기 <span class='text-[10px] ml-1 px-1.5 py-0.5 rounded bg-chalk-yellow text-brand-dark'>세무용</span></button></div>
+      <div class="rounded-3xl border border-slate-200 bg-brand-sage/60 p-4 sm:p-6">
+        <div class="flex justify-center"><img id="scr-img" src="images/shot-month.png" width="1170" height="743" alt="" class="rounded-2xl border border-slate-200 shadow-lg max-w-full h-auto" style="max-height:640px;width:auto" loading="lazy"></div>
+        <p id="scr-desc" class="text-center text-sm text-slate-700 mt-4 max-w-2xl mx-auto"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 직접 눌러보는 4대 인터랙티브 액션 모션 ==================== -->
+  <section id="interactive-demo" class="py-16 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand bg-brand-tint px-3 py-1 rounded-full">Interactive Live Demo</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3 mb-4">
+          설치 전에 직접 눌러보고 체감하세요
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          원클릭 일정 완료·취소부터 PC 간 클라우드 동기화, 아침 브리핑, 자연어 빠른 입력까지 웹 데모에서 직접 체험해 보세요.
+        </p>
+      </div>
+
+      <div class="flex justify-center gap-2 mb-8" role="group" aria-label="체험 버전 선택"><button id="demo-general" onclick="setDemoMode('general')" class="df-primary" aria-pressed="true">일반용 체험</button><button id="demo-tax" onclick="setDemoMode('tax')" class="df-secondary" aria-pressed="false">세무용 체험</button></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        <!-- 액션 모션 1: 원클릭 일정 완료·취소 및 자동 정렬 -->
+        <div class="bg-brand-sage rounded-3xl border border-slate-200/90 p-6 sm:p-7 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-brand bg-white px-3 py-1 rounded-full border border-brand/20">
+                ⚡ 액션 01 · 원클릭 완료 및 즉시 취소
+              </span>
+              <span class="text-xs font-medium text-slate-500">지운 일정 30일 보관</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-1.5">세로 띠 클릭 한 번으로 완료·취소 & 자동 정렬</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mb-5">
+              일정 왼쪽의 <strong>분류 색 세로 띠</strong>를 눌러보세요. 회색 취소선으로 바뀌며 칸 맨 아래로 내려가고, 다시 누르면 완료가 취소되어 위로 돌아옵니다.
+            </p>
+
+            <!-- 실제 달력 날짜 칸 스타일 -->
+            <div class="df-calendar-cell">
+              <div class="df-day-header"><span>11 <span style="font-size:22px">🍪</span></span><button onclick="resetDemoTasks()">초기화</button></div>
+              <div id="demo-task-list"></div>
+              <!-- Undo 알림 바 -->
+              <div id="demo-undo-bar" class="hidden mt-3 bg-slate-800 text-white text-xs px-3.5 py-2.5 rounded-xl animate-popIn">
+                <span id="demo-undo-msg">일정 상태가 변경되었습니다.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>✓ 일정 입력창은 2초마다 자동 저장</span>
+            <span class="font-semibold text-brand">직접 클릭해 보세요 ↑</span>
+          </div>
+        </div>
+
+        <!-- 액션 모션 2: PC ↔ 모바일 클라우드 동기화 -->
+        <div class="bg-brand-sage rounded-3xl border border-slate-200/90 p-6 sm:p-7 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-white bg-brand px-3 py-1 rounded-full">
+                🔄 액션 02 · PC ↔ 모바일 클라우드 동기화
+              </span>
+              <span class="text-xs font-bold text-brand">Plus · Tax Prime</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-1.5">두 PC가 따로 고쳐도 합쳐서 보존하는 동기화</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mb-5">
+              PC에서 등록한 일정이 스마트폰에 반영되는 과정을 체험하세요. 모바일 앱은 출시 준비 중입니다.
+            </p>
+
+            <!-- PC <-> Mobile 인터랙티브 뷰 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-inner">
+              <div class="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center">
+                <!-- PC 위젯 (5컬럼) -->
+                <div class="sm:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3">
+                  <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2">
+                    <span>💻 Windows PC 위젯</span>
+                    <span class="text-emerald-600">● 온라인</span>
+                  </div>
+                  <div id="sync-pc-list" class="space-y-1.5 text-xs mb-2.5 min-h-[84px]">
+                    <div class="bg-white p-2 rounded-lg border-l-4 border-amber-500 shadow-xs font-medium text-slate-800">09:00 프로젝트 보고서 제출</div>
+                    <div class="bg-white p-2 rounded-lg border-l-4 border-purple-500 shadow-xs font-medium text-slate-800">14:00 주간 업무 미팅</div>
+                  </div>
+                  <button onclick="triggerCloudSyncDemo()" class="w-full py-2 px-2.5 bg-brand hover:bg-brand-medium text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                    <span>+ PC에서 새 일정 등록</span>
+                  </button>
+                </div>
+
+                <!-- 중앙 동기화 애니메이션 브릿지 (1컬럼) -->
+                <div class="sm:col-span-1 flex sm:flex-col items-center justify-center py-1">
+                  <div id="sync-badge-icon" class="w-8 h-8 rounded-full bg-brand-tint text-brand flex items-center justify-center font-bold text-sm transition-transform duration-500">
+                    ⇄
+                  </div>
+                </div>
+
+                <!-- 스마트폰 앱 화면 (5컬럼) -->
+                <div class="sm:col-span-5 bg-slate-900 text-white rounded-2xl p-3 border-2 border-slate-700">
+                  <div class="flex items-center justify-between text-[10px] text-slate-300 mb-2 pb-1.5 border-b border-slate-700">
+                    <span>📱 DayFlow Mobile</span>
+                    <span id="sync-status-label" class="text-chalk-yellow font-bold">동기화 완료</span>
+                  </div>
+                  <div id="sync-mobile-list" class="space-y-1.5 text-xs min-h-[84px]">
+                    <div class="bg-slate-800 p-2 rounded-lg border-l-4 border-amber-400 text-slate-100">09:00 프로젝트 보고서 제출</div>
+                    <div class="bg-slate-800 p-2 rounded-lg border-l-4 border-purple-400 text-slate-100">14:00 주간 업무 미팅</div>
+                  </div>
+                  <div class="mt-2.5 text-[10px] text-center text-emerald-300 bg-emerald-950/80 py-1 rounded">
+                    ✓ 양쪽 변경을 합쳐서 보존
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-500">
+            <span>월 +1,000원으로 클라우드 동기화 · 모바일 앱 출시 준비 중</span>
+            <a href="#pricing" class="font-bold text-brand hover:underline">동기화 요금제 보기 →</a>
+          </div>
+        </div>
+
+        <!-- 액션 모션 3: 오늘의 아침 브리핑 카드 -->
+        <div class="bg-brand-sage rounded-3xl border border-slate-200/90 p-6 sm:p-7 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-brand bg-white px-3 py-1 rounded-full border border-brand/20">
+                ☀️ 액션 03 · 오늘의 아침 브리핑
+              </span>
+              <!-- 일반/세무 브리핑 전환 버튼 -->
+              <div class="inline-flex rounded-lg bg-white p-0.5 border border-slate-200 text-xs">
+                <button id="briefing-tab-tax" onclick="switchBriefingMode('tax')" class="px-2.5 py-1 rounded-md font-bold bg-brand text-white transition-colors">세무용</button>
+                <button id="briefing-tab-general" onclick="switchBriefingMode('general')" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-brand transition-colors">일반용</button>
+              </div>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-1.5">PC를 켜는 순간, 오늘 할 일과 마감을 한 창에</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mb-5">
+              하루 처음 프로그램을 켤 때 <strong>마감(빨강) · 중요(주황) · 예정(파랑) · 완료(녹색)</strong> 순으로 자동 정리된 브리핑과 날씨를 보여줍니다.
+            </p>
+
+            <!-- 아침 브리핑 모형 카드 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-inner space-y-2.5">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div class="text-sm font-extrabold text-slate-900">🌅 오늘의 아침 브리핑 <span class="text-xs font-normal text-slate-400 ml-1">12월 10일 (목)</span></div>
+                <span class="text-xs font-semibold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full">☀️ 서울 4°C · 맑음</span>
+              </div>
+
+              <div id="briefing-content" class="space-y-2 text-xs">
+                <!-- JS로 일반용/세무용 전환 렌더링 -->
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-500">
+            <span>새 달 첫 실행 때 지난달 돌아보기</span>
+            <span class="font-semibold text-brand">D-Day 사이드바 연동</span>
+          </div>
+        </div>
+
+        <!-- 액션 모션 4: Ctrl+Alt+N 자연어 빠른 일정 추가 -->
+        <div class="bg-brand-sage rounded-3xl border border-slate-200/90 p-6 sm:p-7 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-brand bg-white px-3 py-1 rounded-full border border-brand/20">
+                ⌨️ 액션 04 · 단축키 자연어 빠른 등록
+              </span>
+              <kbd class="px-2 py-1 text-[11px] font-bold text-slate-700 bg-white border border-slate-300 rounded-md shadow-2xs">Ctrl + Alt + N</kbd>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-1.5">말하듯 입력하면 날짜와 시각을 자동 인식</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mb-5">
+              어떤 프로그램을 작업 중이든 <code class="bg-white px-1.5 py-0.5 rounded border text-brand font-bold">Ctrl+Alt+N</code>을 눌러 입력해 보세요. 날짜와 시간을 알아서 캘린더에 꽂아줍니다.
+            </p>
+
+            <!-- 자연어 입력 시뮬레이터 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-inner">
+              <!-- 예시 문구 칩 -->
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <button onclick="setNlInput('다음 주 화요일 3시 거래처 미팅')" class="text-[11px] bg-slate-100 hover:bg-brand-tint hover:text-brand text-slate-700 px-2.5 py-1 rounded-lg font-medium transition-colors">
+                  "다음 주 화요일 3시 거래처 미팅"
+                </button>
+                <button onclick="setNlInput('내일 오전 10시 병원 예약')" class="text-[11px] bg-slate-100 hover:bg-brand-tint hover:text-brand text-slate-700 px-2.5 py-1 rounded-lg font-medium transition-colors">
+                  "내일 오전 10시 병원 예약"
+                </button>
+              </div>
+
+              <div class="flex gap-2 mb-3">
+                <input id="nl-input" type="text" value="다음 주 화요일 3시 거래처 미팅" class="flex-1 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" placeholder="예: 모레 오후 2시 반 친구 약속" />
+                <button onclick="parseNaturalLanguage()" class="px-4 py-2.5 bg-brand hover:bg-brand-medium text-white text-xs sm:text-sm font-bold rounded-xl shrink-0 transition-colors">
+                  Enter 등록
+                </button>
+              </div>
+
+              <!-- 파싱 결과 출력 박스 -->
+              <div id="nl-result-box" class="bg-brand-sage/80 border border-brand/20 rounded-xl p-3 text-xs flex items-center justify-between">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded bg-brand text-white font-bold text-[10px] mr-1.5">자동 인식 완료</span>
+                  <span id="nl-parsed-date" class="font-bold text-brand-dark">12/15(화) 15:00</span>
+                  <span id="nl-parsed-title" class="text-slate-700 ml-1.5 font-medium">거래처 미팅</span>
+                </div>
+                <span class="text-emerald-700 font-bold">✓ 등록 결과 예시</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-500">
+            <span>여러 줄 붙여넣기 시 줄마다 일정으로 자동 분리</span>
+            <span class="font-semibold text-brand">Ctrl+Alt+D 달력 숨기기/열기</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 직무별 맞춤 버전 비교 (일반용 vs 세무용) ==================== -->
+  <section id="versions" class="py-16 sm:py-24 bg-brand-sage/60 border-y border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand bg-white px-3 py-1 rounded-full border border-brand/20">Tailored Editions</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3 mb-4">
+          내 업무에 딱 맞는 버전을 선택하세요
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          깔끔한 일정·메모 관리가 필요한 <strong>일반용</strong>과 신고 기한·급여·부가세 계산까지 품은 <strong>세무용</strong>을 모두 제공합니다.
+        </p>
+
+        <!-- 버전 전환 탭 -->
+        <div class="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs mt-6">
+          <button id="ver-btn-tax" onclick="switchVersionTab('tax')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand text-white transition-all">
+            세무용 (Tax / Tax Prime)
+          </button>
+          <button id="ver-btn-general" onclick="switchVersionTab('general')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-brand transition-all">
+            일반용 (Starter / Plus)
+          </button>
+        </div>
+      </div>
+
+      <!-- 버전 상세 패널 -->
+      <div id="version-panel" class="max-w-5xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-md">
+        <!-- JS로 렌더링됨 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 구독 요금제 (월 구독 / 연간 구독 2개월 무료) ==================== -->
+  <section id="pricing" class="py-16 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-8">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand bg-brand-tint px-3 py-1 rounded-full">Pricing Plans</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3 mb-3">
+          내 업무에 맞는 요금제로 시작하세요
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          가입 후 <strong>45일간 무료 체험</strong> 후 원하는 요금제를 선택하세요. 체험이 끝나도 <strong>내 PC의 일정·메모는 삭제되지 않고</strong> <strong>읽기 전용(조회·백업·내보내기)</strong>으로 유지됩니다. 구독은 설치한 DayFlow 프로그램에서 진행해요.
+        </p>
+
+        <!-- 월 구독 / 연간 구독 토글 스위치 (첨부 이미지 UI 재현) -->
+        <div class="mt-7 flex flex-col items-center gap-3">
+          <div class="inline-flex items-center p-1 rounded-2xl bg-brand-sage border border-brand/15">
+            <button id="billing-monthly-btn" onclick="setBillingCycle('monthly')" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-brand text-white shadow-xs transition-all">
+              월 구독
+            </button>
+            <button id="billing-yearly-btn" onclick="setBillingCycle('yearly')" class="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:text-brand transition-all flex items-center gap-1.5">
+              <span>연간 구독</span>
+              <span class="text-[11px] bg-chalk-yellow text-brand-dark px-2 py-0.5 rounded-full font-extrabold">2개월 무료 · 약 17% 할인</span>
+            </button>
+          </div>
+
+          <!-- 연간 구독 선택 시 나타나는 강조 띠 -->
+          <div id="yearly-promo-banner" class="hidden items-center gap-2 bg-brand-sage border border-brand/25 px-4 py-2 rounded-xl text-xs sm:text-sm text-slate-700 animate-popIn">
+            <span class="bg-brand text-white font-bold px-2.5 py-0.5 rounded-lg text-xs">10개월 요금</span>
+            <span>으로 <strong>12개월 이용</strong> (연간 결제 시 2개월 무료 혜택 자동 적용)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4개 요금제 카드 그리드 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto mt-8">
+        
+        <!-- 1. DayFlow Starter -->
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-brand/40 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold text-slate-900">DayFlow Starter</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">일반 · 로컬</span>
+            </div>
+            <div id="price-starter" class="mb-4">
+              <div class="text-2xl font-extrabold text-slate-900">월 1,490원</div>
+              <div class="text-xs text-slate-400 mt-1">매월 자동 결제</div>
+            </div>
+            <p class="text-xs text-slate-600 pb-4 mb-4 border-b border-slate-100">
+              일정 · 메모 · D-Day · 포스트잇 · 일반/환율 계산기 (이 PC에 저장)
+            </p>
+            <ul class="space-y-2.5 text-xs text-slate-700 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 바탕화면 위젯 달력 & 투명도 조절</li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> Ctrl+Alt+N 자연어 빠른 등록</li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 일반 계산기 & 환율 계산기</li>
+              <li class="flex items-center gap-2 text-slate-400"><span>—</span> 모바일 앱 동기화 미포함</li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('DayFlow Starter')" class="w-full py-3 rounded-xl border border-slate-300 hover:border-brand hover:text-brand font-bold text-xs transition-colors">
+            구독하기
+          </button>
+        </div>
+
+        <!-- 2. DayFlow Plus (인기 동기화) -->
+        <div class="rounded-3xl border-2 border-brand bg-brand-sage/50 p-6 flex flex-col justify-between shadow-md relative">
+          <span class="absolute -top-3 right-5 bg-brand text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-xs">
+            일반 추천 · 동기화
+          </span>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold text-brand-dark">DayFlow Plus</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-tint text-brand">PC + 모바일</span>
+            </div>
+            <div id="price-plus" class="mb-4">
+              <div class="text-2xl font-extrabold text-brand-dark">월 2,490원</div>
+              <div class="text-xs text-brand font-medium mt-1">단돈 +1,000원으로 클라우드 연동</div>
+            </div>
+            <p class="text-xs text-slate-700 pb-4 mb-4 border-b border-brand/15 font-medium">
+              Starter 전체 기능 + 일정 · 메모 클라우드 동기화
+            </p>
+            <ul class="space-y-2.5 text-xs text-slate-800 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <strong>DayFlow Starter 모든 기능 포함</strong></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <strong>모바일 앱 연동 (앱 출시 준비 중)</strong></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 사무실·집 여러 PC의 변경을 합쳐서 보존</li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 동기화 직전 자동 백업</li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('DayFlow Plus')" class="w-full py-3 rounded-xl bg-brand hover:bg-brand-medium text-white font-bold text-xs shadow-sm transition-colors">
+            Plus 구독하기
+          </button>
+        </div>
+
+        <!-- 3. DayFlow Tax -->
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-brand/40 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold text-slate-900">DayFlow Tax</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">세무 · 로컬</span>
+            </div>
+            <div id="price-tax" class="mb-4">
+              <div class="text-2xl font-extrabold text-slate-900">월 1,990원</div>
+              <div class="text-xs text-slate-400 mt-1">매월 자동 결제</div>
+            </div>
+            <p class="text-xs text-slate-600 pb-4 mb-4 border-b border-slate-100">
+              세무 일정 · 부가세/급여 계산기 · 급여대장 · 관할 찾기 (이 PC에 저장)
+            </p>
+            <ul class="space-y-2.5 text-xs text-slate-700 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 부가세·원천세·법인세 자동 이월 캘린더</li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 전표 누적 부가세 & 4대보험 급여 계산기</li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 급여명세서 PDF & 급여대장 엑셀 출력</li>
+              <li class="flex items-center gap-2 text-slate-400"><span>—</span> 모바일 앱 동기화 미포함</li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('DayFlow Tax')" class="w-full py-3 rounded-xl border border-slate-300 hover:border-brand hover:text-brand font-bold text-xs transition-colors">
+            구독하기
+          </button>
+        </div>
+
+        <!-- 4. DayFlow Tax Prime (세무 최고 인기) -->
+        <div class="rounded-3xl border-2 border-brand bg-brand-sage/50 p-6 flex flex-col justify-between shadow-md relative">
+          <span class="absolute -top-3 right-5 bg-chalk-yellow text-brand-dark text-[11px] font-extrabold px-3 py-1 rounded-full shadow-xs">
+            세무 실무 추천
+          </span>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold text-brand-dark">DayFlow Tax Prime</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand text-white">세무 + 동기화</span>
+            </div>
+            <div id="price-tax-prime" class="mb-4">
+              <div class="text-2xl font-extrabold text-brand-dark">월 2,990원</div>
+              <div class="text-xs text-brand font-medium mt-1">세무 전 기능 + 클라우드 동기화</div>
+            </div>
+            <p class="text-xs text-slate-700 pb-4 mb-4 border-b border-brand/15 font-medium">
+              Tax 전체 기능 + 클라우드 동기화
+            </p>
+            <ul class="space-y-2.5 text-xs text-slate-800 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <strong>DayFlow Tax 모든 세무·급여 기능</strong></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <strong>모바일 앱에서 일정 확인 (앱 출시 준비 중)</strong></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 세무 마감 완료 및 규칙 편집 기기 간 동기화</li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 관할 기관 찾기 · 급여명세서 포함 (Tax와 동일)</li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('DayFlow Tax Prime')" class="w-full py-3 rounded-xl bg-brand hover:bg-brand-medium text-white font-bold text-xs shadow-sm transition-colors">
+            Tax Prime 구독하기
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 자주 묻는 질문 (FAQ) ==================== -->
+  <section id="faq" class="py-16 sm:py-24 bg-brand-sage/50 border-t border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand bg-white px-3 py-1 rounded-full border border-brand/20">FAQ</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3 mb-3">자주 묻는 질문</h2>
+        <p class="text-sm text-slate-600">설치부터 45일 무료체험, 동기화, 환불까지 한눈에 확인하세요.</p>
+
+        <!-- 카테고리 필터 -->
+        <div class="flex flex-wrap justify-center gap-2 mt-6">
+          <button onclick="filterFaq('all')" class="faq-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand text-white" data-cat="all">전체</button>
+          <button onclick="filterFaq('trial')" class="faq-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand" data-cat="trial">무료체험 · 설치</button>
+          <button onclick="filterFaq('sync')" class="faq-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand" data-cat="sync">버전 · 모바일 동기화</button>
+          <button onclick="filterFaq('policy')" class="faq-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand" data-cat="policy">결제 · 보안 정책</button>
+        </div>
+      </div>
+
+      <div id="faq-list" class="space-y-3">
+        <!-- JS로 렌더링됨 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. 로그인 연동 1:1 문의 폼 (DB 연동 + 관리자 메일 전송) ==================== -->
+  <section id="support" class="py-16 sm:py-24 bg-white border-t border-slate-200/80">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand bg-brand-tint px-3 py-1 rounded-full">Customer Support</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3 mb-3">문의하기</h2>
+        <p class="text-sm text-slate-600">문의는 <strong>이메일로만</strong> 받아요. 아래 양식을 작성하고 버튼을 누르면 메일 앱이 열리며 내용이 채워집니다. 확인 후 보내신 이메일로 답변드립니다.</p>
+      </div>
+
+      <div class="relative rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-lg overflow-hidden">
+        
+        <!-- 로그인 시 활성화되는 문의 폼 -->
+        <form id="inquiry-form" onsubmit="submitInquiry(event)" class="space-y-5">
+          <div class="bg-brand-sage border border-brand/20 rounded-2xl p-4 text-xs text-slate-600">증상과 함께 <strong>프로그램 버전</strong>(설정 창 아래 "프로그램 정보"에서 확인)과 가능하면 화면 그림을 보내 주시면 더 빨리 도와드릴 수 있어요.</div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">문의 유형 *</label>
+              <select id="inq-category" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand">
+                <option value="설치·실행 오류">설치 · 실행 오류</option>
+                <option value="결제·구독 문의">결제 · 구독 요금제 문의</option>
+                <option value="세무·일반 기능 문의">세무 · 일반 기능 사용법 문의</option>
+                <option value="클라우드 동기화">클라우드 동기화</option>
+                <option value="기타 건의사항">기타 건의사항</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Windows 버전 *</label>
+              <select id="inq-env" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand">
+                <option value="Windows 11 (PC)">Windows 11 (PC)</option>
+                <option value="Windows 10 (PC)">Windows 10 (PC)</option>
+                              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">답변 받을 이메일 *</label>
+            <input id="inq-email" type="email" required placeholder="name@example.com" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" />
+            <p id="inq-email-hint" class="text-[11px] text-slate-500 mt-1">로그인하면 계정 이메일이 자동으로 채워져요.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">문의 제목 *</label>
+            <input id="inq-title" type="text" required placeholder="예: 세무 일정 마감 역산 기능 설정 방법이 궁금합니다." class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">상세 문의 내용 *</label>
+            <textarea id="inq-body" rows="4" required placeholder="증상이나 궁금하신 내용을 자세히 적어 주세요." class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <p class="text-xs text-slate-500">
+              * 문의는 이메일로만 받으며, 자동 답장은 없습니다. 담당자가 확인 후 직접 답변드립니다.
+            </p>
+            <button type="submit" class="px-7 py-3.5 rounded-xl bg-brand hover:bg-brand-medium text-white font-bold text-sm shadow-md transition-all shrink-0">
+              메일로 문의하기
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+<section class="bg-brand-dark text-white text-center py-16 px-5"><h2 class="text-3xl font-extrabold mb-4">오늘부터, 더 여유로운 업무의 시작.</h2><p class="text-emerald-100 mb-7">45일 동안 로컬 PC 기능을 직접 경험해 보세요.</p><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><p class="text-xs text-emerald-100 mt-4">카드 등록 없이 시작</p></section>
+  <!-- ==================== 푸터 ==================== -->
+  <footer class="bg-slate-900 text-slate-400 py-12 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <img src="images/logo-emblem.png" alt="DayFlow 로고" width="32" height="32" class="w-8 h-8 rounded-lg" />
+        <div>
+          <div class="text-white font-bold text-sm">DayFlow (데이플로우)</div>
+          <div class="text-slate-400 mt-0.5">바탕화면 위젯 일정 및 세무 실무 관리 솔루션 · v1.1.60</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-5 text-slate-400">
+        <a href="#interactive-demo" class="hover:text-white">핵심 기능</a>
+        <a href="#versions" class="hover:text-white">일반·세무 비교</a>
+        <a href="#pricing" class="hover:text-white">구독 요금제</a>
+        <a href="#faq" class="hover:text-white">자주 묻는 질문</a>
+        <a href="#support" class="hover:text-white">문의하기</a>
+        <a href="terms.html" class="hover:text-white">이용약관 · 환불 규정</a>
+        <a href="privacy.html" class="hover:text-white">개인정보 처리방침</a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ==================== 가입 · 로그인 창 (프로그램과 같은 DayFlow 계정) ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl animate-popIn relative my-auto">
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold" aria-label="닫기">✕</button>
+      <div class="flex items-center gap-2 mb-4">
+        <img src="images/logo-emblem.png" alt="" width="28" height="28" class="w-7 h-7 rounded-lg" />
+        <span id="auth-title" class="text-sm font-extrabold text-brand-dark">DayFlow 계정</span>
+        <span class="text-[11px] text-slate-500">프로그램과 같은 계정이에요</span>
+      </div>
+      <div id="auth-tabs" class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5">
+        <button id="tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold">회원가입 (45일 무료)</button>
+        <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold">로그인</button>
+      </div>
+
+      <form id="auth-form" onsubmit="dfAuth.submit(event)" class="space-y-3.5" novalidate>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-email">이메일 (로그인 아이디)</label>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" />
+        </div>
+        <div id="row-pw">
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-pw">비밀번호 <span id="pw-hint" class="font-normal text-slate-400">(8자 이상)</span></label>
+          <input id="auth-pw" type="password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" />
+        </div>
+        <div id="row-pw2" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-pw2">비밀번호 한 번 더</label>
+          <input id="auth-pw2" type="password" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" />
+        </div>
+        <div id="row-product" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-product">주로 쓸 버전 (참고용)</label>
+          <select id="auth-product" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand">
+            <option value="TAX">세무용 (세무 일정 · 급여/부가세 계산기)</option>
+            <option value="GENERAL">일반용 (달력 · 메모 · D-Day · 환율 계산기)</option>
+          </select>
+          <p class="text-[11px] text-slate-500 mt-1">실제로 쓸 수 있는 기능은 <strong>설치한 프로그램 종류</strong>를 따라가요. 운영자가 참고하는 값이에요.</p>
+        </div>
+        <div id="row-terms" class="hidden space-y-1.5">
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="agree-terms" type="checkbox" class="rounded text-brand focus:ring-brand" /> <span>[필수] 이용약관에 동의합니다. <a href="terms.html" target="_blank" rel="noopener" class="text-brand underline">보기</a></span></label>
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="agree-privacy" type="checkbox" class="rounded text-brand focus:ring-brand" /> <span>[필수] 개인정보 처리방침에 동의합니다. <a href="privacy.html" target="_blank" rel="noopener" class="text-brand underline">보기</a></span></label>
+        </div>
+
+        <div id="auth-msg" class="hidden text-xs rounded-xl px-3.5 py-2.5 whitespace-pre-line" role="alert"></div>
+
+        <button id="auth-submit" type="submit" class="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-medium disabled:opacity-60 text-white font-bold text-sm shadow-md transition-colors">가입하고 45일 무료체험 시작</button>
+
+        <div id="login-links" class="hidden flex items-center justify-between text-xs">
+          <button type="button" id="link-resend" onclick="dfAuth.resend()" class="text-brand font-semibold hover:underline">인증 메일 다시 받기</button>
+          <button type="button" onclick="dfAuth.reset()" class="text-slate-500 hover:text-brand hover:underline">비밀번호 재설정</button>
+        </div>
+      </form>
+
+      <p class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
+        가입한 날을 포함해 <strong>45일 동안 무료</strong>로 체험해요(카드 등록 없음). 체험 기간은 가입한 날부터 세어져요. 가입 뒤 DayFlow 프로그램을 설치해 같은 계정으로 로그인하면 돼요.
+      </p>
+    </div>
+  </div>
+
+  <!-- 내 계정 -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-popIn">
+      <span class="inline-block px-3 py-1 rounded-full bg-brand-tint text-brand text-xs font-extrabold mb-3">내 계정</span>
+      <div class="space-y-2 text-sm text-slate-700 mb-5">
+        <div class="flex justify-between gap-3"><span class="text-slate-500">이메일</span><strong id="acc-email" class="truncate"></strong></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-500">가입일</span><strong id="acc-created"></strong></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-500">요금제</span><strong id="acc-plan" class="text-right"></strong></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-500">이용 기간</span><strong id="acc-period" class="text-right"></strong></div>
+        <div id="acc-next-row" class="hidden flex justify-between gap-3"><span class="text-slate-500">다음 변경</span><strong id="acc-next" class="text-right"></strong></div>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed bg-brand-sage rounded-xl p-3 mb-5">구독과 결제는 설치한 <strong>DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 진행해요. 여기에 보이는 정보는 읽기만 하는 참고용이에요.</p>
+      <div class="flex gap-2">
+        <button onclick="document.getElementById('account-modal').classList.add('hidden')" class="flex-1 py-3 rounded-xl border border-slate-300 font-bold text-sm">닫기</button>
+        <button onclick="dfAuth.logout()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm">로그아웃</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 2: 범용 안내 메시지 박스 (alert 대체) ==================== -->
+  <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-popIn">
+      <div id="info-modal-badge" class="inline-block px-3 py-1 rounded-full bg-brand-tint text-brand text-xs font-extrabold mb-3">안내</div>
+      <h3 id="info-modal-title" class="text-xl font-extrabold text-slate-900 mb-2">제목</h3>
+      <div id="info-modal-body" class="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2 mb-6">내용</div>
+      <button onclick="closeInfoModal()" class="w-full py-3 rounded-xl bg-brand hover:bg-brand-medium text-white font-bold text-sm transition-colors">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript 인터랙션 로직 ==================== -->
+  <script>
+    // ※ 설정값: 실제 주소가 정해지면 아래에 넣어 주세요 (비어 있으면 안내 창이 대신 떠요)
+    // ── 서버 설정 ── 프로그램과 같은 Supabase 계정을 써요. 공개용(sb_publishable_) 키만 넣는 값이에요 (비밀 키 · service_role 은 절대 넣지 마세요)
+    // ★ 지금은 연습(시험) 서버예요. 상용 서버로 바꾸는 것은 개발자가 "상용 전환"을 정한 뒤에만 해요.
+    const DAYFLOW_SERVER = DAYFLOW_CONFIG.server;   // config.js 에서 읽어요
+    const LEGAL_VERSION = DAYFLOW_CONFIG.legalVersion;
+    const SUPPORT_EMAIL = DAYFLOW_CONFIG.supportEmail;
+    const DOWNLOAD_URL = DAYFLOW_CONFIG.downloadUrl;
+    const APP_VERSION = DAYFLOW_CONFIG.appVersion;
+    let currentBilling = 'monthly';
+
+    // 2. 액션 01: 원클릭 일정 완료·취소 및 자동 정렬 데이터
+    const TAG_COLORS = { '회사': '#A855F7', '개인': '#38BDF8', '세무': '#FB923C' };   // 앱 기본 분류 색 (회사 보라 · 개인 하늘)
+    const taxTasks = [
+      { id: 1, title: '원천세 신고서 최종 검토 및 납부서 출력', tag: '회사', done: false },
+      { id: 2, title: '거래처 월간 결산 자료 메일 발송', tag: '회사', done: false },
+      { id: 3, title: '신규 입사자 4대보험 취득신고', tag: '회사', done: false },
+      { id: 4, title: '오전 팀 주간 일정 브리핑 확인', tag: '개인', done: true }
+    ];
+    const generalTasks = [
+      { id: 1, title: '09:00 주간 업무 회의', tag: '회사', done: false },
+      { id: 2, title: '프로젝트 보고서 제출', tag: '회사', done: false },
+      { id: 3, title: '18:30 운동하기', tag: '개인', done: false },
+      { id: 4, title: '온라인 강의 수강', tag: '개인', done: true }
+    ];
+    let initialTasks = generalTasks;
+    let demoTasks = JSON.parse(JSON.stringify(initialTasks));
+    let lastToggledTaskId = null;
+
+    function renderDemoTasks() {
+      const container = document.getElementById('demo-task-list');
+      if (!container) return;
+
+      // 매뉴얼 규칙: 미완료 일정 상단, 완료한 일정은 맨 아래로 자동 정렬
+      const sorted = [...demoTasks].sort((a, b) => Number(a.done) - Number(b.done));
+
+      container.innerHTML = sorted.map(task => `
+        <div class="df-event ${task.done?'df-done':''}" style="--event-color:${TAG_COLORS[task.tag]||'#38BDF8'}">
+          <button type="button" class="df-stripe" onclick="toggleDemoTask(${task.id})" aria-label="${task.done?'완료 취소':'일정 완료'}" aria-pressed="${task.done}"></button>
+          <span class="df-event-title" title="${task.title}">${task.title}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleDemoTask(id) {
+      const target = demoTasks.find(t => t.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      lastToggledTaskId = id;
+      renderDemoTasks();
+
+      const undoBar = document.getElementById('demo-undo-bar');
+      const undoMsg = document.getElementById('demo-undo-msg');
+      undoMsg.textContent = target.done
+        ? `"${target.title.slice(0, 14)}…" 완료 — 회색으로 바뀌어 칸 맨 아래로 이동했어요. 띠를 다시 누르면 취소돼요.`
+        : `"${target.title.slice(0, 14)}…" 완료가 취소되어 위로 돌아왔어요.`;
+      undoBar.classList.remove('hidden');
+    }
+
+    function resetDemoTasks() {
+      demoTasks = JSON.parse(JSON.stringify(initialTasks));
+      document.getElementById('demo-undo-bar').classList.add('hidden');
+      renderDemoTasks();
+    }
+
+    // 3. 액션 02: PC <-> 모바일 동기화 데모
+    const taxSyncItems = [
+      { title: '16:30 세무서 부가세 경정청구 상담', border: 'border-rose-500', mobileBorder: 'border-rose-400' },
+      { title: '내일 10:00 급여대장 PDF 발송', border: 'border-emerald-500', mobileBorder: 'border-emerald-400' },
+      { title: 'D-3 종합소득세 중간예납 확인', border: 'border-amber-500', mobileBorder: 'border-amber-400' }
+    ];
+    const generalSyncItems = [
+      {title:'16:30 프로젝트 미팅',border:'border-rose-500',mobileBorder:'border-rose-400'},
+      {title:'내일 10:00 병원 예약',border:'border-emerald-500',mobileBorder:'border-emerald-400'},
+      {title:'D-3 여행 준비',border:'border-amber-500',mobileBorder:'border-amber-400'}
+    ];
+    let extraSyncItems = generalSyncItems;
+    let syncIdx = 0, syncGeneration = 0;
+    function setDemoMode(mode) {
+      const tax = mode === 'tax';
+      initialTasks = tax ? taxTasks : generalTasks;
+      resetDemoTasks(); lastToggledTaskId = null;
+      extraSyncItems = tax ? taxSyncItems : generalSyncItems;
+      syncIdx = 0; syncGeneration++;
+      for (const [id,active] of [['demo-general',!tax],['demo-tax',tax]]) {
+        const el=document.getElementById(id); el.className=active?'df-primary':'df-secondary'; el.setAttribute('aria-pressed',String(active));
+      }
+      for (const [id,mobile] of [['sync-pc-list',false],['sync-mobile-list',true]]) {
+        const el=document.getElementById(id); el.replaceChildren();
+        for (const title of [tax?'원천세 신고·납부 마감':'09:00 프로젝트 보고서 제출','14:00 주간 업무 미팅']) {
+          const row=document.createElement('div'); row.className=mobile?'bg-slate-800 p-2 rounded-lg border-l-4 border-emerald-400 text-white':'bg-white p-2 rounded-lg border-l-4 border-emerald-500'; row.textContent=title; el.appendChild(row);
+        }
+      }
+      document.getElementById('sync-status-label').textContent='동기화 완료';
+      document.getElementById('sync-badge-icon').classList.remove('rotate-180','bg-brand','text-white');
+      switchBriefingMode(mode);
+      const examples=tax?['다음 주 화요일 3시 거래처 미팅','내일 오전 10시 부가세 자료 취합']:['다음 주 화요일 3시 팀 미팅','내일 오전 10시 병원 예약'];
+      document.querySelectorAll('#interactive-demo button[onclick^="setNlInput"]').forEach((el,i)=>{el.textContent=examples[i];el.onclick=()=>setNlInput(examples[i]);});
+      setNlInput(examples[0]);
+    }
+
+    function triggerCloudSyncDemo() {
+      const item = extraSyncItems[syncIdx % extraSyncItems.length];
+      syncIdx++;
+
+      const pcList = document.getElementById('sync-pc-list');
+      const mobileList = document.getElementById('sync-mobile-list');
+      const statusLabel = document.getElementById('sync-status-label');
+      const badgeIcon = document.getElementById('sync-badge-icon');
+
+      const pcEl = document.createElement('div');
+      pcEl.className = `bg-white p-2 rounded-lg border-l-4 ${item.border} shadow-xs font-bold text-brand-dark animate-popIn`;
+      pcEl.textContent = item.title;
+      pcList.appendChild(pcEl);
+
+      statusLabel.textContent = '동기화 중...';
+      badgeIcon.classList.add('rotate-180', 'bg-brand', 'text-white');
+
+      const generation = syncGeneration;
+      setTimeout(() => {
+        if (generation !== syncGeneration) return;
+        const mobEl = document.createElement('div');
+        mobEl.className = `bg-emerald-900/70 p-2 rounded-lg border-l-4 ${item.mobileBorder} text-white font-semibold animate-popIn`;
+        mobEl.textContent = item.title;
+        mobileList.appendChild(mobEl);
+
+        statusLabel.textContent = '방금 동기화됨 ✓';
+        badgeIcon.classList.remove('rotate-180', 'bg-brand', 'text-white');
+      }, 450);
+    }
+
+    // 4. 액션 03: 오늘의 아침 브리핑 (세무용 / 일반용 전환)
+    function switchBriefingMode(mode) {
+      const btnTax = document.getElementById('briefing-tab-tax');
+      const btnGen = document.getElementById('briefing-tab-general');
+      const content = document.getElementById('briefing-content');
+
+      if (mode === 'tax') {
+        btnTax.className = 'px-2.5 py-1 rounded-md font-bold bg-brand text-white transition-colors';
+        btnGen.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-brand transition-colors';
+        content.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-red-50 border border-red-200/80 text-red-900 flex items-center justify-between">
+            <span><strong>[마감 D-0]</strong> ◆ 원천세 신고·납부 기한 (홈택스 확인)</span>
+            <span class="font-extrabold text-red-600">오늘 마감</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 flex items-center justify-between">
+            <span><strong>[중요 ★]</strong> (주)한빛상사 급여대장 확정 및 명세서 발행</span>
+            <span class="font-semibold">14:00</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-900 flex items-center justify-between">
+            <span><strong>[예정]</strong> 역삼동 관할 세무서 담당자 통화</span>
+            <span class="font-semibold">16:00</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 flex items-center justify-between">
+            <span><strong>[완료 ✓]</strong> 전월 부가세 전표 합계 검증 완료</span>
+            <span class="text-emerald-700 font-bold">완료</span>
+          </div>
+        `;
+      } else {
+        btnGen.className = 'px-2.5 py-1 rounded-md font-bold bg-brand text-white transition-colors';
+        btnTax.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-brand transition-colors';
+        content.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-red-50 border border-red-200/80 text-red-900 flex items-center justify-between">
+            <span><strong>[마감 D-1]</strong> 4분기 프로젝트 결과 보고서 제출</span>
+            <span class="font-extrabold text-red-600">내일 마감</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 flex items-center justify-between">
+            <span><strong>[중요 ★]</strong> 클라이언트 디자인 시안 최종 피드백</span>
+            <span class="font-semibold">11:30</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-900 flex items-center justify-between">
+            <span><strong>[예정]</strong> 해외 출장 경비 환율 계산 및 정산</span>
+            <span class="font-semibold">15:00</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 flex items-center justify-between">
+            <span><strong>[완료 ✓]</strong> 아침 회의실 예약 및 포스트잇 공유</span>
+            <span class="text-emerald-700 font-bold">완료</span>
+          </div>
+        `;
+      }
+    }
+
+    // 5. 액션 04: 자연어 빠른 일정 추가 시뮬레이터
+    function setNlInput(text) {
+      document.getElementById('nl-input').value = text;
+      parseNaturalLanguage();
+    }
+
+    function parseNaturalLanguage() {
+      const raw = document.getElementById('nl-input').value.trim();
+      if (!raw) return;
+
+      let parsedDate = '12/11(금) 09:00';
+      let title = raw;
+
+      if (raw.includes('다음 주 화요일')) {
+        parsedDate = '12/15(화) 15:00';
+        title = raw.replace(/다음 주 화요일\s*\d*시?\s*(반)?/, '').trim() || '거래처 미팅';
+      } else if (raw.includes('내일')) {
+        parsedDate = raw.includes('10시') ? '12/11(금) 10:00' : '12/11(금) 14:00';
+        title = raw.replace(/내일\s*(오전|오후)?\s*\d*시?\s*(반)?/, '').trim() || '예정 일정';
+      } else if (raw.includes('모레')) {
+        parsedDate = '12/12(토) 14:30';
+        title = raw.replace(/모레\s*(오전|오후)?\s*\d*시?\s*(반)?/, '').trim() || '등록 일정';
+      } else {
+        parsedDate = '12/14(월) 10:00';
+      }
+
+      document.getElementById('nl-parsed-date').textContent = parsedDate;
+      document.getElementById('nl-parsed-title').textContent = title;
+      const box = document.getElementById('nl-result-box');
+      box.classList.remove('animate-popIn');
+      void box.offsetWidth;
+      box.classList.add('animate-popIn');
+    }
+
+    // 6. 직무별 버전 비교 탭 (세무용 vs 일반용)
+    function switchVersionTab(type) {
+      const btnTax = document.getElementById('ver-btn-tax');
+      const btnGen = document.getElementById('ver-btn-general');
+      const panel = document.getElementById('version-panel');
+
+      if (type === 'tax') {
+        btnTax.className = 'px-5 py-2.5 rounded-xl text-sm font-bold bg-brand text-white transition-all';
+        btnGen.className = 'px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-brand transition-all';
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center animate-popIn">
+            <div class="md:col-span-5">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold mb-3">세무사 사무실 · 경리 · 회계 담당자</span>
+              <h3 class="text-2xl font-extrabold text-slate-900 mb-3">신고 기한부터 급여·부가세 계산까지 한 번에</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                일반용의 모든 일정·포스트잇 기능에 세무 실무 전용 도구가 결합된 올인원 버전입니다. 국세기본법 제5조에 따른 휴일 자동 이월까지 완벽 반영합니다.
+              </p>
+              <a href="#pricing" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline">
+                Tax / Tax Prime 요금제 확인하기 →
+              </a>
+            </div>
+            <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-brand-sage border border-brand/15">
+                <div class="font-extrabold text-brand-dark text-sm mb-1">◆ 세무 기한 자동 캘린더</div>
+                <p class="text-xs text-slate-600 leading-relaxed">부가세·원천세·법인세·종소세 기한 자동 표시, 토·일·공휴일 다음 평일 자동 이월 및 연장 반영</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-brand-sage border border-brand/15">
+                <div class="font-extrabold text-brand-dark text-sm mb-1">⏳ 마감 역산 준비 일정 생성</div>
+                <p class="text-xs text-slate-600 leading-relaxed">신고 마감일 기준 "3일 전 자료 준비 · 1일 전 검토" 일정을 영업일 기준으로 앞 날짜에 일괄 생성</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-brand-sage border border-brand/15">
+                <div class="font-extrabold text-brand-dark text-sm mb-1">🧾 급여 계산기 & 급여대장</div>
+                <p class="text-xs text-slate-600 leading-relaxed">4대보험·간이세액표(80/100/120%) 자동 계산, 급여명세서 A4 PDF 및 급여대장 Excel 출력</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-brand-sage border border-brand/15">
+                <div class="font-extrabold text-brand-dark text-sm mb-1">🏛️ 부가세 계산기 & 관할 찾기</div>
+                <p class="text-xs text-slate-600 leading-relaxed">전표 누적 부가세 합계 산출 및 법정동 기반 관할 세무서·4대보험 공단 연락처·팩스 즉시 조회</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        btnGen.className = 'px-5 py-2.5 rounded-xl text-sm font-bold bg-brand text-white transition-all';
+        btnTax.className = 'px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-brand transition-all';
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center animate-popIn">
+            <div class="md:col-span-5">
+              <span class="inline-block px-3 py-1 rounded-full bg-brand-tint text-brand text-xs font-extrabold mb-3">일반 사무직 · 프리랜서 · 개인 일정 관리</span>
+              <h3 class="text-2xl font-extrabold text-slate-900 mb-3">바탕화면과 하나 되는 초경량 업무 위젯</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                무거운 웹 캘린더를 켤 필요 없이 바탕화면 위에서 투명도를 조절해 쓰세요. 체크리스트, 포스트잇, 환율 계산기까지 실무 효율을 높여줍니다.
+              </p>
+              <a href="#pricing" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline">
+                Starter / Plus 요금제 확인하기 →
+              </a>
+            </div>
+            <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-brand-sage border border-brand/15">
+                <div class="font-extrabold text-brand-dark text-sm mb-1">🪟 투명도 조절 & 밝은 화면 보정</div>
+                <p class="text-xs text-slate-600 leading-relaxed">Ctrl+휠로 5%씩 투명도 조절, 밝은 바탕화면에서도 글자가 선명하게 보이는 자동 보정 지원</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-brand-sage border border-brand/15">
+                <div class="font-extrabold text-brand-dark text-sm mb-1">📌 바탕화면 포스트잇 & 보드</div>
+                <p class="text-xs text-slate-600 leading-relaxed">6가지 파스텔 컬러 포스트잇, 날짜 연결, 날짜를 골라 달력 일정으로 보내기</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-brand-sage border border-brand/15">
+                <div class="font-extrabold text-brand-dark text-sm mb-1">💱 일반 & 환율 계산기</div>
+                <p class="text-xs text-slate-600 leading-relaxed">소수점 오차 없는 계산기와 엔·달러·유로·위안 등 기준환율 환산(참고용), 결과를 일정 · 메모에 바로 기록</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-brand-sage border border-brand/15">
+                <div class="font-extrabold text-brand-dark text-sm mb-1">🛡️ 자리 비움 보안 잠금 모드</div>
+                <p class="text-xs text-slate-600 leading-relaxed">집 모드 / 공개장소 암호 잠금 모드 지원으로 사무실·카페에서 자리를 비워도 일정 완벽 보호</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // 7. 월 구독 / 연간 구독 토글 (첨부 이미지 UI 반영)
+    function setBillingCycle(cycle) {
+      currentBilling = cycle;
+      const mBtn = document.getElementById('billing-monthly-btn');
+      const yBtn = document.getElementById('billing-yearly-btn');
+      const banner = document.getElementById('yearly-promo-banner');
+
+      if (cycle === 'yearly') {
+        yBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-bold bg-brand text-white shadow-xs transition-all flex items-center gap-1.5';
+        mBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:text-brand transition-all';
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+
+        document.getElementById('price-starter').innerHTML = `
+          <div class="flex items-center gap-1.5 text-xs text-slate-400">
+            <span class="line-through">정상가 17,880원</span>
+            <span class="bg-brand-tint text-brand font-extrabold px-2 py-0.5 rounded-md">2개월 무료 · 약 17% 할인</span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">연 14,900원</div>
+        `;
+        document.getElementById('price-plus').innerHTML = `
+          <div class="flex items-center gap-1.5 text-xs text-slate-500">
+            <span class="line-through">정상가 29,880원</span>
+            <span class="bg-brand text-white font-extrabold px-2 py-0.5 rounded-md">2개월 무료 · 약 17% 할인</span>
+          </div>
+          <div class="text-2xl font-extrabold text-brand-dark mt-1">연 24,900원</div>
+        `;
+        document.getElementById('price-tax').innerHTML = `
+          <div class="flex items-center gap-1.5 text-xs text-slate-400">
+            <span class="line-through">정상가 23,880원</span>
+            <span class="bg-brand-tint text-brand font-extrabold px-2 py-0.5 rounded-md">2개월 무료 · 약 17% 할인</span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">연 19,900원</div>
+        `;
+        document.getElementById('price-tax-prime').innerHTML = `
+          <div class="flex items-center gap-1.5 text-xs text-slate-500">
+            <span class="line-through">정상가 35,880원</span>
+            <span class="bg-brand text-white font-extrabold px-2 py-0.5 rounded-md">2개월 무료 · 약 17% 할인</span>
+          </div>
+          <div class="text-2xl font-extrabold text-brand-dark mt-1">연 29,900원</div>
+        `;
+      } else {
+        mBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-bold bg-brand text-white shadow-xs transition-all';
+        yBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:text-brand transition-all flex items-center gap-1.5';
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+
+        document.getElementById('price-starter').innerHTML = `
+          <div class="text-2xl font-extrabold text-slate-900">월 1,490원</div>
+          <div class="text-xs text-slate-400 mt-1">일정 · 메모 · D-Day · PC에 저장</div>
+        `;
+        document.getElementById('price-plus').innerHTML = `
+          <div class="text-2xl font-extrabold text-brand-dark">월 2,490원</div>
+          <div class="text-xs text-brand font-medium mt-1">일정 · 메모 클라우드 동기화</div>
+        `;
+        document.getElementById('price-tax').innerHTML = `
+          <div class="text-2xl font-extrabold text-slate-900">월 1,990원</div>
+          <div class="text-xs text-slate-400 mt-1">세무 일정 · 급여 계산기 · PC에 저장</div>
+        `;
+        document.getElementById('price-tax-prime').innerHTML = `
+          <div class="text-2xl font-extrabold text-brand-dark">월 2,990원</div>
+          <div class="text-xs text-brand font-medium mt-1">세무 일정 + 클라우드 동기화</div>
+        `;
+      }
+    }
+
+    function selectPlan(planName) {
+      showInfoModal(
+        `${planName} 구독 안내`,
+        `구독과 결제는 <strong>설치한 DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 진행해요. (${currentBilling === 'yearly' ? '연간 구독은 10개월 요금으로 12개월 이용' : '월 구독'})<br/><br/>먼저 프로그램을 설치하고 가입하면 <strong>카드 등록 없이 45일 무료 체험</strong>이 시작돼요.`,
+        '구독 안내'
+      );
+    }
+
+    // 8. FAQ 데이터 및 필터링
+    const faqItems = [
+      {
+        cat: 'trial',
+        q: '회원가입하면 45일 무료 체험은 어떻게 적용되나요?',
+        a: '설치한 DayFlow 프로그램의 로그인 창에서 [새로 가입하기]를 눌러 이메일·비밀번호를 입력하고 약관에 동의한 뒤, 메일로 온 인증을 마치면 카드 등록 없이 45일 무료 체험이 시작됩니다. 체험 기간에는 설치한 프로그램 종류(일반용 또는 세무용)의 기능을 쓸 수 있고, 체험 기간은 처음 가입한 날 기준이라 계정을 지웠다가 다시 가입해도 새로 시작하지 않습니다.'
+      },
+      {
+        cat: 'trial',
+        q: '설치 파일을 실행할 때 Windows "PC 보호(알 수 없는 게시자)" 창이 떠요.',
+        a: '바이러스가 아니며 초기 배포 프로그램에 표시되는 Windows 표준 안내 창입니다. 파란색 창 왼쪽의 [추가 정보] 글자를 클릭한 뒤 아래에 나타나는 [실행] 버튼을 누르시면 정상적으로 설치가 진행됩니다.'
+      },
+      {
+        cat: 'trial',
+        q: '45일 무료 체험이나 유료 구독이 끝나면 기존 일정과 메모가 삭제되나요?',
+        a: '내 PC에 있는 일정과 메모는 지워지지 않습니다. 무료 체험이나 구독 기간이 끝나면 프로그램이 "읽기 전용" 모드로 바뀌며, 이미 입력한 일정과 메모를 보고 Excel · CSV · JSON으로 내보내거나 백업할 수 있습니다. 새 일정 추가·수정 같은 입력은 제한되고, 구독을 갱신하면 바로 다시 쓸 수 있습니다.'
+      },
+      {
+        cat: 'sync',
+        q: 'PC와 스마트폰(Android / iOS)을 동기화하려면 어떻게 하나요?',
+        a: 'PC끼리의 클라우드 동기화는 DayFlow Plus · Tax Prime 요금제(또는 무료 체험)에서 같은 계정으로 로그인하면 쓸 수 있습니다. 두 PC가 따로 고친 내용은 합쳐서 어느 쪽도 지우지 않습니다. 모바일 앱(Android · iOS)은 출시 준비 중이며, 출시되면 이 페이지에서 안내합니다.'
+      },
+      {
+        cat: 'sync',
+        q: '일반용(Starter/Plus)과 세무용(Tax/Tax Prime)은 어떤 차이가 있나요?',
+        a: '일반용은 바탕화면 달력, 체크리스트, 포스트잇, D-Day, 일반·환율 계산기를 제공합니다. 세무용은 여기에 더해 부가세·원천세·법인세 자동 이월 캘린더, 마감 역산 준비 일정, 전표 누적 부가세 계산기, 4대보험·간이세액표 급여 계산기 및 급여명세서 PDF·급여대장 출력, 법정동 기반 관할 기관 찾기 기능이 추가로 포함됩니다.'
+      },
+      {
+        cat: 'policy',
+        q: '결제 후 환불 규정, 기기 변경, 클라우드 데이터 보관 기간이 궁금합니다.',
+        a: '• 환불: 결제 후 <strong>7일 이내 사용하지 않았다면 전액 환불</strong>됩니다. 그 밖의 환불·해지 기준은 이용약관을 따릅니다.<br/>• 자동 결제는 앱에서 언제든 해지할 수 있습니다.<br/>• 데이터: 구독이 끝나도 내 PC의 일정·메모·백업 파일은 지워지지 않습니다. 클라우드 동기화로 서버에 올린 자료는 앱의 안내와 이용약관에 따라 처리됩니다.'
+      }
+    ];
+
+    function renderFaq(category = 'all') {
+      const list = document.getElementById('faq-list');
+      const filtered = category === 'all' ? faqItems : faqItems.filter(item => item.cat === category);
+
+      list.innerHTML = filtered.map((item, index) => `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden transition-all">
+          <button onclick="toggleFaqAccordion(${index})" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
+            <span class="text-sm font-bold text-slate-900 flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-brand-tint text-brand font-extrabold text-xs flex items-center justify-center shrink-0">Q</span>
+              <span>${item.q}</span>
+            </span>
+            <span id="faq-icon-${index}" class="text-slate-400 font-bold text-lg transition-transform">+</span>
+          </button>
+          <div id="faq-ans-${index}" class="hidden px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-brand-sage/25">
+            ${item.a}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterFaq(cat) {
+      document.querySelectorAll('.faq-filter-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'faq-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand text-white';
+        } else {
+          btn.className = 'faq-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand';
+        }
+      });
+      renderFaq(cat);
+    }
+
+    function toggleFaqAccordion(idx) {
+      const ans = document.getElementById(`faq-ans-${idx}`);
+      const icon = document.getElementById(`faq-icon-${idx}`);
+      const isHidden = ans.classList.contains('hidden');
+      if (isHidden) {
+        ans.classList.remove('hidden');
+        icon.textContent = '−';
+      } else {
+        ans.classList.add('hidden');
+        icon.textContent = '+';
+      }
+    }
+
+    // 9. 가입 안내 · 이메일 문의 (실제 가입은 설치한 프로그램에서 해요)
+    function showSignupGuide() { openAuthModal('signup'); }
+
+    function submitInquiry(e) {
+      e.preventDefault();
+      const category = document.getElementById('inq-category').value;
+      const env = document.getElementById('inq-env').value;
+      const title = document.getElementById('inq-title').value;
+      const body = document.getElementById('inq-body').value;
+      const replyTo = document.getElementById('inq-email').value.trim();
+      if (!SUPPORT_EMAIL) {
+        showInfoModal('고객센터 이메일은 준비 중이에요', '고객센터 이메일 주소가 정해지면 이 페이지에 안내할게요. 조금만 기다려 주세요.', '준비 중');
+        return;
+      }
+      const subject = `[DayFlow 문의] ${category} - ${title}`;
+      const text = `답변 받을 이메일: ${replyTo}
+요금제: ${dfAuth.session ? dfAuth.planLine() : '(로그인 안 함)'}
+문의 유형: ${category}
+Windows: ${env}
+프로그램 버전: (설정 창 아래 "프로그램 정보"에서 확인해 적어 주세요)
+
+${body}`;
+      location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    }
+
+
+    // ============ 계정 (가입 · 로그인) — 프로그램(SupabaseAuth.cs)과 같은 서버 요청 · 같은 안내 글 ============
+    const dfAuth = (() => {
+      const MIN_PW = 8, SKEY = 'dayflow.session';
+      let mode = 'signup', busy = false, session = null;
+      const $ = id => document.getElementById(id);
+      const EMAIL_RX = /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[^@\s.]{2,}$/;
+      const EMAIL_FORMAT_MSG = '이메일 형식이 맞지 않아요. 예) abc@example.com  (****@***.*** 모양)';
+      const TYPOS = { 'gamil.com': 'gmail.com', 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmali.com': 'gmail.com', 'gmail.co': 'gmail.com', 'naver.co': 'naver.com', 'nave.com': 'naver.com', 'navre.com': 'naver.com', 'hanmail.ne': 'hanmail.net', 'hanmial.net': 'hanmail.net', 'hanmail.com': 'hanmail.net', 'daum.ne': 'daum.net' };
+      const isEmail = e => !!e && e.length <= 254 && EMAIL_RX.test(e.trim());
+      function typoMsg(email) {
+        const d = email.trim().slice(email.trim().lastIndexOf('@') + 1).toLowerCase();
+        let right = TYPOS[d];
+        if (!right && d.endsWith('.con')) right = d.slice(0, -1) + 'm';
+        return right ? `이메일 주소를 확인해 주세요.\n@${d} → @${right} 이 아닌가요?` : null;
+      }
+      function msg(text, kind) {
+        const el = $('auth-msg');
+        if (!text) { el.classList.add('hidden'); return; }
+        el.textContent = text;                       // 글자로만 넣어요 (HTML 로 해석하지 않음)
+        el.className = 'text-xs rounded-xl px-3.5 py-2.5 whitespace-pre-line ' + (kind === 'ok' ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200');
+      }
+      function setBusy(b, label) { busy = b; const btn = $('auth-submit'); btn.disabled = b; if (label) btn.textContent = label; }
+      const submitLabel = () => mode === 'signup' ? '가입하고 45일 무료체험 시작' : 'DayFlow 계정 로그인';
+
+      async function post(path, body, bearer) {
+        const headers = { 'Content-Type': 'application/json', 'apikey': DAYFLOW_SERVER.key };
+        if (bearer) headers['Authorization'] = 'Bearer ' + bearer;
+        try {
+          const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
+          const r = await fetch(DAYFLOW_SERVER.url + path, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal });
+          clearTimeout(t);
+          const text = await r.text(); let j = null; try { j = JSON.parse(text); } catch (e) {}
+          return { ok: r.ok, status: r.status, json: j };
+        } catch (e) {
+          return { ok: false, status: 0, network: true, timeout: e && e.name === 'AbortError', json: null };
+        }
+      }
+      // 오류 응답을 한국어 안내로 (프로그램의 ParseError 와 같은 말)
+      function errText(r) {
+        if (r.network) return r.timeout ? '서버 응답이 늦어요. 인터넷 연결을 확인하고 다시 시도해 주세요.' : '인터넷에 연결하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+        const j = r.json || {}; const code = String(j.error_code || j.error || '').toLowerCase(); const m = String(j.msg || j.error_description || j.message || '');
+        if (r.status === 429 || code.includes('rate_limit')) return '요청이 너무 많아요. 잠시(몇 분) 뒤에 다시 시도해 주세요.';
+        if (code === 'invalid_credentials' || code === 'invalid_grant' || /invalid login credentials/i.test(m)) return /not confirmed/i.test(m) ? NOT_CONFIRMED : '이메일 또는 비밀번호가 맞지 않아요.';
+        if (code === 'email_not_confirmed') return NOT_CONFIRMED;
+        if (code === 'weak_password') return '비밀번호가 너무 쉬워요. 더 길고 복잡하게 만들어 주세요.';
+        if (code === 'user_already_exists' || code === 'email_exists') return '이미 가입된 이메일이에요. 로그인하거나 비밀번호를 다시 정해 주세요.';
+        if (code === 'signup_disabled') return '지금은 새로 가입할 수 없어요.';
+        if (code === 'email_address_invalid' || code === 'email_address_not_authorized') return '이 주소로는 메일을 보낼 수 없어요.\n이메일 주소를 확인해 주세요.';
+        if (code === 'user_banned') return '이용이 정지된 계정이에요.\n고객센터에 문의해 주세요.';
+        if (/^Error sending/i.test(m)) return '메일을 보내지 못했어요. 이메일 주소를 확인해 주세요.\n주소가 맞으면 잠시 뒤 다시 시도하거나 문의해 주세요.';
+        if (r.status >= 500) return '서버에 문제가 있어요. 잠시 뒤 다시 시도해 주세요.';
+        return '요청을 처리하지 못했어요. 입력을 확인하고 다시 시도해 주세요.';
+      }
+      const NOT_CONFIRMED = '이메일 인증이 아직 끝나지 않았어요.\n메일의 인증 버튼이나 [인증 메일 다시 받기]를 누르세요.';
+      const NOT_REGISTERED = '가입된 이메일이 아니에요.\n먼저 [회원가입]을 해 주세요.';
+      const LIMITED = '확인 요청이 너무 많아요. 잠시(몇 분) 뒤에 다시 시도해 주세요.';
+
+      // 가입 여부 확인 (서버 함수 check_email_registered — 같은 접속지에서 10분에 30번까지만). 함수가 없거나 문제가 있으면 unknown
+      async function checkEmail(email) {
+        const r = await post('/rest/v1/rpc/check_email_registered', { p_email: email.trim() });
+        const j = r.json;
+        if (!r.ok || !j || typeof j !== 'object') return { s: 'unknown' };
+        if (j.status === 'limited') return { s: 'limited' };
+        if (j.status === 'ok' && typeof j.registered === 'boolean') {
+          if (!j.registered) return { s: 'new', returning: j.returning === true };
+          return { s: j.confirmed === false ? 'unconfirmed' : 'registered' };
+        }
+        return { s: 'unknown' };
+      }
+
+
+      // ── 내 요금제 (읽기만) ── 서버 규칙(RLS)상 로그인한 사용자는 자기 구독 한 줄만 읽을 수 있어요. 이름 · 표시는 프로그램(PlanCatalog · AccountMenuText)과 같은 규칙
+      const PLAN_NAMES = { GENERAL: 'DayFlow Starter', GENERAL_SYNC: 'DayFlow Plus', TAX: 'DayFlow Tax', TAX_SYNC: 'DayFlow Tax Prime' };
+      let plan = null;   // { state: 'loading' | 'ok' | 'none' | 'error', ... }
+      const kstToday = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const dayDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
+      const korDate = d => { const [y, m, dd] = d.split('-').map(Number); return `${y}년 ${m}월 ${dd}일`; };
+
+      // 서버가 준 한 줄 → 화면 글 (순수 계산 · 시험 가능)
+      function describePlan(row, today) {
+        today = today || kstToday();
+        if (!row || !row.subscription_end) return { state: 'none', line: '구독 정보를 찾지 못했어요', badge: '', period: '-', next: '' };
+        const left = dayDiff(String(row.subscription_end), today);
+        const tax = /^TAX/.test(String(row.tier || '').toUpperCase());
+        const end = korDate(String(row.subscription_end));
+        let next = '';
+        if (row.next_tier && row.next_tier_from && String(row.next_tier_from) > today) next = `${korDate(String(row.next_tier_from))}부터 ${PLAN_NAMES[String(row.next_tier).toUpperCase()] || row.next_tier}`;
+        if (row.plan === 'trial') {
+          if (left < 0) return { state: 'ok', ended: true, line: '무료 체험이 끝났어요 (읽기 전용)', badge: '체험 종료', period: `${end}까지`, next, level: 2 };
+          return { state: 'ok', trial: true, left, level: left <= 7 ? 1 : 0,
+            line: `무료 체험 중 · ${tax ? '세무 기능 전체' : '일반 기능'}`,
+            badge: left <= 0 ? '체험 마지막 날' : `무료체험 D-${left}`,
+            period: `${end}까지 (${left <= 0 ? '오늘이 마지막 날' : left + '일 남음'})`, next };
+        }
+        const name = PLAN_NAMES[String(row.tier || '').toUpperCase()] || String(row.tier || '이용 중');
+        const cycle = row.billing_months === 12 ? ' · 연간' : (row.billing_months === 1 ? ' · 월간' : '');
+        if (left < 0) return { state: 'ok', ended: true, line: `${name} 구독이 끝났어요 (읽기 전용)`, badge: '구독 종료', period: `${end}까지`, next, level: 2 };
+        return { state: 'ok', paid: true, left, level: left <= 7 ? 1 : 0, line: name + cycle, badge: name, period: `${end}까지 (${left}일 남음)`, next };
+      }
+
+      async function get(path, bearer) {
+        try {
+          const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+          const r = await fetch(DAYFLOW_SERVER.url + path, { headers: { 'apikey': DAYFLOW_SERVER.key, 'Authorization': 'Bearer ' + bearer, 'Accept': 'application/json' }, signal: ctl.signal });
+          clearTimeout(t); let j = null; try { j = await r.json(); } catch (e) {}
+          return { ok: r.ok, status: r.status, json: j };
+        } catch (e) { return { ok: false, status: 0, json: null }; }
+      }
+      let planSeq = 0;
+      async function loadPlan() {
+        if (!session) { plan = null; render(); return; }
+        const my = ++planSeq; plan = { state: 'loading' }; render();
+        const r = await get('/rest/v1/subscriptions?select=tier,plan,subscription_end,billing_months,next_tier,next_tier_from&limit=1', session.access);
+        if (my !== planSeq) return;                       // 그 사이 로그아웃 · 다른 계정이면 버림
+        if (r.ok && Array.isArray(r.json)) plan = r.json.length ? describePlan(r.json[0]) : { state: 'none', line: '구독 정보가 아직 없어요', badge: '', period: '-', next: '' };
+        else plan = { state: 'error', line: '프로그램에서 확인해 주세요', badge: '', period: '-', next: '' };
+        render();
+      }
+      const planLine = () => (plan && plan.state === 'ok') ? `${plan.line} · ${plan.period}` : (plan && plan.line) || '확인 안 됨';
+
+      function saveSession(sess) { session = sess; try { sessionStorage.setItem(SKEY, JSON.stringify(sess)); } catch (e) {} render(); loadPlan(); }
+      function clearSession() { session = null; plan = null; planSeq++; try { sessionStorage.removeItem(SKEY); } catch (e) {} render(); }
+      function readSession(j) {
+        const exp = Date.now() + ((j.expires_in || 3600) * 1000);
+        return { access: j.access_token, refresh: j.refresh_token, exp, email: (j.user && j.user.email) || '', created: (j.user && j.user.created_at) || '' };
+      }
+      function render() {
+        const inn = !!(session && session.email);
+        $('nav-auth-out').classList.toggle('hidden', inn);
+        $('nav-auth-in').classList.toggle('hidden', !inn); $('nav-auth-in').classList.toggle('flex', inn);
+        $('nav-user-email').textContent = inn ? session.email : '';
+        const q = $('inq-email'), hint = $('inq-email-hint');
+        if (inn) { q.value = session.email; q.readOnly = true; hint.textContent = '로그인한 계정 이메일로 답변드려요.'; }
+        else { q.readOnly = false; hint.textContent = '로그인하면 계정 이메일이 자동으로 채워져요.'; }
+        // 머리글 요금제 알약 (색: 초록 · 7일 이하 주황 · 끝남 빨강)
+        const chip = $('nav-user-plan');
+        if (inn && plan && plan.state === 'ok' && plan.badge) {
+          chip.textContent = plan.badge; chip.classList.remove('hidden');
+          chip.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap text-white ' + (plan.level === 2 ? 'bg-red-600' : plan.level === 1 ? 'bg-amber-500' : 'bg-brand');
+        } else chip.classList.add('hidden');
+      }
+
+      async function loadSession() {
+        try { const t = sessionStorage.getItem(SKEY); if (t) session = JSON.parse(t); } catch (e) { session = null; }
+        if (session && session.exp - Date.now() < 60000) {           // 만료 임박 → 갱신
+          const r = await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh });
+          if (r.ok && r.json && r.json.access_token) { session = readSession(r.json); try { sessionStorage.setItem(SKEY, JSON.stringify(session)); } catch (e) {} }
+          else session = null;
+        }
+        render();
+        if (session) loadPlan();
+      }
+
+      function switchTab(m) {
+        mode = m; msg('');
+        const on = 'py-2 rounded-lg text-xs font-bold bg-white text-brand shadow-2xs', off = 'py-2 rounded-lg text-xs font-bold text-slate-600';
+        $('tab-signup').className = m === 'signup' ? on : off; $('tab-login').className = m === 'login' ? on : off;
+        $('row-pw2').classList.toggle('hidden', m !== 'signup'); $('row-product').classList.toggle('hidden', m !== 'signup'); $('row-terms').classList.toggle('hidden', m !== 'signup');
+        $('login-links').classList.toggle('hidden', m !== 'login'); $('login-links').classList.toggle('flex', m === 'login');
+        $('pw-hint').textContent = m === 'signup' ? '(8자 이상)' : '';
+        $('auth-pw').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+        $('auth-submit').textContent = submitLabel();
+      }
+
+      async function submit(e) {
+        e.preventDefault(); if (busy) return;
+        const email = $('auth-email').value.trim(), pw = $('auth-pw').value, pw2 = $('auth-pw2').value;
+        // 입력 확인 (위에서부터 차례로 · 프로그램과 같은 순서와 말)
+        if (!email) return msg('이메일을 입력해 주세요.');
+        if (!isEmail(email)) return msg(EMAIL_FORMAT_MSG);
+        if (mode === 'signup') { const t = typoMsg(email); if (t) return msg(t); }
+        if (!pw) return msg('비밀번호를 입력해 주세요.');
+        if (pw.length > 200) return msg('비밀번호가 너무 길어요.');
+        if (mode === 'signup') {
+          if (pw.length < MIN_PW) return msg(`비밀번호는 ${MIN_PW}자 이상으로 만들어 주세요.`);
+          if (!pw2) return msg('비밀번호를 한 번 더 입력해 주세요.');
+          if (pw !== pw2) return msg('비밀번호 두 칸이 서로 달라요.');
+          if (!$('agree-terms').checked || !$('agree-privacy').checked) return msg('이용약관과 개인정보 처리방침에 모두 동의해 주세요.');
+          return doSignup(email, pw);
+        }
+        return doLogin(email, pw);
+      }
+
+      async function doSignup(email, pw) {
+        setBusy(true, '확인하는 중…'); msg('');
+        const c = await checkEmail(email);
+        if (c.s === 'limited') { setBusy(false, submitLabel()); return msg(LIMITED); }
+        if (c.s === 'unconfirmed') { setBusy(false, submitLabel()); return msg('이미 가입했지만 인증이 아직이에요.\n[로그인] 탭에서 [인증 메일 다시 받기]를 눌러 주세요.'); }
+        if (c.s === 'registered') { setBusy(false, submitLabel()); return msg('이미 가입된 이메일이에요.\n[로그인] 탭에서 로그인해 주세요.'); }
+        setBusy(true, '가입하는 중…');
+        const data = { terms_version: LEGAL_VERSION, privacy_version: LEGAL_VERSION, accepted_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), preferred_product: $('auth-product').value };
+        const r = await post('/auth/v1/signup', { email, password: pw, data });
+        setBusy(false, submitLabel());
+        if (!r.ok) return msg(errText(r));
+        const j = r.json || {};
+        $('auth-pw').value = ''; $('auth-pw2').value = '';
+        if (j.access_token) { saveSession(readSession(j)); closeAuthModal(); return showInfoModal('가입이 끝났어요', '<strong>DayFlow 계정</strong>이 만들어졌어요. 이제 Windows용 DayFlow를 설치해 같은 계정으로 로그인하세요.<br/>가입한 날을 포함해 <strong>45일 무료 체험</strong>이에요.', '가입 완료'); }
+        if (j.id || (j.user && j.user.id)) {
+          closeAuthModal();
+          return showInfoModal('가입 확인 메일을 보냈어요', `<strong>${escapeHtml(email)}</strong> 로 보낸 메일의 <strong>[이메일 인증하기]</strong> 버튼을 누른 뒤 로그인해 주세요. (메일함 · 스팸함을 확인해 주세요)<br/><br/>인증이 끝나면 Windows용 DayFlow를 설치해 같은 계정으로 로그인하면 돼요. <strong>45일 무료 체험</strong>은 가입한 날을 포함해 세어져요.`, '가입 완료');
+        }
+        msg('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      }
+
+      async function doLogin(email, pw) {
+        setBusy(true, '로그인하는 중…'); msg('');
+        const r = await post('/auth/v1/token?grant_type=password', { email, password: pw });
+        setBusy(false, submitLabel());
+        if (!r.ok) {
+          const t = errText(r); msg(t);
+          return;
+        }
+        if (!r.json || !r.json.access_token) return msg('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        $('auth-pw').value = ''; saveSession(readSession(r.json)); closeAuthModal();
+      }
+
+      async function resend() {
+        const email = $('auth-email').value.trim();
+        if (!isEmail(email)) return msg(email ? EMAIL_FORMAT_MSG : '이메일을 입력해 주세요.');
+        setBusy(true); msg('');
+        const c = await checkEmail(email);
+        if (c.s === 'new') { setBusy(false); return msg(NOT_REGISTERED); }
+        if (c.s === 'limited') { setBusy(false); return msg(LIMITED); }
+        const r = await post('/auth/v1/resend', { type: 'signup', email });
+        setBusy(false);
+        msg(r.ok ? '인증 메일을 다시 보냈어요.\n메일함(스팸함 포함)을 확인해 주세요.' : errText(r), r.ok ? 'ok' : 'err');
+      }
+
+      async function reset() {
+        const email = $('auth-email').value.trim();
+        if (!isEmail(email)) return msg(email ? EMAIL_FORMAT_MSG : '비밀번호를 다시 정할 이메일을 먼저 입력해 주세요.');
+        setBusy(true); msg('');
+        const c = await checkEmail(email);
+        if (c.s === 'new') { setBusy(false); return msg('가입된 이메일 주소가 확인되지 않아요.\n이메일 주소를 다시 확인해 주세요.'); }
+        if (c.s === 'limited') { setBusy(false); return msg(LIMITED); }
+        const r = await post('/auth/v1/recover', { email });
+        setBusy(false);
+        msg(r.ok ? '비밀번호를 다시 정하는 메일을 보냈어요.\n메일함(스팸함 포함)을 확인해 주세요.' : errText(r), r.ok ? 'ok' : 'err');
+      }
+
+      async function logout() {
+        const tok = session && session.access;
+        clearSession(); document.getElementById('account-modal').classList.add('hidden');
+        if (tok) post('/auth/v1/logout', {}, tok);             // 서버에서도 로그아웃 (실패해도 이 화면은 이미 로그아웃)
+      }
+
+      return { submit, switchTab, resend, reset, logout, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
+    })();
+
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function openAuthModal(mode = 'signup') { dfAuth.switchTab(mode); document.getElementById('auth-modal').classList.remove('hidden'); setTimeout(() => document.getElementById('auth-email').focus(), 50); }
+    function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+    function switchAuthTab(m) { dfAuth.switchTab(m); }
+    function openAccountModal() {
+      const s = dfAuth.session; if (!s) return;
+      document.getElementById('acc-email').textContent = s.email;
+      document.getElementById('acc-created').textContent = s.created ? new Date(s.created).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : '-';
+      const p = dfAuth.plan;
+      document.getElementById('acc-plan').textContent = !p ? '-' : p.state === 'loading' ? '불러오는 중…' : p.line;
+      document.getElementById('acc-period').textContent = (p && p.state === 'ok') ? p.period : '-';
+      const nx = document.getElementById('acc-next-row'); const has = p && p.state === 'ok' && p.next;
+      nx.classList.toggle('hidden', !has); nx.classList.toggle('flex', !!has); document.getElementById('acc-next').textContent = has ? p.next + '로 바뀌어요' : '';
+      document.getElementById('account-modal').classList.remove('hidden');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAuthModal(); document.getElementById('account-modal').classList.add('hidden'); } });
+
+    // 10. PC 다운로드 & 모바일 스토어 안내 모달
+    function triggerPcDownload() {
+      const link = DOWNLOAD_URL ? `<br/><br/><a class="font-bold text-brand underline" href="${DOWNLOAD_URL}">설치 파일 내려받기 (v${APP_VERSION})</a>` : '<br/><br/><span class="text-slate-500">설치 파일 공개 주소는 준비 중이에요.</span>';
+      showInfoModal(
+        'Windows 설치 안내',
+        `Windows 10 / 11용이에요. 관리자 권한이 필요 없고 내 계정에만 설치돼요.<br/><br/>1. 내려받은 설치 파일(<strong>DayFlow_Setup…</strong>)을 두 번 눌러요.<br/>2. Windows <em>"PC 보호(알 수 없는 게시자)"</em> 창이 나오면 왼쪽의 <strong>[추가 정보] → [실행]</strong>을 눌러요.<br/>3. 설치가 끝나면 로그인 창에서 <strong>[새로 가입하기]</strong>를 눌러 가입해요. 카드 등록 없이 <strong>45일 무료 체험</strong>이 시작돼요.${link}`,
+        'PC 설치 안내'
+      );
+    }
+
+    function openStoreModal(storeName) {
+      showInfoModal(
+        '모바일 앱은 출시 준비 중이에요',
+        `Android · iOS 앱은 아직 정식 출시 전이에요. 출시되면 이 페이지에서 안내할게요.<br/><br/>먼저 Windows PC 버전을 설치해 <strong>45일 무료 체험</strong>을 해 보세요. 모바일 앱이 나오면 <strong>DayFlow Plus · Tax Prime</strong>(클라우드 동기화 포함) 요금제에서 같은 계정으로 일정을 이어서 볼 수 있어요.`,
+        '모바일 앱 안내'
+      );
+    }
+
+    function showInfoModal(title, bodyHtml, badgeText = '안내') {
+      document.getElementById('info-modal-badge').textContent = badgeText;
+      document.getElementById('info-modal-title').textContent = title;
+      document.getElementById('info-modal-body').innerHTML = bodyHtml;
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('info-modal').classList.add('hidden');
+    }
+
+    // 실제 화면 둘러보기 (탭)
+    const SCREENS = {"month": {"label": "월간", "file": "images/shot-month.png", "w": 1170, "h": 743, "desc": "한 달을 한눈에. 일정은 분류 색 띠 박스로 보이고, 완료한 일정은 회색으로 바뀌어 칸 맨 아래로 내려가요.", "tax": false}, "week": {"label": "주간", "file": "images/shot-week.png", "w": 1170, "h": 743, "desc": "칸이 넓어서 긴 일정과 체크리스트 항목까지 한 번에 보여요. 마감이 임박하면 칸 테두리가 색으로 알려 줘요.", "tax": false}, "list": {"label": "목록", "file": "images/shot-list.png", "w": 1170, "h": 743, "desc": "그 달 일정을 날짜순으로 쭉. 전체 · 미완료 · 완료 · 중요로 걸러 볼 수 있어요.", "tax": false}, "editor": {"label": "일정 입력창", "file": "images/shot-editor.png", "w": 556, "h": 449, "desc": "번호를 눌러 완료하고, 줄에 마우스를 올리면 중요 · 알림 · 메모 · 더보기 아이콘이 나타나요.", "tax": false}, "compact": {"label": "간략히 보기", "file": "images/shot-compact.png", "w": 360, "h": 643, "desc": "오늘 하루만 작은 카드로. 시간순으로 지금 · 다음 일정을 보여 주고, 아래 입력칸에 \"내일 3시 미팅\"처럼 써도 돼요.", "tax": false}, "tax": {"label": "세무 일정", "file": "images/shot-tax.png", "w": 1170, "h": 743, "desc": "신고 · 납부 기한이 주황색 \"세무\" 칩으로 내 일정 위에 표시돼요. 주말 · 공휴일이면 다음 평일로 자동 이월돼요.", "tax": true}, "salary": {"label": "급여 계산", "file": "images/shot-salary.png", "w": 736, "h": 864, "desc": "세전 월급을 넣으면 4대보험 · 소득세 공제와 예상 실수령액이 나와요. 급여명세서 PDF와 급여대장도 만들 수 있어요.", "tax": true}, "agency": {"label": "관할 기관 찾기", "file": "images/shot-agency.png", "w": 732, "h": 932, "desc": "동 이름이나 주소로 관할 세무서 · 국민연금 · 건강보험 · 근로복지공단 연락처를 찾아요.", "tax": true}};
+    function setScreen(id) {
+      const d = SCREENS[id]; if (!d) return;
+      const img = document.getElementById('scr-img'); img.src = d.file; img.width = d.w; img.height = d.h; img.alt = 'DayFlow ' + d.label + ' 화면' + (d.tax ? ' (세무용)' : '');
+      document.getElementById('scr-desc').textContent = d.desc;
+      Object.keys(SCREENS).forEach(k => {
+        const on = k === id, b = document.getElementById('scr-tab-' + k);
+        b.setAttribute('aria-selected', String(on));
+        b.className = 'scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors ' + (on ? 'bg-brand text-white border-brand' : 'bg-white text-slate-600 border-slate-200 hover:border-brand');
+      });
+    }
+
+    // 초기 렌더링 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      if (/hkzibewlwaeicsekxlnx/.test(DAYFLOW_SERVER.url)) document.getElementById('practice-banner').classList.remove('hidden');   // 시험 서버 표시
+      setScreen('month');
+      dfAuth.loadSession();
+      if (!SUPPORT_EMAIL) {   // 고객센터 이메일이 아직 없으면 버튼을 꺼 두고 "준비 중"으로 보여요 (config.js 의 supportEmail 을 채우면 저절로 켜져요)
+        const sb = document.querySelector('#inquiry-form button[type="submit"]');
+        if (sb) { sb.disabled = true; sb.textContent = '고객센터 이메일 준비 중'; sb.classList.add('opacity-60', 'cursor-not-allowed'); }
+      }
+      if (location.hash === '#login') { openAuthModal('login'); history.replaceState(null, '', location.pathname + location.search); }
+      renderDemoTasks();
+      setDemoMode('general');
+      switchVersionTab('general');
+      renderFaq('all');
+    });
+  </script>
+</body>
+</html>
