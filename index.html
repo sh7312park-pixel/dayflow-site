@@ -23,6 +23,11 @@
     @keyframes df-pulse { 0%{box-shadow:0 0 0 0 rgba(255,227,110,.65)} 70%{box-shadow:0 0 0 12px rgba(255,227,110,0)} 100%{box-shadow:0 0 0 0 rgba(255,227,110,0)} }
     @media (prefers-reduced-motion: reduce){ .df-dlbtn{animation:none} }
     @media (max-width:640px){ .df-dlinner{gap:8px;padding-block:10px} .df-dltext p,.df-dlsub{display:none} .df-dltext b{font-size:14px} .df-dlbtn{font-size:13px;padding:11px 14px} }
+    /* 구간 걸림(스냅): 컴퓨터 화면에서만, 구간 시작 근처에서 살짝 맞춰져요. 지우려면 이 블록만 삭제 */
+    @media (min-width:1024px) and (hover:hover) and (prefers-reduced-motion:no-preference) {
+      html { scroll-snap-type: y proximity; scroll-padding-top: 62px; }
+      .df-hero, #screens, #interactive-demo, #versions, #pricing, #faq, #support { scroll-snap-align: start; }
+    }
     html.gated body { background: #123c30; }
     html.gated #auth-modal { background: radial-gradient(ellipse at 50% 0%, #1b4d3d 0%, #123c30 55%, #0d2e24 100%) !important; backdrop-filter: none !important; display: block !important; color: #f5f3e9; padding: 0 !important; }
     html.gated #auth-modal.hidden { display: block !important; }
