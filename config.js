@@ -6,7 +6,7 @@ window.DAYFLOW_CONFIG = {
   server: { url: 'https://hkzibewlwaeicsekxlnx.supabase.co', key: 'sb_publishable_xlRqwus1QP6XWZH21G-uIw_-jTQjlig' },
   legalVersion: '초안-2026-11.5',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.Version 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
   legalDraft: true,        // 약관 · 방침이 아직 초안이면 true (페이지에 "초안" 띠와 확인 필요 표시가 나와요). 확정되면 false
-  supportEmail: '',        // 고객센터 이메일 (아직 정해지지 않음)
+  supportEmail: 'support@dayflow.ai.kr',   // 고객센터 이메일 (Resend 수신 → 서버 고객 메일함. 2026-12-10 수신 시험 성공)
   downloadUrl: '',         // Windows 설치 파일 공개 주소 (아직 정해지지 않음)
   appVersion: '1.1.60'
 };
