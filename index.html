@@ -278,9 +278,10 @@
                     <div class="bg-white p-2 rounded-lg border-l-4 border-amber-500 shadow-xs font-medium text-slate-800">09:00 프로젝트 보고서 제출</div>
                     <div class="bg-white p-2 rounded-lg border-l-4 border-purple-500 shadow-xs font-medium text-slate-800">14:00 주간 업무 미팅</div>
                   </div>
-                  <button onclick="triggerCloudSyncDemo()" class="w-full py-2 px-2.5 bg-brand hover:bg-brand-medium text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                  <button id="sync-add-btn" onclick="triggerCloudSyncDemo()" class="w-full py-2 px-2.5 bg-brand hover:bg-brand-medium text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
                     <span>+ PC에서 새 일정 등록</span>
                   </button>
+                  <button type="button" onclick="resetSyncDemo()" class="w-full mt-1.5 py-1.5 px-2.5 bg-white border border-slate-300 text-slate-600 hover:text-brand hover:border-brand text-xs font-bold rounded-lg transition-colors">↺ 처음으로 되돌리기</button>
                 </div>
 
                 <!-- 중앙 동기화 애니메이션 브릿지 (1컬럼) -->
@@ -914,6 +915,17 @@
       for (const [id,active] of [['demo-general',!tax],['demo-tax',tax]]) {
         const el=document.getElementById(id); el.className=active?'df-primary':'df-secondary'; el.setAttribute('aria-pressed',String(active));
       }
+      resetSyncDemo();
+      switchBriefingMode(mode);
+      const examples=tax?['다음 주 화요일 3시 거래처 미팅','내일 오전 10시 부가세 자료 취합']:['다음 주 화요일 3시 팀 미팅','내일 오전 10시 병원 예약'];
+      document.querySelectorAll('#interactive-demo button[onclick^="setNlInput"]').forEach((el,i)=>{el.textContent=examples[i];el.onclick=()=>setNlInput(examples[i]);});
+      setNlInput(examples[0]);
+    }
+
+    // 동기화 체험 목록을 처음 상태(2줄)로 되돌려요 (새 일정은 최대 3개까지만 추가돼요)
+    function resetSyncDemo() {
+      const tax = extraSyncItems === taxSyncItems;
+      syncIdx = 0; syncGeneration++;
       for (const [id,mobile] of [['sync-pc-list',false],['sync-mobile-list',true]]) {
         const el=document.getElementById(id); el.replaceChildren();
         for (const title of [tax?'원천세 신고·납부 마감':'09:00 프로젝트 보고서 제출','14:00 주간 업무 미팅']) {
@@ -922,15 +934,13 @@
       }
       document.getElementById('sync-status-label').textContent='동기화 완료';
       document.getElementById('sync-badge-icon').classList.remove('rotate-180','bg-brand','text-white');
-      switchBriefingMode(mode);
-      const examples=tax?['다음 주 화요일 3시 거래처 미팅','내일 오전 10시 부가세 자료 취합']:['다음 주 화요일 3시 팀 미팅','내일 오전 10시 병원 예약'];
-      document.querySelectorAll('#interactive-demo button[onclick^="setNlInput"]').forEach((el,i)=>{el.textContent=examples[i];el.onclick=()=>setNlInput(examples[i]);});
-      setNlInput(examples[0]);
+      const add = document.getElementById('sync-add-btn'); if (add) { add.disabled = false; add.classList.remove('opacity-50','cursor-not-allowed'); add.firstElementChild.textContent = '+ PC에서 새 일정 등록'; }
     }
-
     function triggerCloudSyncDemo() {
-      const item = extraSyncItems[syncIdx % extraSyncItems.length];
+      if (syncIdx >= extraSyncItems.length) return;
+      const item = extraSyncItems[syncIdx];
       syncIdx++;
+      if (syncIdx >= extraSyncItems.length) { const add = document.getElementById('sync-add-btn'); if (add) { add.disabled = true; add.classList.add('opacity-50','cursor-not-allowed'); add.firstElementChild.textContent = '체험 일정을 모두 추가했어요'; } }
 
       const pcList = document.getElementById('sync-pc-list');
       const mobileList = document.getElementById('sync-mobile-list');
