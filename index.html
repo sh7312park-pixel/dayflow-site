@@ -137,7 +137,7 @@
   
 .df-calendar-cell{background:#2d555b;border:1px solid #416970;border-radius:10px;padding:16px;min-height:245px;color:white;box-shadow:inset 0 0 20px #18383c33}
 .df-day-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:32px;font-weight:600;line-height:1.2}.df-day-header button{font-size:12px;color:#d2e4e7;text-decoration:underline}
-#demo-task-list{display:grid;gap:5px}.df-event{display:flex;align-items:center;gap:6px;min-width:0;background:color-mix(in srgb,var(--event-color) 15%,transparent);border-radius:6px;padding:3px 9px 3px 2px;min-height:34px}.df-stripe{position:relative;flex:0 0 12px;height:28px;border:0;background:transparent;cursor:pointer;border-radius:4px}.df-stripe:before{content:'';position:absolute;left:4px;right:4px;top:3px;bottom:3px;background:var(--event-color);border-radius:2px}.df-stripe:hover{background:#ffffff20}.df-stripe:focus-visible{outline:2px solid white}.df-event{transition:background-color .35s ease}.df-stripe:before{transition:background-color .35s ease,transform .25s ease}.df-event-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;transition:color .35s ease}.df-t{background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0 1.5px;transition:background-size .4s ease}.df-done{background:rgba(255,255,255,.06)}.df-done .df-stripe:before{background:#64748B}.df-done .df-event-title{color:#94A3B8}.df-done .df-t{background-size:100% 1.5px}@keyframes dfStripePop{0%{transform:scaleX(1) scaleY(1)}40%{transform:scaleX(1.8) scaleY(.82)}100%{transform:scaleX(1) scaleY(1)}}.df-stripe.df-pop:before{animation:dfStripePop .35s ease}@media (prefers-reduced-motion:reduce){.df-event,.df-stripe:before,.df-event-title,.df-t{transition:none}.df-stripe.df-pop:before{animation:none}}
+#demo-task-list{display:grid;gap:5px}.df-event{display:flex;align-items:center;gap:6px;min-width:0;background:color-mix(in srgb,var(--event-color) 15%,transparent);border-radius:6px;padding:3px 9px 3px 2px;min-height:34px}.df-stripe{position:relative;flex:0 0 12px;height:28px;border:0;background:transparent;cursor:pointer;border-radius:4px}.df-stripe:before{content:'';position:absolute;left:4px;right:4px;top:3px;bottom:3px;background:var(--event-color);border-radius:2px}.df-stripe:hover{background:#ffffff20}.df-stripe:focus-visible{outline:2px solid white}.df-event{transition:background-color .35s ease}.df-stripe:before{transition:background-color .35s ease,transform .25s ease}.df-event-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;transition:color .35s ease}.df-t{background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0 1.5px;transition:background-size .4s ease}.df-done{background:rgba(255,255,255,.06)}.df-done .df-stripe:before{background:#64748B}.df-done .df-event-title{color:#94A3B8}.df-done .df-t{background-size:100% 1.5px}@keyframes dfStripePop{0%{transform:scaleX(1) scaleY(1)}40%{transform:scaleX(1.8) scaleY(.82)}100%{transform:scaleX(1) scaleY(1)}}.df-stripe.df-pop:before{animation:dfStripePop .35s ease}.df-calendar-cell{position:relative}.df-cursor{position:absolute;left:0;top:0;width:26px;height:26px;z-index:5;pointer-events:none;opacity:0;transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .3s ease;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.df-cursor svg{display:block;transform-origin:3px 2px;transition:transform .12s ease}.df-cursor.df-press svg{transform:scale(.8)}.df-cursor:after{content:'';position:absolute;left:-9px;top:-10px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;opacity:0;transform:scale(.3)}@keyframes dfRipple{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}.df-cursor.df-click:after{animation:dfRipple .5s ease-out}@media (prefers-reduced-motion:reduce){.df-event,.df-stripe:before,.df-event-title,.df-t{transition:none}.df-stripe.df-pop:before{animation:none}.df-cursor{display:none}}
 </style>
 <style>
 :root{--df:#087F5B;--ink:#142c25}body{color:var(--ink)}header{box-shadow:0 3px 20px #123b2510} .df-wrap{max-width:1200px;margin:auto;padding-left:28px;padding-right:28px}.df-hero{background:radial-gradient(ellipse at 85% 35%,#d5eee1 0,transparent 58%),#f6faf8;padding:88px 0 76px;overflow:hidden}.df-hero-grid{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:45px}.df-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--df);margin-bottom:24px}.df-hero h1{font-size:clamp(35px,4.2vw,60px);line-height:1.23;letter-spacing:-.065em;font-weight:800;color:var(--ink)}.df-hero h1 em{font-style:normal;color:var(--df)}.df-hero p{font-size:16px;line-height:1.9;color:#52665e;margin:24px 0}.df-actions{display:flex;gap:10px;flex-wrap:wrap}.df-primary,.df-secondary{display:inline-flex;align-items:center;justify-content:center;padding:15px 22px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s}.df-primary{background:var(--df);color:white;box-shadow:0 8px 20px #087f5b25}.df-primary:hover{background:#065d43;transform:translateY(-2px)}.df-secondary{background:white;border:1px solid #cbded4;color:var(--df)}.df-secondary:hover{background:#eaf5ef}.df-note{font-size:12px;color:#60736a;margin-top:18px}.df-product{position:relative;padding:18px 38px 38px 0}.df-window{background:white;border:1px solid #d4e5dc;border-radius:18px;box-shadow:0 28px 65px #164c3024;overflow:hidden}.df-windowbar,.df-windowfoot{display:flex;justify-content:space-between;padding:14px;background:#087f5b;color:white;font-size:12px}.df-windowfoot{background:#f1f7f3;color:#087f5b}.df-calendar{padding:14px}.df-days,.df-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.df-days span{text-align:center;font-size:11px;color:#77877e;padding:8px}.df-dates>div{min-height:59px;border:1px solid #edf2ee;padding:5px;font-size:11px;overflow:hidden}.df-dates small{display:block;background:#eaf5ef;color:#087f5b;font-size:8px;padding:3px;margin-top:4px;border-radius:3px}.df-dates .red,.df-phone-task.red{background:#fff0ed;color:#b83d31}.df-today{background:#eaf5ef}.df-phone{position:absolute;right:0;bottom:26px;width:155px;background:white;border:5px solid #203e33;border-radius:23px;padding:13px 9px;box-shadow:0 14px 35px #163b3040;font-size:12px}.df-phone-top{color:#087f5b;font-weight:800;display:flex;justify-content:space-between;margin-bottom:20px}.df-phone small{display:block;color:#78867e;margin:5px 0 12px}.df-phone-task{background:#eaf5ef;border-left:3px solid #087f5b;margin:7px 0;padding:8px 5px;font-size:9px;border-radius:4px}.df-phone-bottom{font-size:9px;text-align:center;margin-top:24px;color:#087f5b}.df-shot{border-radius:16px;overflow:hidden;border:1px solid #d4e5dc;box-shadow:0 28px 65px #164c3024;background:#1c4a4f}.df-shot img{display:block;width:100%;height:auto}.df-compact{position:absolute;right:0;bottom:26px;width:150px;height:auto;border-radius:14px;box-shadow:0 14px 35px #163b3055;border:2px solid #ffffff55}.df-preview-label{position:absolute;bottom:0;left:0;font-size:11px;color:#64786d}.df-strip{border-block:1px solid #e0ebe5;background:white}.df-strip-grid{display:grid;grid-template-columns:repeat(3,1fr);padding-block:27px;gap:20px}.df-strip-grid b,.df-strip-grid span{display:block}.df-strip-grid b{font-size:16px;margin-bottom:6px}.df-strip-grid span,.df-download p{font-size:12px;color:#65786e}.df-download{display:flex;align-items:center;gap:12px;padding-block:26px;border-bottom:1px solid #e0ebe5}.df-download>div{margin-right:auto}#pricing [id^=price-] .text-2xl{font-size:29px;letter-spacing:-1px}#pricing h3{font-size:16px}#pricing li{line-height:1.65}#pricing button{font-size:13px}section[id]{scroll-margin-top:80px}@media(max-width:800px){.df-hero-grid{grid-template-columns:1fr;gap:25px}.df-hero{padding:48px 0}.df-wrap{padding-inline:20px}.df-strip-grid{grid-template-columns:1fr;gap:16px}.df-download{flex-wrap:wrap}.df-download>div{width:100%}.df-dates>div{min-height:43px}.df-compact{width:104px}.df-product{padding-right:24px}} 
@@ -915,23 +915,52 @@
       undoBar.classList.remove('hidden');
     }
 
-    // 자동 시연: 이 칸이 화면에 보이면 저절로 "완료 → 취소"를 보여 줘요. 사용자가 직접 만지면 영구히 멈춰요
-    let demoAuto = { on: true, timer: null, visible: false, idx: 0, cur: null };
-    function demoAutoStop() { demoAuto.on = false; clearTimeout(demoAuto.timer); }
+    // 자동 시연: 이 칸이 화면에 보이면 마우스 커서가 나타나 세로 띠를 "클릭"해서 완료 → 취소를 보여 줘요. 사용자가 직접 만지면 영구히 멈춰요
+    let demoAuto = { on: true, timer: null, visible: false, idx: 0, cur: null, cursor: null };
+    function demoCursorEl() {
+      if (demoAuto.cursor) return demoAuto.cursor;
+      const card = document.getElementById('demo-task-list').parentElement;
+      const c = document.createElement('div'); c.className = 'df-cursor'; c.setAttribute('aria-hidden', 'true');
+      c.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      card.appendChild(c); demoAuto.cursor = c; return c;
+    }
+    function demoCursorHide() { if (demoAuto.cursor) demoAuto.cursor.style.opacity = '0'; }
+    // 커서를 해당 일정의 세로 띠 위로 옮기고(0.8초) → 누르는 모습 → 그때 done 함수 실행
+    function demoCursorClick(id, done) {
+      const row = demoRows[id], c = demoCursorEl(), card = c.parentElement;
+      if (!row) return;
+      const cr = card.getBoundingClientRect(), sr = row.querySelector('.df-stripe').getBoundingClientRect();
+      const x = sr.left - cr.left + sr.width / 2 - 3, y = sr.top - cr.top + sr.height / 2 - 2;
+      if (c.style.opacity !== '1') { c.style.transition = 'none'; c.style.transform = 'translate(' + (cr.width - 40) + 'px,' + (y + 60) + 'px)'; c.getBoundingClientRect(); c.style.transition = ''; }
+      c.style.opacity = '1';
+      c.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      demoAuto.timer = setTimeout(() => {
+        c.classList.add('df-press'); c.classList.remove('df-click'); void c.offsetWidth; c.classList.add('df-click');
+        demoAuto.timer = setTimeout(() => {
+          c.classList.remove('df-press'); done();
+        }, 160);
+      }, 950);
+    }
+    function demoAutoStop() { demoAuto.on = false; clearTimeout(demoAuto.timer); demoCursorHide(); }
     function demoAutoStep(phase) {
       clearTimeout(demoAuto.timer);
-      if (!demoAuto.on || !demoAuto.visible) return;
+      if (!demoAuto.on || !demoAuto.visible) { demoCursorHide(); return; }
       const open = demoTasks.filter(x => !x.done);
-      if (!open.length) { demoAuto.timer = setTimeout(() => demoAutoStep(0), 1500); return; }
       if (phase === 0) {
+        if (!open.length) { demoAuto.timer = setTimeout(() => demoAutoStep(0), 1500); return; }
         const task = open[demoAuto.idx % open.length]; demoAuto.cur = task.id;
-        toggleDemoTask(task.id);                       // 완료
-        demoAuto.timer = setTimeout(() => demoAutoStep(1), 2200);
+        demoCursorClick(task.id, () => {
+          toggleDemoTask(task.id);                       // 완료
+          demoAuto.timer = setTimeout(() => demoAutoStep(1), 1800);
+        });
       } else {
         const task = demoTasks.find(x => x.id === demoAuto.cur);
-        if (task && task.done) toggleDemoTask(task.id); // 취소
-        demoAuto.idx++;
-        demoAuto.timer = setTimeout(() => demoAutoStep(0), 2200);
+        if (!task || !task.done) { demoAuto.idx++; demoAutoStep(0); return; }
+        demoCursorClick(task.id, () => {
+          toggleDemoTask(task.id);                       // 취소
+          demoAuto.idx++;
+          demoAuto.timer = setTimeout(() => demoAutoStep(0), 1800);
+        });
       }
     }
     function initDemoAuto() {
@@ -939,8 +968,8 @@
       if (!box || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
       const card = box.parentElement;
       ['pointerdown', 'keydown', 'touchstart'].forEach(ev => card.addEventListener(ev, demoAutoStop, { passive: true }));
-      document.querySelectorAll('#demo-general,#demo-tax').forEach(b => b.addEventListener('click', () => { if (demoAuto.on) { clearTimeout(demoAuto.timer); demoAuto.timer = setTimeout(() => demoAutoStep(0), 1500); } }));
-      const start = v => { demoAuto.visible = v; if (v && demoAuto.on) demoAuto.timer = setTimeout(() => demoAutoStep(0), 1200); else clearTimeout(demoAuto.timer); };
+      document.querySelectorAll('#demo-general,#demo-tax').forEach(b => b.addEventListener('click', () => { if (demoAuto.on) { clearTimeout(demoAuto.timer); demoCursorHide(); demoAuto.timer = setTimeout(() => demoAutoStep(0), 1500); } }));
+      const start = v => { demoAuto.visible = v; clearTimeout(demoAuto.timer); if (v && demoAuto.on) demoAuto.timer = setTimeout(() => demoAutoStep(0), 1200); else demoCursorHide(); };
       if ('IntersectionObserver' in window) new IntersectionObserver(es => start(es[0].isIntersecting), { threshold: 0.6 }).observe(card);
       else start(true);
     }
