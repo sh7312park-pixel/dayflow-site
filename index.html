@@ -915,6 +915,36 @@
       undoBar.classList.remove('hidden');
     }
 
+    // 자동 시연: 이 칸이 화면에 보이면 저절로 "완료 → 취소"를 보여 줘요. 사용자가 직접 만지면 영구히 멈춰요
+    let demoAuto = { on: true, timer: null, visible: false, idx: 0, cur: null };
+    function demoAutoStop() { demoAuto.on = false; clearTimeout(demoAuto.timer); }
+    function demoAutoStep(phase) {
+      clearTimeout(demoAuto.timer);
+      if (!demoAuto.on || !demoAuto.visible) return;
+      const open = demoTasks.filter(x => !x.done);
+      if (!open.length) { demoAuto.timer = setTimeout(() => demoAutoStep(0), 1500); return; }
+      if (phase === 0) {
+        const task = open[demoAuto.idx % open.length]; demoAuto.cur = task.id;
+        toggleDemoTask(task.id);                       // 완료
+        demoAuto.timer = setTimeout(() => demoAutoStep(1), 2200);
+      } else {
+        const task = demoTasks.find(x => x.id === demoAuto.cur);
+        if (task && task.done) toggleDemoTask(task.id); // 취소
+        demoAuto.idx++;
+        demoAuto.timer = setTimeout(() => demoAutoStep(0), 2200);
+      }
+    }
+    function initDemoAuto() {
+      const box = document.getElementById('demo-task-list');
+      if (!box || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      const card = box.parentElement;
+      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => card.addEventListener(ev, demoAutoStop, { passive: true }));
+      document.querySelectorAll('#demo-general,#demo-tax').forEach(b => b.addEventListener('click', () => { if (demoAuto.on) { clearTimeout(demoAuto.timer); demoAuto.timer = setTimeout(() => demoAutoStep(0), 1500); } }));
+      const start = v => { demoAuto.visible = v; if (v && demoAuto.on) demoAuto.timer = setTimeout(() => demoAutoStep(0), 1200); else clearTimeout(demoAuto.timer); };
+      if ('IntersectionObserver' in window) new IntersectionObserver(es => start(es[0].isIntersecting), { threshold: 0.6 }).observe(card);
+      else start(true);
+    }
+
     function resetDemoTasks() {
       demoTasks = JSON.parse(JSON.stringify(initialTasks));
       document.getElementById('demo-undo-bar').classList.add('hidden');
@@ -1773,6 +1803,7 @@ ${body}`;
       if (location.hash === '#login') { openAuthModal('login'); history.replaceState(null, '', location.pathname + location.search); }
       renderDemoTasks();
       setDemoMode('general');
+      initDemoAuto();
       switchVersionTab('general');
       renderFaq('all');
     });
