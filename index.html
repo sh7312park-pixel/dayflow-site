@@ -26,7 +26,7 @@
     /* 구간 걸림(스냅): 컴퓨터 화면에서만, 구간 시작 근처에서 살짝 맞춰져요. 지우려면 이 블록만 삭제 */
     @media (min-width:1024px) and (hover:hover) and (prefers-reduced-motion:no-preference) {
       html { scroll-snap-type: y proximity; scroll-padding-top: 62px; }
-      .df-hero, #screens, #interactive-demo, #versions, #pricing, #faq, #support { scroll-snap-align: start; }
+      .df-snap { scroll-snap-align: start; }
     }
     /* 6자리 인증코드 입력 */
     #otp-view .otp-title { font-size:15px; font-weight:800; color:#0f3b2c; margin-bottom:4px; }
@@ -1715,5 +1715,17 @@ ${body}`;
       renderFaq('all');
     });
   </script>
+<script>
+/* 구간 걸림: 화면 한 장보다 짧은 구간 시작에만 걸리게 해요(긴 구간 중간에는 절대 안 걸림) */
+(function(){
+  var ids=['.df-hero','#screens','#interactive-demo','#versions','#pricing','#faq','#support'];
+  function apply(){
+    var h=window.innerHeight-62;
+    ids.forEach(function(q){var e=document.querySelector(q); if(!e)return;
+      e.classList.toggle('df-snap', e.offsetHeight<=h);});
+  }
+  window.addEventListener('load',apply); window.addEventListener('resize',apply); apply();
+})();
+</script>
 </body>
 </html>
