@@ -23,6 +23,9 @@
     @keyframes df-pulse { 0%{box-shadow:0 0 0 0 rgba(255,227,110,.65)} 70%{box-shadow:0 0 0 12px rgba(255,227,110,0)} 100%{box-shadow:0 0 0 0 rgba(255,227,110,0)} }
     @media (prefers-reduced-motion: reduce){ .df-dlbtn{animation:none} }
     @media (max-width:640px){ .df-dlinner{gap:8px;padding-block:10px} .df-dltext p,.df-dlsub{display:none} .df-dltext b{font-size:14px} .df-dlbtn{font-size:13px;padding:11px 14px} }
+    /* 첫 화면 휴대폰(모바일 앱 전체 일정) */
+    .df-compact{width:168px !important;border:4px solid #203e33 !important;border-radius:26px !important;background:#fff;bottom:14px !important}
+    @media (max-width:800px){.df-compact{width:112px !important;border-width:3px !important;border-radius:18px !important}}
     /* 맨 위로 버튼 · 메뉴 현재 구간 표시 */
     #df-top{position:fixed;right:18px;bottom:20px;z-index:35;width:44px;height:44px;border-radius:50%;border:0;background:#087F5B;color:#fff;font-size:20px;font-weight:800;box-shadow:0 6px 18px #0b3d2e40;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
     #df-top.show{opacity:1;pointer-events:auto;transform:none}
@@ -182,7 +185,7 @@
     </div>
   </header>
 
-<section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 로컬 PC 무료체험 · 월 1,490원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-compact-hero.png" width="360" height="643" alt="DayFlow 간략히 보기: 오늘 하루 카드"><div class="df-preview-label">DayFlow 실제 화면 (샘플 일정으로 만든 그림)</div></div></div></section>
+<section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 로컬 PC 무료체험 · 월 1,490원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-mobile-hero.png" width="780" height="1688" alt="DayFlow 모바일 앱: PC와 동기화된 전체 일정 화면"><div class="df-preview-label">DayFlow 실제 화면 · PC 달력과 휴대폰 앱이 동기화된 모습 (샘플 일정)</div></div></div></section>
 <section class="df-strip"><div class="df-wrap df-strip-grid"><div><b>한눈에 보는 일정</b><span>바탕화면 위젯 · D-Day · 포스트잇</span></div><div><b>마감까지 꼼꼼하게</b><span>세무 일정 · 급여 · 부가세 계산</span></div><div><b>어디서든 이어지는 업무</b><span>클라우드 요금제 · 모바일 출시 준비 중</span></div></div></section>
 <section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b>Windows 10 / 11</b><p>DayFlow v<span class="app-ver">1.1.61</span> · 카드 등록 없이 45일 무료체험</p></div><button class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
   <!-- ==================== 실제 화면 둘러보기 ==================== -->
