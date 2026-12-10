@@ -21,6 +21,19 @@
     .df-dlsub { border:1px solid rgba(255,255,255,.55); color:#fff; font-weight:700; font-size:13px; padding:12px 16px; border-radius:12px; white-space:nowrap; }
     .df-dlsub:hover { background:rgba(255,255,255,.14); }
     @keyframes df-pulse { 0%{box-shadow:0 0 0 0 rgba(255,227,110,.65)} 70%{box-shadow:0 0 0 12px rgba(255,227,110,0)} 100%{box-shadow:0 0 0 0 rgba(255,227,110,0)} }
+    .df-mobonly{display:none}
+    .df-mob .df-mobonly{display:block}
+    .df-syncstrip{display:none;background:#ecfdf5;border-bottom:1px solid #a7f3d0;color:#064e3b;font-size:12px;font-weight:700;padding:8px 16px;align-items:center;justify-content:space-between;gap:8px}
+    .df-mob + .df-syncstrip{display:flex}
+    .df-syncstrip button{color:#0f6a4a;font-weight:800;text-decoration:underline;min-height:44px;padding:0 4px;white-space:nowrap}
+    .df-pccard{display:none;margin:0 16px 32px;background:#0f172a;color:#fff;border-radius:24px;padding:20px}
+    .df-mobpage .df-pccard{display:block}
+    .df-pccard h3{font-size:17px;font-weight:800;margin-bottom:6px}
+    .df-pccard p{font-size:12.5px;color:#cbd5e1;line-height:1.6;margin-bottom:14px}
+    .df-pccard button{width:100%;min-height:44px;border-radius:12px;background:#fde047;color:#0f172a;font-weight:800;font-size:13px}
+    .df-mob .df-dlbtn{min-height:44px}
+    .df-mob .df-dltext small{display:block;font-size:11.5px;font-weight:700;color:#fde047;margin-top:2px}
+    @media (max-width:640px){ .df-mob .df-dltext p{display:block} .df-mob .df-dltext p{font-size:11.5px;font-weight:700;color:#fde047} }
     @media (prefers-reduced-motion: reduce){ .df-dlbtn{animation:none} }
     @media (max-width:640px){ .df-dlinner{gap:8px;padding-block:10px} .df-dltext p,.df-dlsub{display:none} .df-dltext b{font-size:14px} .df-dlbtn{font-size:13px;padding:11px 14px} }
     /* 첫 화면 휴대폰(모바일 앱 전체 일정) */
@@ -187,7 +200,8 @@
 
 <section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 로컬 PC 무료체험 · 월 1,490원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-mobile-hero.png" width="780" height="1688" alt="DayFlow 모바일 앱: PC와 동기화된 전체 월 달력 화면"><div class="df-preview-label">DayFlow 실제 화면 · PC 달력과 휴대폰 앱이 동기화된 모습 (샘플 일정)</div></div></div></section>
 <section class="df-strip"><div class="df-wrap df-strip-grid"><div><b>한눈에 보는 일정</b><span>바탕화면 위젯 · D-Day · 포스트잇</span></div><div><b>마감까지 꼼꼼하게</b><span>세무 일정 · 급여 · 부가세 계산</span></div><div><b>어디서든 이어지는 업무</b><span>클라우드 요금제 · 모바일 출시 준비 중</span></div></div></section>
-<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b>Windows 10 / 11</b><p>DayFlow v<span class="app-ver">1.1.61</span> · 카드 등록 없이 45일 무료체험</p></div><button class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
+<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b id="df-dl-title">Windows 10 / 11</b><p id="df-dl-sub">DayFlow v<span class="app-ver">1.1.61</span> · 카드 등록 없이 45일 무료체험</p></div><button id="df-dl-btn" class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
+<div class="df-syncstrip" id="df-syncstrip"><span>PC(Windows)와 일정 실시간 동기화</span><button type="button" onclick="copyPcLink()">PC 링크 복사</button></div>
   <!-- ==================== 실제 화면 둘러보기 ==================== -->
   <section id="screens" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -682,6 +696,7 @@
 
 <section class="bg-brand-dark text-white text-center py-16 px-5"><h2 class="text-3xl font-extrabold mb-4">오늘부터, 더 여유로운 업무의 시작.</h2><p class="text-emerald-100 mb-7">45일 동안 로컬 PC 기능을 직접 경험해 보세요.</p><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><p class="text-xs text-emerald-100 mt-4">카드 등록 없이 시작</p></section>
   <!-- ==================== 푸터 ==================== -->
+  <section class="df-pccard" id="df-pccard"><div class="inline-block text-[11px] font-bold text-emerald-300 mb-2">Windows 10 / 11</div><h3>업무용 PC에서도 함께 쓰세요</h3><p>Windows 10 / 11 전용 프로그램을 설치하고 같은 계정으로 로그인하면 45일 무료체험과 클라우드 동기화가 바로 연결돼요.</p><button type="button" onclick="copyPcLink()">PC 설치 주소 복사</button></section>
   <footer class="bg-slate-900 text-slate-400 py-12 text-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-3">
@@ -1816,6 +1831,39 @@ ${body}`;
         'PC 설치 안내'
       );
     }
+
+    // 모바일 접속 안내: 스토어 주소가 생기면 아래 두 줄에 넣으세요. 비어 있으면 '출시 준비 중' 안내가 떠요.
+    const IOS_STORE_URL = '';
+    const ANDROID_STORE_URL = '';
+    function detectMobileOS() {
+      const ua = navigator.userAgent || '';
+      if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+      if (/Android/i.test(ua)) return 'android';
+      return '';
+    }
+    function openMobileStore(os) {
+      const url = os === 'ios' ? IOS_STORE_URL : ANDROID_STORE_URL;
+      if (url) { window.open(url, '_blank', 'noopener'); return; }
+      openStoreModal();
+    }
+    function copyPcLink() {
+      const url = location.origin && location.origin.startsWith('http') ? location.origin + '/' : 'https://www.dayflow.ai.kr/';
+      const done = () => { const t = document.getElementById('df-toast'); if (t) { t.textContent = 'PC 설치 주소가 복사되었어요. PC 브라우저에 붙여 넣어 열어 주세요.'; t.classList.add('on'); clearTimeout(copyPcLink.t); copyPcLink.t = setTimeout(() => t.classList.remove('on'), 3500); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => prompt('아래 주소를 복사하세요', url)); }
+      else { const i = document.createElement('input'); i.value = url; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); done(); } catch (e) { prompt('아래 주소를 복사하세요', url); } i.remove(); }
+    }
+    (function initMobileBanner() {
+      const os = detectMobileOS();
+      if (!os) return;
+      const bar = document.getElementById('download');
+      bar.classList.add('df-mob');
+      document.body.classList.add('df-mobpage');
+      document.getElementById('df-dl-title').textContent = os === 'ios' ? 'iOS / iPhone' : 'Android';
+      document.getElementById('df-dl-sub').textContent = '첫 45일 무료체험 · 구독 혜택';
+      const btn = document.getElementById('df-dl-btn');
+      btn.textContent = os === 'ios' ? 'App Store 무료 다운로드 ↓' : 'Google Play 무료 다운로드 ↓';
+      btn.onclick = () => openMobileStore(os);
+    })();
 
     function openStoreModal(storeName) {
       showInfoModal(
