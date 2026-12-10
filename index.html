@@ -323,8 +323,8 @@
               </span>
               <!-- 일반/세무 브리핑 전환 버튼 -->
               <div class="inline-flex rounded-lg bg-white p-0.5 border border-slate-200 text-xs">
-                <button id="briefing-tab-tax" onclick="switchBriefingMode('tax')" class="px-2.5 py-1 rounded-md font-bold bg-brand text-white transition-colors">세무용</button>
                 <button id="briefing-tab-general" onclick="switchBriefingMode('general')" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-brand transition-colors">일반용</button>
+                <button id="briefing-tab-tax" onclick="switchBriefingMode('tax')" class="px-2.5 py-1 rounded-md font-bold bg-brand text-white transition-colors">세무용</button>
               </div>
             </div>
             <h3 class="text-xl font-extrabold text-slate-900 mb-1.5">PC를 켜는 순간, 오늘 할 일과 마감을 한 창에</h3>
@@ -420,11 +420,11 @@
 
         <!-- 버전 전환 탭 -->
         <div class="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs mt-6">
-          <button id="ver-btn-tax" onclick="switchVersionTab('tax')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand text-white transition-all">
-            세무용 (Tax / Tax Prime)
-          </button>
           <button id="ver-btn-general" onclick="switchVersionTab('general')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-brand transition-all">
             일반용 (Starter / Plus)
+          </button>
+          <button id="ver-btn-tax" onclick="switchVersionTab('tax')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand text-white transition-all">
+            세무용 (Tax / Tax Prime)
           </button>
         </div>
       </div>
