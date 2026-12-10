@@ -1055,6 +1055,48 @@
       }, 450);
     }
 
+    // 액션 02 자동 시연: 커서가 [+ PC에서 새 일정 등록]을 눌러 PC → 모바일로 일정이 넘어가는 걸 보여 줘요 (다 추가하면 처음으로 되돌려 반복 · 사용자가 만지면 멈춤)
+    let syncAuto = { on: true, timer: null, visible: false, cursor: null, box: null };
+    function syncCursorEl() {
+      if (syncAuto.cursor) return syncAuto.cursor;
+      const box = syncAuto.box; box.style.position = 'relative';
+      const c = document.createElement('div'); c.className = 'df-cursor'; c.setAttribute('aria-hidden', 'true');
+      c.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      box.appendChild(c); syncAuto.cursor = c; return c;
+    }
+    function syncCursorHide() { if (syncAuto.cursor) syncAuto.cursor.style.opacity = '0'; }
+    function syncAutoStop() { syncAuto.on = false; clearTimeout(syncAuto.timer); syncCursorHide(); }
+    function syncAutoStep() {
+      clearTimeout(syncAuto.timer);
+      if (!syncAuto.on || !syncAuto.visible) { syncCursorHide(); return; }
+      if (syncIdx >= extraSyncItems.length) {   // 다 추가했으면 잠깐 보여 준 뒤 처음으로
+        syncCursorHide();
+        syncAuto.timer = setTimeout(() => { resetSyncDemo(); syncAuto.timer = setTimeout(syncAutoStep, 1200); }, 2600);
+        return;
+      }
+      const btn = document.getElementById('sync-add-btn'), c = syncCursorEl(), box = syncAuto.box;
+      const br = box.getBoundingClientRect(), r = btn.getBoundingClientRect();
+      const x = r.left - br.left + r.width * 0.55, y = r.top - br.top + r.height * 0.5;
+      if (c.style.opacity !== '1') { c.style.transition = 'none'; c.style.transform = 'translate(' + (br.width * 0.6) + 'px,' + (y + 70) + 'px)'; c.getBoundingClientRect(); c.style.transition = ''; }
+      c.style.opacity = '1'; c.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      syncAuto.timer = setTimeout(() => {
+        c.classList.add('df-press'); c.classList.remove('df-click'); void c.offsetWidth; c.classList.add('df-click');
+        syncAuto.timer = setTimeout(() => {
+          c.classList.remove('df-press'); triggerCloudSyncDemo();
+          syncAuto.timer = setTimeout(() => { c.style.transform = 'translate(' + (x + 60) + 'px,' + (y + 46) + 'px)'; syncAuto.timer = setTimeout(syncAutoStep, 1900); }, 500);
+        }, 160);
+      }, 950);
+    }
+    function initSyncAuto() {
+      const btn = document.getElementById('sync-add-btn');
+      if (!btn || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      const box = btn.closest('.shadow-inner'); if (!box) return; syncAuto.box = box;
+      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => box.addEventListener(ev, syncAutoStop, { passive: true }));
+      const start = v => { syncAuto.visible = v; clearTimeout(syncAuto.timer); if (v && syncAuto.on) syncAuto.timer = setTimeout(syncAutoStep, 1400); else syncCursorHide(); };
+      if ('IntersectionObserver' in window) new IntersectionObserver(es => start(es[0].isIntersecting), { threshold: 0.6 }).observe(box);
+      else start(true);
+    }
+
     // 4. 액션 03: 오늘의 아침 브리핑 (세무용 / 일반용 전환)
     function switchBriefingMode(mode) {
       const btnTax = document.getElementById('briefing-tab-tax');
@@ -1833,6 +1875,7 @@ ${body}`;
       renderDemoTasks();
       setDemoMode('general');
       initDemoAuto();
+      initSyncAuto();
       switchVersionTab('general');
       renderFaq('all');
     });
