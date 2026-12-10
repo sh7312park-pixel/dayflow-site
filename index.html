@@ -137,7 +137,7 @@
   
 .df-calendar-cell{background:#2d555b;border:1px solid #416970;border-radius:10px;padding:16px;min-height:245px;color:white;box-shadow:inset 0 0 20px #18383c33}
 .df-day-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:32px;font-weight:600;line-height:1.2}.df-day-header button{font-size:12px;color:#d2e4e7;text-decoration:underline}
-#demo-task-list{display:grid;gap:5px}.df-event{display:flex;align-items:center;gap:6px;min-width:0;background:color-mix(in srgb,var(--event-color) 15%,transparent);border-radius:6px;padding:3px 9px 3px 2px;min-height:34px}.df-stripe{position:relative;flex:0 0 12px;height:28px;border:0;background:transparent;cursor:pointer;border-radius:4px}.df-stripe:before{content:'';position:absolute;left:4px;right:4px;top:3px;bottom:3px;background:var(--event-color);border-radius:2px}.df-stripe:hover{background:#ffffff20}.df-stripe:focus-visible{outline:2px solid white}.df-event-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}.df-done{background:rgba(255,255,255,.06)}.df-done .df-stripe:before{background:#64748B}.df-done .df-event-title{color:#94A3B8;text-decoration:line-through}
+#demo-task-list{display:grid;gap:5px}.df-event{display:flex;align-items:center;gap:6px;min-width:0;background:color-mix(in srgb,var(--event-color) 15%,transparent);border-radius:6px;padding:3px 9px 3px 2px;min-height:34px}.df-stripe{position:relative;flex:0 0 12px;height:28px;border:0;background:transparent;cursor:pointer;border-radius:4px}.df-stripe:before{content:'';position:absolute;left:4px;right:4px;top:3px;bottom:3px;background:var(--event-color);border-radius:2px}.df-stripe:hover{background:#ffffff20}.df-stripe:focus-visible{outline:2px solid white}.df-event{transition:background-color .35s ease}.df-stripe:before{transition:background-color .35s ease,transform .25s ease}.df-event-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;transition:color .35s ease}.df-t{background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0 1.5px;transition:background-size .4s ease}.df-done{background:rgba(255,255,255,.06)}.df-done .df-stripe:before{background:#64748B}.df-done .df-event-title{color:#94A3B8}.df-done .df-t{background-size:100% 1.5px}@keyframes dfStripePop{0%{transform:scaleX(1) scaleY(1)}40%{transform:scaleX(1.8) scaleY(.82)}100%{transform:scaleX(1) scaleY(1)}}.df-stripe.df-pop:before{animation:dfStripePop .35s ease}@media (prefers-reduced-motion:reduce){.df-event,.df-stripe:before,.df-event-title,.df-t{transition:none}.df-stripe.df-pop:before{animation:none}}
 </style>
 <style>
 :root{--df:#087F5B;--ink:#142c25}body{color:var(--ink)}header{box-shadow:0 3px 20px #123b2510} .df-wrap{max-width:1200px;margin:auto;padding-left:28px;padding-right:28px}.df-hero{background:radial-gradient(ellipse at 85% 35%,#d5eee1 0,transparent 58%),#f6faf8;padding:88px 0 76px;overflow:hidden}.df-hero-grid{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:45px}.df-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--df);margin-bottom:24px}.df-hero h1{font-size:clamp(35px,4.2vw,60px);line-height:1.23;letter-spacing:-.065em;font-weight:800;color:var(--ink)}.df-hero h1 em{font-style:normal;color:var(--df)}.df-hero p{font-size:16px;line-height:1.9;color:#52665e;margin:24px 0}.df-actions{display:flex;gap:10px;flex-wrap:wrap}.df-primary,.df-secondary{display:inline-flex;align-items:center;justify-content:center;padding:15px 22px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s}.df-primary{background:var(--df);color:white;box-shadow:0 8px 20px #087f5b25}.df-primary:hover{background:#065d43;transform:translateY(-2px)}.df-secondary{background:white;border:1px solid #cbded4;color:var(--df)}.df-secondary:hover{background:#eaf5ef}.df-note{font-size:12px;color:#60736a;margin-top:18px}.df-product{position:relative;padding:18px 38px 38px 0}.df-window{background:white;border:1px solid #d4e5dc;border-radius:18px;box-shadow:0 28px 65px #164c3024;overflow:hidden}.df-windowbar,.df-windowfoot{display:flex;justify-content:space-between;padding:14px;background:#087f5b;color:white;font-size:12px}.df-windowfoot{background:#f1f7f3;color:#087f5b}.df-calendar{padding:14px}.df-days,.df-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.df-days span{text-align:center;font-size:11px;color:#77877e;padding:8px}.df-dates>div{min-height:59px;border:1px solid #edf2ee;padding:5px;font-size:11px;overflow:hidden}.df-dates small{display:block;background:#eaf5ef;color:#087f5b;font-size:8px;padding:3px;margin-top:4px;border-radius:3px}.df-dates .red,.df-phone-task.red{background:#fff0ed;color:#b83d31}.df-today{background:#eaf5ef}.df-phone{position:absolute;right:0;bottom:26px;width:155px;background:white;border:5px solid #203e33;border-radius:23px;padding:13px 9px;box-shadow:0 14px 35px #163b3040;font-size:12px}.df-phone-top{color:#087f5b;font-weight:800;display:flex;justify-content:space-between;margin-bottom:20px}.df-phone small{display:block;color:#78867e;margin:5px 0 12px}.df-phone-task{background:#eaf5ef;border-left:3px solid #087f5b;margin:7px 0;padding:8px 5px;font-size:9px;border-radius:4px}.df-phone-bottom{font-size:9px;text-align:center;margin-top:24px;color:#087f5b}.df-shot{border-radius:16px;overflow:hidden;border:1px solid #d4e5dc;box-shadow:0 28px 65px #164c3024;background:#1c4a4f}.df-shot img{display:block;width:100%;height:auto}.df-compact{position:absolute;right:0;bottom:26px;width:150px;height:auto;border-radius:14px;box-shadow:0 14px 35px #163b3055;border:2px solid #ffffff55}.df-preview-label{position:absolute;bottom:0;left:0;font-size:11px;color:#64786d}.df-strip{border-block:1px solid #e0ebe5;background:white}.df-strip-grid{display:grid;grid-template-columns:repeat(3,1fr);padding-block:27px;gap:20px}.df-strip-grid b,.df-strip-grid span{display:block}.df-strip-grid b{font-size:16px;margin-bottom:6px}.df-strip-grid span,.df-download p{font-size:12px;color:#65786e}.df-download{display:flex;align-items:center;gap:12px;padding-block:26px;border-bottom:1px solid #e0ebe5}.df-download>div{margin-right:auto}#pricing [id^=price-] .text-2xl{font-size:29px;letter-spacing:-1px}#pricing h3{font-size:16px}#pricing li{line-height:1.65}#pricing button{font-size:13px}section[id]{scroll-margin-top:80px}@media(max-width:800px){.df-hero-grid{grid-template-columns:1fr;gap:25px}.df-hero{padding:48px 0}.df-wrap{padding-inline:20px}.df-strip-grid{grid-template-columns:1fr;gap:16px}.df-download{flex-wrap:wrap}.df-download>div{width:100%}.df-dates>div{min-height:43px}.df-compact{width:104px}.df-product{padding-right:24px}} 
@@ -857,19 +857,45 @@
     let demoTasks = JSON.parse(JSON.stringify(initialTasks));
     let lastToggledTaskId = null;
 
-    function renderDemoTasks() {
+    // 일정 줄은 한 번 만들어 두고 계속 재사용해요 (그래야 색 · 취소선 · 이동이 부드럽게 이어져요)
+    let demoRows = {}, demoRowsKey = '';
+    function renderDemoTasks(animate) {
       const container = document.getElementById('demo-task-list');
       if (!container) return;
-
-      // 매뉴얼 규칙: 미완료 일정 상단, 완료한 일정은 맨 아래로 자동 정렬
-      const sorted = [...demoTasks].sort((a, b) => Number(a.done) - Number(b.done));
-
-      container.innerHTML = sorted.map(task => `
-        <div class="df-event ${task.done?'df-done':''}" style="--event-color:${TAG_COLORS[task.tag]||'#38BDF8'}">
-          <button type="button" class="df-stripe" onclick="toggleDemoTask(${task.id})" aria-label="${task.done?'완료 취소':'일정 완료'}" aria-pressed="${task.done}"></button>
-          <span class="df-event-title" title="${task.title}">${task.title}</span>
-        </div>
-      `).join('');
+      const key = demoTasks.map(t => t.id + t.title).join('|');
+      if (key !== demoRowsKey) {   // 처음이거나 체험 버전이 바뀌면 새로 만들어요
+        demoRowsKey = key; demoRows = {}; container.innerHTML = '';
+        demoTasks.forEach(task => {
+          const row = document.createElement('div');
+          row.className = 'df-event';
+          row.innerHTML = '<button type="button" class="df-stripe" onclick="toggleDemoTask(' + task.id + ')"></button><span class="df-event-title"><span class="df-t"></span></span>';
+          row.querySelector('.df-t').textContent = task.title;
+          row.querySelector('.df-event-title').title = task.title;
+          demoRows[task.id] = row; container.appendChild(row);
+        });
+        animate = false;
+      }
+      const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // 미완료 일정 상단, 완료한 일정은 맨 아래로 (같은 상태끼리는 원래 순서)
+      const sorted = [...demoTasks].sort((a, b) => Number(a.done) - Number(b.done) || a.id - b.id);
+      const first = {};
+      if (animate && !reduce) sorted.forEach(t => { first[t.id] = demoRows[t.id].getBoundingClientRect().top; });
+      sorted.forEach(task => {
+        const row = demoRows[task.id], btn = row.querySelector('.df-stripe');
+        row.style.setProperty('--event-color', TAG_COLORS[task.tag] || '#38BDF8');
+        row.classList.toggle('df-done', task.done);
+        btn.setAttribute('aria-label', task.done ? '완료 취소' : '일정 완료');
+        btn.setAttribute('aria-pressed', String(task.done));
+        container.appendChild(row);   // 순서 바꾸기
+      });
+      if (animate && !reduce) sorted.forEach(task => {   // 옛 자리에서 새 자리로 미끄러지게
+        const row = demoRows[task.id], dy = first[task.id] - row.getBoundingClientRect().top;
+        if (!dy) return;
+        row.style.transition = 'none'; row.style.transform = 'translateY(' + dy + 'px)';
+        row.getBoundingClientRect();
+        row.style.transition = 'transform .45s cubic-bezier(.2,.8,.2,1), background-color .35s ease'; row.style.transform = '';
+        setTimeout(() => { row.style.transition = ''; }, 500);
+      });
     }
 
     function toggleDemoTask(id) {
@@ -877,7 +903,9 @@
       if (!target) return;
       target.done = !target.done;
       lastToggledTaskId = id;
-      renderDemoTasks();
+      renderDemoTasks(true);
+      const btn = demoRows[id] && demoRows[id].querySelector('.df-stripe');
+      if (btn) { btn.classList.remove('df-pop'); void btn.offsetWidth; btn.classList.add('df-pop'); }
 
       const undoBar = document.getElementById('demo-undo-bar');
       const undoMsg = document.getElementById('demo-undo-msg');
