@@ -2,6 +2,7 @@
 // ★ server.key 에는 '공개용(sb_publishable_)' 키만 넣어요. 서버 전용 비밀 키(secret · service_role)는 절대 넣지 마세요.
 window.DAYFLOW_CONFIG = {
   // 지금은 연습(시험) 서버예요. 상용 서버로 바꾸는 것은 개발자가 "상용 전환"을 정한 뒤에만 해요.
+  gate: true,              // 임시 공개 중: true 면 가입된 회원이 로그인해야 홈페이지를 볼 수 있어요. 정식 공개할 때 false
   siteUrl: 'https://www.dayflow.ai.kr',   // 홈페이지 대표 주소 (Supabase 의 Site URL 도 이 주소로)
   server: { url: 'https://hkzibewlwaeicsekxlnx.supabase.co', key: 'sb_publishable_xlRqwus1QP6XWZH21G-uIw_-jTQjlig' },
   legalVersion: '초안-2026-11.5',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.Version 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
