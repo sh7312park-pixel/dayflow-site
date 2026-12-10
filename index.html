@@ -55,6 +55,16 @@
     html.gated #otp-boxes input { background:rgba(0,0,0,.22) !important; color:#f5f3e9 !important; border-color:rgba(245,243,233,.3) !important; }
     html.gated #otp-boxes.err input { border-color:#ff8a80 !important; }
     html.gated #otp-verify { background:#f0d66d; color:#123c30; }
+    /* 비밀번호 보기 (눈 아이콘) */
+    .pw-wrap { position: relative; }
+    .pw-wrap > input { padding-right: 44px !important; }
+    .pw-eye { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:34px; height:34px; display:flex; align-items:center; justify-content:center; border:0; background:none; color:#64748b; border-radius:8px; cursor:pointer; }
+    .pw-eye:hover { color:#087F5B; background:rgba(8,127,91,.08); }
+    .pw-eye .eye-off { display:none; }
+    .pw-eye.on .eye-off { display:block; }
+    .pw-eye.on .eye-open { display:none; }
+    html.gated .pw-eye { color:rgba(245,243,233,.7) !important; }
+    html.gated .pw-eye:hover { color:#f0d66d !important; background:rgba(245,243,233,.1); }
     html.gated body { background: #123c30; }
     html.gated #auth-modal { background: radial-gradient(ellipse at 50% 0%, #1b4d3d 0%, #123c30 55%, #0d2e24 100%) !important; backdrop-filter: none !important; display: block !important; color: #f5f3e9; padding: 0 !important; }
     html.gated #auth-modal.hidden { display: block !important; }
@@ -171,7 +181,7 @@
 
 <section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 로컬 PC 무료체험 · 월 1,490원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-compact-hero.png" width="360" height="643" alt="DayFlow 간략히 보기: 오늘 하루 카드"><div class="df-preview-label">DayFlow 실제 화면 (샘플 일정으로 만든 그림)</div></div></div></section>
 <section class="df-strip"><div class="df-wrap df-strip-grid"><div><b>한눈에 보는 일정</b><span>바탕화면 위젯 · D-Day · 포스트잇</span></div><div><b>마감까지 꼼꼼하게</b><span>세무 일정 · 급여 · 부가세 계산</span></div><div><b>어디서든 이어지는 업무</b><span>클라우드 요금제 · 모바일 출시 준비 중</span></div></div></section>
-<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b>Windows 10 / 11</b><p>DayFlow v1.1.60 · 카드 등록 없이 45일 무료체험</p></div><button class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
+<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b>Windows 10 / 11</b><p>DayFlow v<span class="app-ver">1.1.61</span> · 카드 등록 없이 45일 무료체험</p></div><button class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
   <!-- ==================== 실제 화면 둘러보기 ==================== -->
   <section id="screens" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -664,7 +674,7 @@
         <img src="images/logo-emblem.png" alt="DayFlow 로고" width="32" height="32" class="w-8 h-8 rounded-lg" />
         <div>
           <div class="text-white font-bold text-sm">DayFlow (데이플로우)</div>
-          <div class="text-slate-400 mt-0.5">바탕화면 위젯 일정 및 세무 실무 관리 솔루션 · v1.1.60</div>
+          <div class="text-slate-400 mt-0.5">바탕화면 위젯 일정 및 세무 실무 관리 솔루션 · v<span class="app-ver">1.1.61</span></div>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-5 text-slate-400">
@@ -735,11 +745,11 @@
         </div>
         <div id="row-pw">
           <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-pw">비밀번호 <span id="pw-hint" class="font-normal text-slate-400">(8자 이상)</span></label>
-          <input id="auth-pw" type="password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" />
+          <div class="pw-wrap"><input id="auth-pw" type="password" autocomplete="current-password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" /><button type="button" class="pw-eye" data-for="auth-pw" aria-label="비밀번호 보기" aria-pressed="false" tabindex="-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eye-open" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle class="eye-open" cx="12" cy="12" r="3"/><path class="eye-off" d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17 17 0 0 1-3.2 4M6.4 6.5A16.6 16.6 0 0 0 1.5 12S5.5 19 12 19c1.7 0 3.2-.4 4.6-1"/></svg></button></div>
         </div>
         <div id="row-pw2" class="hidden">
           <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-pw2">비밀번호 한 번 더</label>
-          <input id="auth-pw2" type="password" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" />
+          <div class="pw-wrap"><input id="auth-pw2" type="password" autocomplete="new-password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" /><button type="button" class="pw-eye" data-for="auth-pw2" aria-label="비밀번호 보기" aria-pressed="false" tabindex="-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eye-open" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle class="eye-open" cx="12" cy="12" r="3"/><path class="eye-off" d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17 17 0 0 1-3.2 4M6.4 6.5A16.6 16.6 0 0 0 1.5 12S5.5 19 12 19c1.7 0 3.2-.4 4.6-1"/></svg></button></div>
         </div>
         <div id="row-product" class="hidden">
           <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-product">주로 쓸 버전 (참고용)</label>
@@ -1451,6 +1461,7 @@ ${body}`;
         $('pw-hint').textContent = m === 'signup' ? '(8자 이상)' : '';
         $('auth-pw').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
         $('auth-submit').textContent = submitLabel();
+        ['auth-pw', 'auth-pw2'].forEach(id => { $(id).type = 'password'; }); document.querySelectorAll('.pw-eye').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', '비밀번호 보기'); });   // 탭을 바꾸면 비밀번호는 다시 가려요
       }
 
       async function submit(e) {
@@ -1672,6 +1683,18 @@ ${body}`;
         b.className = 'scr-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors ' + (on ? 'bg-brand text-white border-brand' : 'bg-white text-slate-600 border-slate-200 hover:border-brand');
       });
     }
+
+
+    // 화면에 보이는 버전 글자는 config.js 의 appVersion 을 따라요 (새 버전을 올릴 때 config.js 만 고치면 됨)
+    document.querySelectorAll('.app-ver').forEach(el => { if (APP_VERSION) el.textContent = APP_VERSION; });
+    // 비밀번호 보기/숨기기 (눈 아이콘)
+    document.addEventListener('click', function (e) {
+      const b = e.target.closest && e.target.closest('.pw-eye'); if (!b) return;
+      const i = document.getElementById(b.dataset.for); if (!i) return;
+      const show = i.type === 'password'; i.type = show ? 'text' : 'password';
+      b.classList.toggle('on', show); b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+      i.focus();
+    });
 
     // 초기 렌더링 실행
     window.addEventListener('DOMContentLoaded', () => {
