@@ -61,6 +61,8 @@
 
   <div id="confirmed" class="hide"><h1>이메일 인증이 완료되었어요</h1><p>가입이 확인되었어요.<br>이제 DayFlow 프로그램이나 홈페이지에서 로그인해 주세요.<br><span style="font-size:12px;opacity:.8">무료 체험(45일)은 가입한 날부터 세어져요.</span></p><a class="btn main" href="index.html#login">홈페이지에서 로그인하기</a><a class="btn" href="index.html#download">Windows 설치 안내</a></div>
 
+  <div id="legacy" class="hide"><h1>인증 방식이 바뀌었어요</h1><p>이메일 인증이 <strong>6자리 코드 입력</strong>으로 업그레이드되었습니다.<br>홈페이지 로그인 창에서 [인증 메일 다시 받기]를 눌러 6자리 코드를 입력해 주세요.</p><a class="btn main" href="index.html#login">로그인 화면으로 이동</a></div>
+
   <div id="bad" class="hide"><h1>링크를 사용할 수 없어요</h1><p>링크가 만료되었거나 이미 사용되었거나 올바르지 않아요.<br>DayFlow 로그인 창(또는 홈페이지 로그인 창)에서 [비밀번호 재설정]이나 [인증 메일 다시 받기]를 눌러 새 메일을 받아 주세요.</p><p id="why" style="font-size:12px;opacity:.7"></p><a class="btn main" href="index.html#login">홈페이지로 가서 다시 받기</a></div>
 </div>
 
@@ -68,7 +70,7 @@
 <script>
 (function () {
   var C = window.DAYFLOW_CONFIG && window.DAYFLOW_CONFIG.server, $ = function (id) { return document.getElementById(id); };
-  var PANELS = ['wait', 'go', 'form', 'done', 'confirmed', 'bad'];
+  var PANELS = ['wait', 'go', 'form', 'done', 'confirmed', 'bad', 'legacy'];
   function show(id) { PANELS.forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); }
   function why(t) { $('why').textContent = t ? '(' + t + ')' : ''; }
   if (!C || !C.url || !C.key) { why('설정이 비어 있어요'); show('bad'); return; }
@@ -102,7 +104,7 @@
       $('goBtn').disabled = true; $('goMsg').textContent = '확인하는 중…';
       api('POST', '/auth/v1/verify', { type: type === 'email' ? 'signup' : type, token_hash: th }).then(function (r) {
         var tok = r.json && r.json.access_token;
-        if (!r.ok || !tok) { why(errWhy(r)); show('bad'); return; }
+        if (!r.ok || !tok) { if (type !== 'recovery') { show('legacy'); return; } why(errWhy(r)); show('bad'); return; }
         if (type === 'recovery') startRecoveryForm(tok); else { logout(tok); show('confirmed'); }
       });
     });

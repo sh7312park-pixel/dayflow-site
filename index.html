@@ -28,6 +28,33 @@
       html { scroll-snap-type: y proximity; scroll-padding-top: 62px; }
       .df-hero, #screens, #interactive-demo, #versions, #pricing, #faq, #support { scroll-snap-align: start; }
     }
+    /* 6자리 인증코드 입력 */
+    #otp-view .otp-title { font-size:15px; font-weight:800; color:#0f3b2c; margin-bottom:4px; }
+    #otp-view .otp-sub { font-size:12px; color:#475569; line-height:1.6; margin-bottom:14px; word-break:keep-all; }
+    #otp-boxes { display:flex; gap:8px; justify-content:space-between; margin-bottom:10px; }
+    #otp-boxes input { width:100%; min-width:0; height:54px; text-align:center; font-size:24px; font-weight:800; border:2px solid #cbd5e1; border-radius:12px; background:#fff; color:#0f3b2c; outline:none; }
+    #otp-boxes input:focus { border-color:#087F5B; box-shadow:0 0 0 3px rgba(8,127,91,.18); }
+    #otp-boxes.err input { border-color:#dc2626 !important; background:#fef2f2; }
+    #otp-boxes.shake { animation: otp-shake .45s; }
+    @keyframes otp-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+    #otp-row { display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-bottom:12px; }
+    #otp-timer { font-weight:800; font-variant-numeric:tabular-nums; color:#087F5B; }
+    #otp-timer.out { color:#dc2626; }
+    #otp-view .otp-link { font-weight:700; color:#087F5B; background:none; border:0; cursor:pointer; padding:0; }
+    #otp-view .otp-link:disabled { color:#94a3b8; cursor:default; }
+    #otp-view .otp-link.sub { color:#64748b; font-weight:600; }
+    #otp-msg { font-size:12px; border-radius:12px; padding:10px 14px; margin-bottom:12px; white-space:pre-line; }
+    #otp-msg.err { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+    #otp-msg.ok { background:#ecfdf5; color:#064e3b; border:1px solid #a7f3d0; }
+    #otp-verify { width:100%; padding:14px; border-radius:12px; background:#087F5B; color:#fff; font-weight:800; font-size:14px; border:0; cursor:pointer; margin-bottom:10px; }
+    #otp-verify:disabled { opacity:.6; cursor:default; }
+    #df-toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); z-index:80; background:#0f3b2c; color:#fff; padding:13px 20px; border-radius:14px; font-size:13px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:.3s; max-width:90vw; text-align:center; }
+    #df-toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+    html.gated #otp-view .otp-title, html.gated #otp-view .otp-sub, html.gated #otp-view .otp-link, html.gated #otp-timer { color:#f5f3e9 !important; }
+    html.gated #otp-view .otp-link:disabled { color:rgba(245,243,233,.45) !important; }
+    html.gated #otp-boxes input { background:rgba(0,0,0,.22) !important; color:#f5f3e9 !important; border-color:rgba(245,243,233,.3) !important; }
+    html.gated #otp-boxes.err input { border-color:#ff8a80 !important; }
+    html.gated #otp-verify { background:#f0d66d; color:#123c30; }
     html.gated body { background: #123c30; }
     html.gated #auth-modal { background: radial-gradient(ellipse at 50% 0%, #1b4d3d 0%, #123c30 55%, #0d2e24 100%) !important; backdrop-filter: none !important; display: block !important; color: #f5f3e9; padding: 0 !important; }
     html.gated #auth-modal.hidden { display: block !important; }
@@ -654,6 +681,7 @@
 
 
   <!-- ==================== 가입 · 로그인 창 (프로그램과 같은 DayFlow 계정) ==================== -->
+  <div id="df-toast" role="status"></div>
   <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div id="gate-board">
 
@@ -691,6 +719,15 @@
       </div>
 
       <p id="gate-msg" class="hidden mb-4 text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3"><strong>DayFlow는 곧 공개됩니다.</strong> 지금은 임시 공개 중이라 <strong>가입된 회원만</strong> 볼 수 있어요. 가입한 이메일로 로그인해 주세요.</p>
+      <div id="otp-view" class="hidden" aria-live="polite">
+        <div class="otp-title">이메일 인증코드를 입력해 주세요</div>
+        <div class="otp-sub">입력하신 <strong id="otp-email"></strong> 으로 6자리 인증코드를 보냈습니다. (메일함 · 스팸함을 확인해 주세요)</div>
+        <div id="otp-boxes" role="group" aria-label="6자리 인증코드"></div>
+        <div id="otp-row"><span>남은 시간 <span id="otp-timer">05:00</span></span><button type="button" id="otp-resend" class="otp-link" onclick="dfAuth.otpResend()">인증번호 다시 받기</button></div>
+        <div id="otp-msg" class="hidden" role="alert"></div>
+        <button type="button" id="otp-verify" onclick="dfAuth.otpVerify()">인증하고 시작하기</button>
+        <div style="text-align:center"><button type="button" class="otp-link sub" onclick="dfAuth.otpEdit()">이메일 주소 수정</button></div>
+      </div>
       <form id="auth-form" onsubmit="dfAuth.submit(event)" class="space-y-3.5" novalidate>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-email">이메일 (로그인 아이디)</label>
@@ -1293,7 +1330,7 @@ ${body}`;
         if (r.status >= 500) return '서버에 문제가 있어요. 잠시 뒤 다시 시도해 주세요.';
         return '요청을 처리하지 못했어요. 입력을 확인하고 다시 시도해 주세요.';
       }
-      const NOT_CONFIRMED = '이메일 인증이 아직 끝나지 않았어요.\n메일의 인증 버튼이나 [인증 메일 다시 받기]를 누르세요.';
+      const NOT_CONFIRMED = '이메일 인증이 아직 끝나지 않았어요.\n[인증 메일 다시 받기]를 눌러 메일로 받은 6자리 코드를 입력해 주세요.';
       const NOT_REGISTERED = '가입된 이메일이 아니에요.\n먼저 [회원가입]을 해 주세요.';
       const LIMITED = '확인 요청이 너무 많아요. 잠시(몇 분) 뒤에 다시 시도해 주세요.';
 
@@ -1449,11 +1486,86 @@ ${body}`;
         const j = r.json || {};
         $('auth-pw').value = ''; $('auth-pw2').value = '';
         if (j.access_token) { saveSession(readSession(j)); closeAuthModal(); return showInfoModal('가입이 끝났어요', '<strong>DayFlow 계정</strong>이 만들어졌어요. 이제 Windows용 DayFlow를 설치해 같은 계정으로 로그인하세요.<br/>가입한 날을 포함해 <strong>45일 무료 체험</strong>이에요.', '가입 완료'); }
-        if (j.id || (j.user && j.user.id)) {
-          closeAuthModal();
-          return showInfoModal('가입 확인 메일을 보냈어요', `<strong>${escapeHtml(email)}</strong> 로 보낸 메일의 <strong>[이메일 인증하기]</strong> 버튼을 누른 뒤 로그인해 주세요. (메일함 · 스팸함을 확인해 주세요)<br/><br/>인증이 끝나면 Windows용 DayFlow를 설치해 같은 계정으로 로그인하면 돼요. <strong>45일 무료 체험</strong>은 가입한 날을 포함해 세어져요.`, '가입 완료');
-        }
+        if (j.id || (j.user && j.user.id)) return showOtp(email);
         msg('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      }
+
+      // ── 6자리 인증코드 (가입 확인) ── 새 창 없이 이 화면에서 입력 → 바로 로그인
+      const OTP_LEN = 6, OTP_SECS = 300, OTP_COOL = 60;
+      let otp = { email: '', until: 0, coolUntil: 0, timer: null, busy: false, built: false };
+      const otpInputs = () => Array.prototype.slice.call(document.querySelectorAll('#otp-boxes input'));
+      const otpCode = () => otpInputs().map(i => i.value).join('');
+      function otpMsg(text, kind) { const el = $('otp-msg'); if (!text) { el.classList.add('hidden'); return; } el.textContent = text; el.className = kind === 'ok' ? 'ok' : 'err'; }
+      function otpFlagErr(on) { const b = $('otp-boxes'); b.classList.toggle('err', on); if (on) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } }
+      function otpBuild() {
+        if (otp.built) return; otp.built = true;
+        const box = $('otp-boxes');
+        for (let i = 0; i < OTP_LEN; i++) {
+          const el = document.createElement('input');
+          el.type = 'text'; el.inputMode = 'numeric'; el.maxLength = 1; el.autocomplete = i === 0 ? 'one-time-code' : 'off'; el.setAttribute('aria-label', (i + 1) + '번째 숫자');
+          el.addEventListener('input', () => {
+            el.value = el.value.replace(/\D/g, '').slice(-1); otpFlagErr(false);
+            if (el.value && i < OTP_LEN - 1) otpInputs()[i + 1].focus();
+            if (otpCode().length === OTP_LEN) otpVerify();
+          });
+          el.addEventListener('keydown', ev => {
+            if (ev.key === 'Backspace' && !el.value && i > 0) { const p = otpInputs()[i - 1]; p.value = ''; p.focus(); ev.preventDefault(); }
+            else if (ev.key === 'ArrowLeft' && i > 0) otpInputs()[i - 1].focus();
+            else if (ev.key === 'ArrowRight' && i < OTP_LEN - 1) otpInputs()[i + 1].focus();
+            else if (ev.key === 'Enter') otpVerify();
+          });
+          el.addEventListener('paste', ev => {
+            const t = ((ev.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, OTP_LEN);
+            if (!t) return; ev.preventDefault(); otpFlagErr(false);
+            const ins = otpInputs(); for (let k = 0; k < OTP_LEN; k++) ins[k].value = t[k] || '';
+            ins[Math.min(t.length, OTP_LEN - 1)].focus();
+            if (t.length === OTP_LEN) otpVerify();
+          });
+          box.appendChild(el);
+        }
+      }
+      function otpClear() { otpInputs().forEach(i => { i.value = ''; }); }
+      function otpTick() {
+        const left = Math.max(0, Math.ceil((otp.until - Date.now()) / 1000));
+        const t = $('otp-timer'); t.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); t.classList.toggle('out', left === 0);
+        const cool = Math.max(0, Math.ceil((otp.coolUntil - Date.now()) / 1000)), rb = $('otp-resend');
+        rb.disabled = cool > 0; rb.textContent = cool > 0 ? `인증번호 다시 받기 (${cool}초)` : '인증번호 다시 받기';
+        if (left === 0 && !otp.expiredShown) { otp.expiredShown = true; otpMsg('인증코드 시간이 지났어요.\n[인증번호 다시 받기]를 눌러 새 코드를 받아 주세요.'); }
+      }
+      function otpStartClock() { otp.until = Date.now() + OTP_SECS * 1000; otp.coolUntil = Date.now() + OTP_COOL * 1000; otp.expiredShown = false; clearInterval(otp.timer); otp.timer = setInterval(otpTick, 500); otpTick(); }
+      function showOtp(email, note) {
+        otpBuild(); otp.email = email; otpClear(); otpFlagErr(false); otpMsg(note || '', 'ok');
+        $('otp-email').textContent = email;
+        $('auth-form').classList.add('hidden'); $('auth-tabs').classList.add('hidden'); $('otp-view').classList.remove('hidden');
+        msg(''); otpStartClock();
+        setTimeout(() => { const f = otpInputs()[0]; if (f) f.focus(); }, 50);
+      }
+      function exitOtp() { clearInterval(otp.timer); $('otp-view').classList.add('hidden'); $('auth-form').classList.remove('hidden'); $('auth-tabs').classList.remove('hidden'); }
+      function otpEdit() { exitOtp(); switchTab('signup'); setTimeout(() => $('auth-email').focus(), 50); }
+      function toast(t) { const el = $('df-toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 4500); }
+      async function otpVerify() {
+        if (otp.busy) return;
+        const code = otpCode();
+        if (code.length < OTP_LEN) { otpFlagErr(true); return otpMsg('메일로 받은 6자리 숫자를 모두 입력해 주세요.'); }
+        if (Date.now() > otp.until) { otpFlagErr(true); return otpMsg('인증코드 시간이 지났어요.\n[인증번호 다시 받기]를 눌러 새 코드를 받아 주세요.'); }
+        otp.busy = true; $('otp-verify').disabled = true; $('otp-verify').textContent = '확인하는 중…'; otpMsg('');
+        const r = await post('/auth/v1/verify', { type: 'signup', email: otp.email, token: code });
+        otp.busy = false; $('otp-verify').disabled = false; $('otp-verify').textContent = '인증하고 시작하기';
+        if (r.ok && r.json && r.json.access_token) {
+          exitOtp(); saveSession(readSession(r.json)); closeAuthModal();
+          toast('이메일 인증이 완료되었습니다! 45일 무료체험이 시작됩니다.');
+          return;
+        }
+        otpFlagErr(true); otpClear(); otpInputs()[0].focus();
+        otpMsg(r.network || r.status === 429 || r.status >= 500 ? errText(r) : '인증코드가 일치하지 않거나 만료되었습니다. 다시 확인해 주세요.');
+      }
+      async function otpResend() {
+        if (otp.busy || Date.now() < otp.coolUntil) return;
+        otp.busy = true; otpMsg('');
+        const r = await post('/auth/v1/resend', { type: 'signup', email: otp.email });
+        otp.busy = false;
+        if (!r.ok) return otpMsg(errText(r));
+        otpClear(); otpFlagErr(false); otpStartClock(); otpMsg('새 인증코드를 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.', 'ok'); otpInputs()[0].focus();
       }
 
       async function doLogin(email, pw) {
@@ -1477,7 +1589,8 @@ ${body}`;
         if (c.s === 'limited') { setBusy(false); return msg(LIMITED); }
         const r = await post('/auth/v1/resend', { type: 'signup', email });
         setBusy(false);
-        msg(r.ok ? '인증 메일을 다시 보냈어요.\n메일함(스팸함 포함)을 확인해 주세요.' : errText(r), r.ok ? 'ok' : 'err');
+        if (r.ok) return showOtp(email);
+        msg(errText(r));
       }
 
       async function reset() {
@@ -1498,7 +1611,7 @@ ${body}`;
         if (tok) post('/auth/v1/logout', {}, tok);             // 서버에서도 로그아웃 (실패해도 이 화면은 이미 로그아웃)
       }
 
-      return { submit, switchTab, resend, reset, logout, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
+      return { submit, switchTab, resend, reset, logout, otpVerify, otpResend, otpEdit, showOtp, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
     })();
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
