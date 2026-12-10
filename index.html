@@ -23,6 +23,14 @@
     @keyframes df-pulse { 0%{box-shadow:0 0 0 0 rgba(255,227,110,.65)} 70%{box-shadow:0 0 0 12px rgba(255,227,110,0)} 100%{box-shadow:0 0 0 0 rgba(255,227,110,0)} }
     @media (prefers-reduced-motion: reduce){ .df-dlbtn{animation:none} }
     @media (max-width:640px){ .df-dlinner{gap:8px;padding-block:10px} .df-dltext p,.df-dlsub{display:none} .df-dltext b{font-size:14px} .df-dlbtn{font-size:13px;padding:11px 14px} }
+    /* 맨 위로 버튼 · 메뉴 현재 구간 표시 */
+    #df-top{position:fixed;right:18px;bottom:20px;z-index:35;width:44px;height:44px;border-radius:50%;border:0;background:#087F5B;color:#fff;font-size:20px;font-weight:800;box-shadow:0 6px 18px #0b3d2e40;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+    #df-top.show{opacity:1;pointer-events:auto;transform:none}
+    #df-top:hover{background:#065d43}
+    header nav a.df-cur{color:#087F5B;font-weight:800;box-shadow:inset 0 -2px 0 #087F5B}
+    @media (max-width:640px){#df-top{right:12px;bottom:14px}}
+    /* 한글 제목 · 문장이 단어 중간에서 끊기지 않게 */
+    h1,h2,h3,h4,p,li,.df-dltext,.df-dlsub{word-break:keep-all;overflow-wrap:break-word}
     /* 6자리 인증코드 입력 */
     #otp-view .otp-title { font-size:15px; font-weight:800; color:#0f3b2c; margin-bottom:4px; }
     #otp-view .otp-sub { font-size:12px; color:#475569; line-height:1.6; margin-bottom:14px; word-break:keep-all; }
@@ -1710,5 +1718,22 @@ ${body}`;
       renderFaq('all');
     });
   </script>
+<button id="df-top" type="button" aria-label="맨 위로" title="맨 위로">↑</button>
+<script>
+(function(){
+  var top=document.getElementById('df-top');
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  var ids=['screens','interactive-demo','versions','pricing','faq','support'];
+  var links=document.querySelectorAll('header nav a[href^="#"]');
+  function onScroll(){
+    var y=window.scrollY||0;
+    top.classList.toggle('show',y>600);
+    var cur='';
+    ids.forEach(function(id){var e=document.getElementById(id); if(e&&e.getBoundingClientRect().top<=140)cur=id;});
+    links.forEach(function(a){a.classList.toggle('df-cur',a.getAttribute('href')==='#'+cur);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+</script>
 </body>
 </html>
