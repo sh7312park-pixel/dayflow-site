@@ -23,11 +23,6 @@
     @keyframes df-pulse { 0%{box-shadow:0 0 0 0 rgba(255,227,110,.65)} 70%{box-shadow:0 0 0 12px rgba(255,227,110,0)} 100%{box-shadow:0 0 0 0 rgba(255,227,110,0)} }
     @media (prefers-reduced-motion: reduce){ .df-dlbtn{animation:none} }
     @media (max-width:640px){ .df-dlinner{gap:8px;padding-block:10px} .df-dltext p,.df-dlsub{display:none} .df-dltext b{font-size:14px} .df-dlbtn{font-size:13px;padding:11px 14px} }
-    /* 구간 걸림(스냅): 컴퓨터 화면에서만, 구간 시작 근처에서 살짝 맞춰져요. 지우려면 이 블록만 삭제 */
-    @media (min-width:1024px) and (hover:hover) and (prefers-reduced-motion:no-preference) {
-      html { scroll-snap-type: y proximity; scroll-padding-top: 62px; }
-      .df-snap { scroll-snap-align: start; }
-    }
     /* 6자리 인증코드 입력 */
     #otp-view .otp-title { font-size:15px; font-weight:800; color:#0f3b2c; margin-bottom:4px; }
     #otp-view .otp-sub { font-size:12px; color:#475569; line-height:1.6; margin-bottom:14px; word-break:keep-all; }
@@ -1715,17 +1710,5 @@ ${body}`;
       renderFaq('all');
     });
   </script>
-<script>
-/* 구간 걸림: 화면 한 장보다 짧은 구간 시작에만 걸리게 해요(긴 구간 중간에는 절대 안 걸림) */
-(function(){
-  var ids=['.df-hero','#versions','#pricing','#faq','#support']; /* 실제 화면(#screens) · 직접 해보기(#interactive-demo)는 걸림 없음 */
-  function apply(){
-    var h=window.innerHeight-62;
-    ids.forEach(function(q){var e=document.querySelector(q); if(!e)return;
-      e.classList.toggle('df-snap', e.offsetHeight<=h);});
-  }
-  window.addEventListener('load',apply); window.addEventListener('resize',apply); apply();
-})();
-</script>
 </body>
 </html>
