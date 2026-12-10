@@ -1649,6 +1649,14 @@ ${body}`;
 
     // 10. PC 다운로드 & 모바일 스토어 안내 모달
     function triggerPcDownload() {
+      // 눌러서 바로 내려받기. 주소가 없을 때만 안내 창을 보여줘요.
+      if (DOWNLOAD_URL) {
+        const a = document.createElement('a'); a.href = DOWNLOAD_URL; a.download = ''; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        const t = document.getElementById('df-toast');
+        if (t) { t.textContent = '다운로드를 시작했어요. 받은 파일을 두 번 눌러 설치하세요. (Windows 보호 창이 나오면 [추가 정보] → [실행])'; t.classList.add('on'); clearTimeout(triggerPcDownload.t); triggerPcDownload.t = setTimeout(() => t.classList.remove('on'), 7000); }
+        return;
+      }
       const link = DOWNLOAD_URL ? `<br/><br/><a class="font-bold text-brand underline" href="${DOWNLOAD_URL}">설치 파일 내려받기 (v${APP_VERSION})</a>` : '<br/><br/><span class="text-slate-500">설치 파일 공개 주소는 준비 중이에요.</span>';
       showInfoModal(
         'Windows 설치 안내',
