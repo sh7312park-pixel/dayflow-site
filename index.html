@@ -10,6 +10,19 @@
   <style>
     /* 로그인 문(임시 공개): 로그인 확인 전에는 본문을 화면에 그리지 않아요. 로그인 창만 보여요 */
     html.gated body > *:not(#auth-modal):not(#info-modal) { display: none !important; }
+    /* 다운로드 띠: 위로 스크롤해 상단 메뉴와 만나면 그 밑에 붙어 고정, 아래 내용만 움직여요 */
+    .df-dlbar { position: sticky; top: 65px; z-index: 30; background: linear-gradient(90deg,#065d43,#087F5B 60%,#0b9a70); color:#fff; box-shadow: 0 6px 18px rgba(6,93,67,.28); }
+    .df-dlinner { display:flex; align-items:center; gap:12px; padding-block:14px; }
+    .df-dltext { margin-right:auto; }
+    .df-dltext b { font-size:17px; letter-spacing:-.02em; }
+    .df-dltext p { font-size:12px; color:rgba(255,255,255,.85); margin-top:2px; }
+    .df-dlbtn { background:#ffe36e; color:#4a3b00; font-weight:800; font-size:15px; padding:13px 24px; border-radius:12px; box-shadow:0 0 0 0 rgba(255,227,110,.7); animation: df-pulse 2.2s infinite; transition: transform .15s; white-space:nowrap; }
+    .df-dlbtn:hover { transform: translateY(-2px); background:#fff0a8; }
+    .df-dlsub { border:1px solid rgba(255,255,255,.55); color:#fff; font-weight:700; font-size:13px; padding:12px 16px; border-radius:12px; white-space:nowrap; }
+    .df-dlsub:hover { background:rgba(255,255,255,.14); }
+    @keyframes df-pulse { 0%{box-shadow:0 0 0 0 rgba(255,227,110,.65)} 70%{box-shadow:0 0 0 12px rgba(255,227,110,0)} 100%{box-shadow:0 0 0 0 rgba(255,227,110,0)} }
+    @media (prefers-reduced-motion: reduce){ .df-dlbtn{animation:none} }
+    @media (max-width:640px){ .df-dlinner{gap:8px;padding-block:10px} .df-dltext p,.df-dlsub{display:none} .df-dltext b{font-size:14px} .df-dlbtn{font-size:13px;padding:11px 14px} }
     html.gated body { background: #123c30; }
     html.gated #auth-modal { background: radial-gradient(ellipse at 50% 0%, #1b4d3d 0%, #123c30 55%, #0d2e24 100%) !important; backdrop-filter: none !important; display: block !important; color: #f5f3e9; padding: 0 !important; }
     html.gated #auth-modal.hidden { display: block !important; }
@@ -126,7 +139,7 @@
 
 <section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 로컬 PC 무료체험 · 월 1,490원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-compact-hero.png" width="360" height="643" alt="DayFlow 간략히 보기: 오늘 하루 카드"><div class="df-preview-label">DayFlow 실제 화면 (샘플 일정으로 만든 그림)</div></div></div></section>
 <section class="df-strip"><div class="df-wrap df-strip-grid"><div><b>한눈에 보는 일정</b><span>바탕화면 위젯 · D-Day · 포스트잇</span></div><div><b>마감까지 꼼꼼하게</b><span>세무 일정 · 급여 · 부가세 계산</span></div><div><b>어디서든 이어지는 업무</b><span>클라우드 요금제 · 모바일 출시 준비 중</span></div></div></section>
-<section id="download" class="df-wrap df-download"><div><b>Windows 10 / 11</b><p>DayFlow v1.1.60 · 설치 안내</p></div><button class="df-secondary" onclick="triggerPcDownload()">Windows 설치 안내 ↓</button><button class="df-secondary" onclick="openStoreModal()">모바일 출시 안내</button></section>
+<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b>Windows 10 / 11</b><p>DayFlow v1.1.60 · 카드 등록 없이 45일 무료체험</p></div><button class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
   <!-- ==================== 실제 화면 둘러보기 ==================== -->
   <section id="screens" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
