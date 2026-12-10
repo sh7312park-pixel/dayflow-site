@@ -696,7 +696,7 @@
     <div id="gate-board">
 
       <header>
-        <div class="brand">
+        <a class="brand" href="#" onclick="dfAuth.gateHome(); return false;" aria-label="처음 화면으로" title="처음 화면으로" style="color:inherit;text-decoration:none;cursor:pointer;">
           <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="DAYFLOW 달력 로고">
             <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#f5f3e9" stroke-width="2.5"/>
             <path d="M16 19v-5M48 19v-5M12 23h40" fill="none" stroke="#f5f3e9" stroke-width="2.5" stroke-linecap="round"/>
@@ -704,7 +704,7 @@
             <circle cx="47" cy="47" r="10" fill="#123c30" stroke="#f5f3e9" stroke-width="2"/><path d="M47 41v6l4 2" fill="none" stroke="#f5f3e9" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
           <span>DAYFLOW</span>
-        </div>
+        </a>
         <div class="status"><span class="dot"></span>현재 개발 중</div>
       </header>
       <div class="hero">
@@ -736,7 +736,7 @@
         <div id="otp-row"><span>남은 시간 <span id="otp-timer">05:00</span></span><button type="button" id="otp-resend" class="otp-link" onclick="dfAuth.otpResend()">인증번호 다시 받기</button></div>
         <div id="otp-msg" class="hidden" role="alert"></div>
         <button type="button" id="otp-verify" onclick="dfAuth.otpVerify()">인증하고 시작하기</button>
-        <div style="text-align:center"><button type="button" class="otp-link sub" onclick="dfAuth.otpEdit()">이메일 주소 수정</button></div>
+        <div style="text-align:center"><button type="button" class="otp-link sub" onclick="dfAuth.otpEdit()">이메일 주소 수정</button><span style="margin:0 8px;opacity:.4">|</span><button type="button" class="otp-link sub" onclick="dfAuth.gateHome()">처음 화면으로</button></div>
       </div>
       <form id="auth-form" onsubmit="dfAuth.submit(event)" class="space-y-3.5" novalidate>
         <div>
@@ -1552,7 +1552,9 @@ ${body}`;
         setTimeout(() => { const f = otpInputs()[0]; if (f) f.focus(); }, 50);
       }
       function exitOtp() { clearInterval(otp.timer); $('otp-view').classList.add('hidden'); $('auth-form').classList.remove('hidden'); $('auth-tabs').classList.remove('hidden'); }
-      function otpEdit() { exitOtp(); switchTab('signup'); setTimeout(() => $('auth-email').focus(), 50); }
+      function otpEdit() { exitOtp(); switchTab(document.documentElement.classList.contains('gated') ? 'login' : 'signup'); setTimeout(() => $('auth-email').focus(), 50); }
+      // 처음 화면(로그인)으로 돌아가기: 코드 입력 · 안내 글을 닫고 로그인 탭으로
+      function gateHome() { exitOtp(); switchTab('login'); $('auth-pw').value = ''; setTimeout(() => $('auth-email').focus(), 50); window.scrollTo({ top: 0 }); }
       function toast(t) { const el = $('df-toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 4500); }
       async function otpVerify() {
         if (otp.busy) return;
@@ -1622,7 +1624,7 @@ ${body}`;
         if (tok) post('/auth/v1/logout', {}, tok);             // 서버에서도 로그아웃 (실패해도 이 화면은 이미 로그아웃)
       }
 
-      return { submit, switchTab, resend, reset, logout, otpVerify, otpResend, otpEdit, showOtp, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
+      return { submit, switchTab, resend, reset, logout, gateHome, otpVerify, otpResend, otpEdit, showOtp, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
     })();
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
