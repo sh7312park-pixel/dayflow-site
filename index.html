@@ -1718,7 +1718,7 @@ ${body}`;
 <script>
 /* 구간 걸림: 화면 한 장보다 짧은 구간 시작에만 걸리게 해요(긴 구간 중간에는 절대 안 걸림) */
 (function(){
-  var ids=['.df-hero','#screens','#interactive-demo','#versions','#pricing','#faq','#support'];
+  var ids=['.df-hero','#versions','#pricing','#faq','#support']; /* 실제 화면(#screens) · 직접 해보기(#interactive-demo)는 걸림 없음 */
   function apply(){
     var h=window.innerHeight-62;
     ids.forEach(function(q){var e=document.querySelector(q); if(!e)return;
