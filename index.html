@@ -9,7 +9,7 @@
   <script>if (window.DAYFLOW_CONFIG && DAYFLOW_CONFIG.gate) document.documentElement.classList.add('gated');</script>
   <style>
     /* 로그인 문(임시 공개): 로그인 확인 전에는 본문을 화면에 그리지 않아요. 로그인 창만 보여요 */
-    html.gated body > *:not(#auth-modal):not(#info-modal) { display: none !important; }
+    html.gated body > *:not(#auth-modal):not(#info-modal):not(#lx-ov):not(#lx-bar):not(#lx-fab) { display: none !important; }
     /* 다운로드 띠: 위로 스크롤해 상단 메뉴와 만나면 그 밑에 붙어 고정, 아래 내용만 움직여요 */
     .df-dlbar { position: sticky; top: 65px; z-index: 30; background: linear-gradient(90deg,#065d43,#087F5B 60%,#0b9a70); color:#fff; box-shadow: 0 6px 18px rgba(6,93,67,.28); }
     .df-dlinner { display:flex; align-items:center; gap:12px; padding-block:14px; }
@@ -1666,7 +1666,7 @@ ${body}`;
         if (!r.ok) return msg(errText(r));
         const j = r.json || {};
         $('auth-pw').value = ''; $('auth-pw2').value = '';
-        if (j.access_token) { saveSession(readSession(j)); closeAuthModal(); return showInfoModal('가입이 끝났어요', '<strong>DayFlow 계정</strong>이 만들어졌어요. 이제 Windows용 DayFlow를 설치해 같은 계정으로 로그인하세요.<br/>가입한 날을 포함해 <strong>45일 무료 체험</strong>이에요.', '가입 완료'); }
+        if (j.access_token) { saveSession(readSession(j)); if (window.lxSignupDone) window.lxSignupDone(j.access_token); closeAuthModal(); return showInfoModal('가입이 끝났어요', '<strong>DayFlow 계정</strong>이 만들어졌어요. 이제 Windows용 DayFlow를 설치해 같은 계정으로 로그인하세요.<br/>가입한 날을 포함해 <strong>45일 무료 체험</strong>이에요.', '가입 완료'); }
         if (j.id || (j.user && j.user.id)) return showOtp(email);
         msg('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
@@ -1735,7 +1735,7 @@ ${body}`;
         const r = await post('/auth/v1/verify', { type: 'signup', email: otp.email, token: code });
         otp.busy = false; $('otp-verify').disabled = false; $('otp-verify').textContent = '인증하고 시작하기';
         if (r.ok && r.json && r.json.access_token) {
-          exitOtp(); saveSession(readSession(r.json)); closeAuthModal();
+          exitOtp(); saveSession(readSession(r.json)); if (window.lxSignupDone) window.lxSignupDone(r.json.access_token); closeAuthModal();
           toast('이메일 인증이 완료되었습니다! 45일 무료체험이 시작됩니다.');
           return;
         }
@@ -1930,7 +1930,9 @@ ${body}`;
   </script>
 <!-- ==================== 정식 출시 기념 런칭 이벤트 팝업 (PC 전용 · 독립 컴포넌트) ==================== -->
 <style>
-  .lx-bar[hidden], .lx-ov[hidden], #lx-fab[hidden] { display:none !important; }
+  .lx-bar[hidden], .lx-ov[hidden], #lx-fab[hidden], #lx-today-wrap[hidden] { display:none !important; }
+  html.gated .lx-bar { position:fixed; top:0; left:0; right:0; z-index:80; }
+  html.gated.lx-bar-on #auth-modal { top:38px !important; }
   .lx-bar { display:flex; align-items:center; justify-content:center; gap:14px; background:#063f2e; color:#eafff5; font-size:13px; padding:9px 16px; }
   .lx-bar b { letter-spacing:.18em; font-size:11px; color:#ffe36e; }
   .lx-bar strong { color:#ffe36e; }
@@ -1990,95 +1992,172 @@ ${body}`;
   .lx-foot input { width:17px; height:17px; accent-color:#087F5B; }
   .lx-close { font-weight:700; padding:6px 10px; border-radius:8px; }
   .lx-close:hover { background:#f1f5f9; }
-  #lx-fab { position:fixed; right:18px; bottom:76px; z-index:36; background:#087F5B; color:#fff; font-weight:800; font-size:13px; padding:11px 16px; border-radius:999px; box-shadow:0 8px 20px rgba(8,127,91,.35); }
+  #lx-fab { position:fixed; right:18px; bottom:76px; z-index:85; background:#087F5B; color:#fff; font-weight:800; font-size:13px; padding:11px 16px; border-radius:999px; box-shadow:0 8px 20px rgba(8,127,91,.35); }
   #lx-fab:hover { background:#065d43; }
   @media (prefers-reduced-motion: reduce){ .lx-ov, .lx-pop { transition:none; } }
 </style>
-<div id="lx-bar" class="lx-bar" hidden><b>GRAND OPENING</b><span>정식 출시 기념 · 가입하면 <strong>45일 무료체험</strong> (기본 15일 + 런칭 특별 혜택 30일)</span><button type="button" onclick="openLaunchEvent()">이벤트 보기 →</button></div>
+<div id="lx-bar" class="lx-bar" hidden><b data-lx="kicker">GRAND OPENING</b><span id="lx-bar-text">정식 출시 기념 · 가입하면 45일 무료체험 (기본 15일 + 런칭 특별 혜택 30일)</span><button type="button" onclick="openLaunchEvent()">이벤트 보기 →</button></div>
 <div id="lx-ov" class="lx-ov" hidden>
   <div class="lx-pop" role="dialog" aria-modal="true" aria-labelledby="lx-title">
     <button type="button" class="lx-x" aria-label="닫기" data-lx-close>×</button>
-    <div class="lx-head"><img src="images/logo-emblem.png" alt="DayFlow 로고" width="38" height="38"><span class="lx-brand">DayFlow</span><span class="lx-sep"></span><div><b class="lx-go">GRAND OPENING</b><span class="lx-sub">정식 출시 기념 특별 이벤트</span></div></div>
-    <h2 id="lx-title">아직도 탁상달력에 <em>적고 지우며</em> 일정 관리하시나요?</h2>
+    <div class="lx-head"><img src="images/logo-emblem.png" alt="DayFlow 로고" width="38" height="38"><span class="lx-brand">DayFlow</span><span class="lx-sep"></span><div><b class="lx-go" data-lx="kicker">GRAND OPENING</b><span class="lx-sub" data-lx="subtitle">정식 출시 기념 특별 이벤트</span></div></div>
+    <h2 id="lx-title"><span data-lx="headline_pre">아직도 탁상달력에</span> <em data-lx="headline_em">적고 지우며</em> <span data-lx="headline_post">일정 관리하시나요?</span></h2>
     <div class="lx-cmp">
       <div class="lx-left">
-        <span class="lx-tag">지금까지</span>
-        <h3>탁상달력에 적고 지우며...</h3>
+        <span class="lx-tag" data-lx="left_tag">지금까지</span>
+        <h3 data-lx="left_title">탁상달력에 적고 지우며...</h3>
         <img class="lx-desk" src="images/event-desk-calendar.jpg" width="416" height="344" alt="손글씨 일정과 취소선, 동그라미, 형광펜 표시가 있는 탁상달력">
-        <ul class="lx-old"><li>손으로 직접 일정 기록</li><li>지우고 다시 작성</li><li>완료한 일정에 직접 줄 긋기</li><li>중요한 마감일 직접 확인</li></ul>
+        <ul class="lx-old" data-lx-list="old_items"><li>손으로 직접 일정 기록</li><li>지우고 다시 작성</li><li>완료한 일정에 직접 줄 긋기</li><li>중요한 마감일 직접 확인</li></ul>
       </div>
       <div class="lx-arrow" aria-hidden="true">→</div>
       <div class="lx-right">
-        <span class="lx-tag g">이제는 DayFlow에서</span>
-        <h3>간편한 입력과 완료 처리로 <em>스마트하게!</em></h3>
+        <span class="lx-tag g" data-lx="right_tag">이제는 DayFlow에서</span>
+        <h3><span data-lx="right_title_pre">간편한 입력과 완료 처리로</span> <em data-lx="right_title_em">스마트하게!</em></h3>
         <div class="lx-rgrid"><div><div class="lx-laptop"><img src="images/event-dayflow-month.jpg" width="1170" height="585" alt="DayFlow 실제 월간 화면: 완료한 일정은 취소선, 남은 일정은 색 띠로 표시"></div>
         <div class="lx-base"></div>
         <span class="lx-cap">DayFlow 실제 화면 · 완료한 일정은 취소선 (샘플 일정) · 마우스를 올리면 크게 보여요</span></div>
-        <ul class="lx-feat"><li>간편한 일정 입력 및 수정</li><li>클릭 한 번으로 완료 처리</li><li>완료 일정 자동 취소선 표시</li><li>중요한 일정 및 업무 마감 알림</li><li>스티커 메모 및 할 일 관리</li><li>PC 바탕화면에서 한눈에 일정 확인</li></ul></div>
+        <ul class="lx-feat" data-lx-list="features"><li>간편한 일정 입력 및 수정</li><li>클릭 한 번으로 완료 처리</li><li>완료 일정 자동 취소선 표시</li><li>중요한 일정 및 업무 마감 알림</li><li>스티커 메모 및 할 일 관리</li><li>PC 바탕화면에서 한눈에 일정 확인</li></ul></div>
       </div>
     </div>
     <div class="lx-benefit">
-      <div class="lx-bcopy"><b>구독은 나중에, 경험은 지금.</b><span>기본 15일에 추가 30일까지! 45일 동안 충분히 사용하고 결정하세요.</span></div>
-      <div class="lx-bbox"><small>기본 무료체험</small><b>15일</b></div>
+      <div class="lx-bcopy"><b data-lx="benefit_title">구독은 나중에, 경험은 지금.</b><span data-lx="benefit_sub">기본 15일에 추가 30일까지! 45일 동안 충분히 사용하고 결정하세요.</span></div>
+      <div class="lx-bbox"><small data-lx="base_label">기본 무료체험</small><b><span id="lx-base">15</span>일</b></div>
       <i class="lx-op">+</i>
-      <div class="lx-bbox"><small>런칭 특별 혜택</small><b>30일</b></div>
+      <div class="lx-bbox"><small data-lx="bonus_label">런칭 특별 혜택</small><b><span id="lx-bonus">30</span>일</b></div>
       <i class="lx-op">=</i>
-      <div class="lx-total"><span>총</span><b>45일</b><span>무료</span></div>
+      <div class="lx-total"><span>총</span><b><span id="lx-total">45</span>일</b><span>무료</span></div>
     </div>
     <div class="lx-cta">
-      <b>45일 후, 당신의 하루가 달라집니다.</b>
-      <p>일정부터 메모, 중요한 업무 마감까지.<br>더 체계적인 하루를 무료로 시작하세요.</p>
-      <button type="button" class="lx-start" id="lx-start">45일 무료체험 시작하기 →</button>
+      <b data-lx="cta_title">45일 후, 당신의 하루가 달라집니다.</b>
+      <p id="lx-cta-sub">일정부터 메모, 중요한 업무 마감까지.<br>더 체계적인 하루를 무료로 시작하세요.</p>
+      <button type="button" class="lx-start" id="lx-start" data-lx="cta_label">45일 무료체험 시작하기 →</button>
     </div>
-    <div class="lx-foot"><label><input type="checkbox" id="lx-today"> 오늘 하루 보지 않기</label><span>신규 회원 1회 한정 · 로컬 버전 대상</span><button type="button" class="lx-close" data-lx-close>닫기</button></div>
+    <div class="lx-foot"><label id="lx-today-wrap"><input type="checkbox" id="lx-today"> 오늘 하루 보지 않기</label><span data-lx="footnote">신규 회원 1회 한정 · 로컬 버전 대상</span><button type="button" class="lx-close" data-lx-close>닫기</button></div>
   </div>
 </div>
 <button id="lx-fab" type="button" hidden onclick="openLaunchEvent()">🎉 런칭 이벤트</button>
 <script>
-  // 런칭 이벤트 설정: 켜기(enabled) · 시작일 · 종료일(YYYY-MM-DD, 비우면 제한 없음) · 자동으로 뜨기까지 기다리는 시간
-  // 주소 끝에 ?launch=preview 를 붙이면 조건과 상관없이 바로 보여요 (미리 보기용)
-  const LAUNCH_EVENT = { enabled: true, start: '', end: '', delayMs: 6000 };
+  // 홈페이지 팝업: 켜기 · 기간 · 노출 페이지 · 대상 · 문구 · 혜택 일수 · 띠 배너 · 버튼은 운영자 보드 [홈페이지 팝업창 관리]에서 정해요 (서버 43번 SQL).
+  // 서버에서 읽지 못하거나 보이는 중인 팝업이 없으면 아무것도 띄우지 않아요. PC 데스크톱 전용 (폰 · 태블릿은 띄우지 않음).
+  // 미리 보기: 주소 끝에 ?launch=preview&popup=<팝업 번호> (꺼진 팝업도 보여요) · ?launch=preview 만 붙이면 지금 보이는 중인 팝업 (둘 다 기록 안 남김)
   (function () {
     const ov = document.getElementById('lx-ov'), fab = document.getElementById('lx-fab'), bar = document.getElementById('lx-bar');
-    const preview = new URLSearchParams(location.search).get('launch') === 'preview';
-    const HIDE_KEY = 'df_launch_hide_date', SEEN_KEY = 'df_launch_seen';
+    const qs = new URLSearchParams(location.search);
+    const preview = qs.get('launch') === 'preview', previewId = qs.get('popup') || '';
+    const srv = (window.DAYFLOW_CONFIG || {}).server;
     const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-    const active = () => { if (!LAUNCH_EVENT.enabled) return false; const t = today(); return !(LAUNCH_EVENT.start && t < LAUNCH_EVENT.start) && !(LAUNCH_EVENT.end && t > LAUNCH_EVENT.end); };
     const desktop = () => !(typeof detectMobileOS === 'function' && detectMobileOS()) && !/Mobi|Tablet|iPad|Android|Silk|Kindle/i.test(navigator.userAgent) && matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
-    const member = () => { const el = document.getElementById('nav-auth-in'); return !!el && !el.classList.contains('hidden'); };   // 로그인한 회원(체험 · 구독) = 이미 가입함
+    const member = () => { const el = document.getElementById('nav-auth-in'); return !!el && !el.classList.contains('hidden'); };   // 로그인한 회원(체험 · 구독)
     const gated = () => document.documentElement.classList.contains('gated');
-    const hiddenToday = () => { try { return localStorage.getItem(HIDE_KEY) === today(); } catch (e) { return false; } };
-    const eligible = () => preview || (active() && desktop() && !member());
-    let lastFocus = null;
+    const store = (s, k, v) => { try { if (v === undefined) return s.getItem(k); s.setItem(k, v); } catch (e) { return null; } };
+    let popup = null, lastFocus = null;
+    window.openLaunchEvent = () => {};
+    window.lxSignupDone = () => {};
+    if (!srv || !srv.url || !srv.key) return;
+    if (!preview && !desktop()) return;
+
+    // 방문자 번호: 이 브라우저에서 만든 임의 글자 (이름 · 이메일 아님 · 기록을 한 사람으로 묶는 데만 써요)
+    function visitor() {
+      let v = store(localStorage, 'df_visitor');
+      if (!v || !/^[A-Za-z0-9_-]{8,64}$/.test(v)) { const a = new Uint8Array(16); crypto.getRandomValues(a); v = Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); store(localStorage, 'df_visitor', v); }
+      return v;
+    }
+    async function rpc(name, args, bearer) {
+      const headers = { 'Content-Type': 'application/json', 'apikey': srv.key };
+      if (bearer) headers['Authorization'] = 'Bearer ' + bearer;
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 10000);
+        const r = await fetch(srv.url + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(args), cache: 'no-store', signal: ctl.signal });
+        clearTimeout(t);
+        return r.ok ? await r.json() : null;
+      } catch (e) { return null; }
+    }
+    const log = (ev, bearer) => { if (popup && !preview) rpc('site_popup_log', { p_id: popup.id, p_event: ev, p_visitor: visitor() }, bearer); };
+    // 임시 잠금 화면(gate)이 켜져 있는 동안은 잠금 첫 화면에서만 보여요 · 로그인하면 사라져요
+    const gateOn = !!(window.DAYFLOW_CONFIG && DAYFLOW_CONFIG.gate);
+    const eligible = () => !!popup && (preview || ((!gateOn || gated()) && (popup.audience === 'ALL' || !member())));
+
+    // 서버 문구를 글자로만 넣어요 (HTML 안 됨)
+    function apply(p) {
+      const c = p.copy || {};
+      document.querySelectorAll('[data-lx]').forEach(el => { const v = c[el.dataset.lx]; if (typeof v === 'string' && v) el.textContent = v; });
+      document.querySelectorAll('[data-lx-list]').forEach(ul => {
+        const v = c[ul.dataset.lxList]; if (!Array.isArray(v) || !v.length) return;
+        ul.replaceChildren(...v.map(s => { const li = document.createElement('li'); li.textContent = String(s); return li; }));
+      });
+      if (typeof c.cta_sub === 'string' && c.cta_sub) {
+        const sub = document.getElementById('lx-cta-sub'); sub.replaceChildren();
+        c.cta_sub.split('\n').forEach((line, i) => { if (i) sub.appendChild(document.createElement('br')); sub.appendChild(document.createTextNode(line)); });
+      }
+      document.getElementById('lx-base').textContent = p.base_days;
+      document.getElementById('lx-bonus').textContent = p.bonus_days;
+      document.getElementById('lx-total').textContent = p.total_days;
+      if (p.bar_text) document.getElementById('lx-bar-text').textContent = p.bar_text;
+      if (p.fab_label) fab.textContent = p.fab_label;
+      document.getElementById('lx-today-wrap').hidden = !p.hide_today_enabled;
+    }
+    const hideKey = () => 'df_popup_hide_' + popup.id, seenKey = () => 'df_popup_seen_' + popup.id;
+    function syncUi() {
+      const ok = eligible();
+      bar.hidden = !(ok && popup.bar_enabled);
+      document.documentElement.classList.toggle('lx-bar-on', !bar.hidden);
+      if (!ok || !popup.fab_enabled) fab.hidden = true;
+    }
     function open() {
-      if (!eligible() || gated()) return;
+      if (!eligible() || !ov.hidden) return;
       lastFocus = document.activeElement;
       ov.hidden = false; requestAnimationFrame(() => ov.classList.add('on'));
       document.body.style.overflow = 'hidden'; fab.hidden = true;
-      try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
+      store(sessionStorage, seenKey(), '1');
+      log('IMPRESSION');
       setTimeout(() => document.getElementById('lx-start').focus({ preventScroll: true }), 50);
     }
-    function close() {
-      if (document.getElementById('lx-today').checked) { try { localStorage.setItem(HIDE_KEY, today()); } catch (e) {} }
+    function close(ev) {
+      if (ov.hidden) return;
+      const hideToday = popup.hide_today_enabled && document.getElementById('lx-today').checked;
+      if (hideToday) store(localStorage, hideKey(), today());
+      if (ev !== 'CLICK') log(hideToday ? 'HIDE_TODAY' : 'CLOSE');
       ov.classList.remove('on'); document.body.style.overflow = '';
       setTimeout(() => { ov.hidden = true; }, 300);
-      fab.hidden = !eligible();
+      fab.hidden = !(eligible() && popup.fab_enabled);
       if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     }
-    window.openLaunchEvent = open;
-    ov.querySelectorAll('[data-lx-close]').forEach(b => b.addEventListener('click', close));
+    ov.querySelectorAll('[data-lx-close]').forEach(b => b.addEventListener('click', () => close()));
     ov.addEventListener('click', e => { if (e.target === ov) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });
-    document.getElementById('lx-start').addEventListener('click', () => { close(); if (typeof openAuthModal === 'function') openAuthModal('signup'); });
-    if (!(preview || (active() && desktop()))) return;
-    // 상단 배너: 가입 안 한 방문자에게만 (로그인 상태가 바뀌면 다시 확인)
-    const hdr = document.querySelector('body > header'); if (hdr) hdr.parentNode.insertBefore(bar, hdr);   // 홈페이지 맨 위에 보이게
-    const syncBar = () => { bar.hidden = !eligible(); if (!eligible()) fab.hidden = true; };
-    syncBar(); setInterval(syncBar, 2000);
-    // 자동 표시: 방문 세션당 1번 · 오늘 하루 보지 않기 · 회원 제외 (미리 보기는 늘 표시)
-    let seen = false; try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) {}
-    if (preview || (!seen && !hiddenToday())) setTimeout(open, preview ? 600 : LAUNCH_EVENT.delayMs);
-    else fab.hidden = !eligible();
+    document.getElementById('lx-start').addEventListener('click', () => {
+      log('CLICK'); store(sessionStorage, 'df_popup_clicked', popup.id);
+      close('CLICK'); if (typeof openAuthModal === 'function') openAuthModal('signup');
+    });
+    // 홈페이지에서 가입을 마치면: 이 브라우저에서 팝업 [시작하기]를 눌렀던 경우에만 가입 전환으로 기록 (서버가 다시 확인)
+    window.lxSignupDone = token => {
+      const id = store(sessionStorage, 'df_popup_clicked');
+      if (id && token && !preview) rpc('site_popup_log', { p_id: id, p_event: 'SIGNUP', p_visitor: visitor() }, token);
+    };
+
+    (async () => {
+      let pricing = false;
+      if (preview && previewId) popup = await rpc('site_popup_preview', { p_id: previewId });
+      else {
+        popup = await rpc('site_popup_current', { p_page: 'HOME' });
+        if (!popup) { popup = await rpc('site_popup_current', { p_page: 'PRICING' }); pricing = !!popup; }
+      }
+      if (!popup || !popup.id) return;
+      apply(popup);
+      window.openLaunchEvent = open;
+      const hdr = document.querySelector('body > header'); if (hdr) hdr.parentNode.insertBefore(bar, hdr);   // 홈페이지 맨 위
+      syncUi(); setInterval(syncUi, 2000);   // 로그인 상태가 바뀌면 다시 확인
+      const auto = preview || (store(sessionStorage, seenKey()) !== '1' && store(localStorage, hideKey()) !== today());
+      const later = () => setTimeout(open, preview ? 600 : popup.delay_seconds * 1000);
+      if (!auto) { fab.hidden = !(eligible() && popup.fab_enabled); return; }
+      if (pricing && !preview) {
+        // 요금제 안내: 방문자가 요금제 칸을 볼 때부터 세요
+        const sec = document.getElementById('pricing');
+        if (!sec || !('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); later(); } }, { threshold: 0.25 });
+        io.observe(sec);
+      } else later();
+    })();
   })();
 </script>
 <button id="df-top" type="button" aria-label="맨 위로" title="맨 위로">↑</button>
