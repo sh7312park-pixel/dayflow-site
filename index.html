@@ -1928,6 +1928,159 @@ ${body}`;
       renderFaq('all');
     });
   </script>
+<!-- ==================== 정식 출시 기념 런칭 이벤트 팝업 (PC 전용 · 독립 컴포넌트) ==================== -->
+<style>
+  .lx-bar[hidden], .lx-ov[hidden], #lx-fab[hidden] { display:none !important; }
+  .lx-bar { display:flex; align-items:center; justify-content:center; gap:14px; background:#063f2e; color:#eafff5; font-size:13px; padding:9px 16px; }
+  .lx-bar b { letter-spacing:.18em; font-size:11px; color:#ffe36e; }
+  .lx-bar strong { color:#ffe36e; }
+  .lx-bar button { background:#ffe36e; color:#063f2e; font-weight:800; font-size:12px; padding:6px 14px; border-radius:999px; }
+  .lx-bar button:hover { background:#fff0a8; }
+  .lx-ov { position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.4); display:flex; align-items:center; justify-content:center; padding:2vh 16px; opacity:0; transition:opacity .3s ease; }
+  .lx-ov.on { opacity:1; }
+  .lx-pop { position:relative; width:min(1080px,96vw); max-height:90vh; overflow-y:auto; background:#fff; border-radius:20px; box-shadow:0 30px 80px rgba(6,40,30,.35); padding:22px 28px 0; color:#0f172a; transform:translateY(14px) scale(.985); transition:transform .3s ease; }
+  .lx-ov.on .lx-pop { transform:none; }
+  .lx-x { position:absolute; top:14px; right:16px; width:40px; height:40px; border-radius:50%; font-size:26px; line-height:1; color:#475569; }
+  .lx-x:hover { background:#f1f5f9; }
+  .lx-head { display:flex; align-items:center; gap:14px; }
+  .lx-head img { width:38px; height:38px; border-radius:10px; }
+  .lx-brand { font-size:24px; font-weight:800; color:#087F5B; letter-spacing:-.02em; }
+  .lx-sep { width:1px; height:34px; background:#cbd5e1; }
+  .lx-go { display:block; font-size:12px; font-weight:800; letter-spacing:.32em; color:#087F5B; }
+  .lx-head span.lx-sub { display:block; font-size:14px; font-weight:700; color:#1e293b; }
+  .lx-pop h2 { text-align:center; font-size:30px; font-weight:800; letter-spacing:-.03em; margin:8px 0 12px; }
+  .lx-pop em { font-style:normal; color:#087F5B; background:linear-gradient(transparent 68%, #ffe36e 68%); padding:0 2px; }
+  .lx-cmp { display:grid; grid-template-columns:40fr 56px 60fr; align-items:stretch; }
+  .lx-left { background:#f8fafc; border-radius:18px; padding:14px 16px; text-align:center; }
+  .lx-right { background:#EAF5EF; border-radius:18px; padding:14px 18px; text-align:center; }
+  .lx-tag { display:inline-block; font-size:13px; font-weight:800; padding:4px 14px; border-radius:999px; background:#64748b; color:#fff; }
+  .lx-tag.g { background:#087F5B; }
+  .lx-left h3, .lx-right h3 { font-size:21px; font-weight:800; letter-spacing:-.02em; margin:6px 0 10px; }
+  .lx-desk { width:100%; height:214px; object-fit:cover; border-radius:12px; }
+  .lx-old { display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; margin-top:10px; text-align:left; font-size:12.5px; color:#475569; }
+  .lx-old li::before { content:"✎ "; color:#94a3b8; }
+  .lx-arrow { align-self:center; justify-self:center; width:46px; height:46px; border-radius:50%; background:#087F5B; color:#fff; font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(8,127,91,.35); }
+  .lx-laptop { background:#1f2937; border-radius:12px 12px 4px 4px; padding:7px 7px 6px; margin:0 6px; }
+  .lx-laptop img { display:block; width:100%; border-radius:4px; transition:transform .25s ease, box-shadow .25s ease; cursor:zoom-in; position:relative; }
+  .lx-laptop:hover img { transform:scale(1.9); z-index:5; box-shadow:0 18px 50px rgba(6,40,30,.45); border-radius:8px; }
+  .lx-base { height:9px; background:linear-gradient(#cbd5e1,#94a3b8); border-radius:0 0 12px 12px; margin:0 -2px; }
+  .lx-cap { display:block; font-size:11px; color:#475569; margin-top:5px; }
+  .lx-rgrid { display:grid; grid-template-columns:1fr 232px; gap:12px; align-items:center; }
+  .lx-feat { display:grid; gap:6px; text-align:left; }
+  .lx-feat li { background:#fff; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:7px; }
+  .lx-feat li::before { content:"✓"; flex:none; width:18px; height:18px; border-radius:50%; background:#087F5B; color:#fff; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .lx-benefit { display:flex; align-items:center; gap:14px; background:#EAF5EF; border-radius:18px; padding:12px 22px; margin-top:14px; }
+  .lx-bcopy { margin-right:auto; }
+  .lx-bcopy b { display:block; font-size:22px; font-weight:800; letter-spacing:-.02em; }
+  .lx-bcopy span { font-size:14px; color:#334155; }
+  .lx-bbox { background:#fff; border:1px solid #d1e7dc; border-radius:14px; padding:6px 20px; text-align:center; }
+  .lx-bbox small { display:block; font-size:12px; font-weight:700; color:#334155; }
+  .lx-bbox b { font-size:28px; font-weight:800; }
+  .lx-op { font-style:normal; font-size:26px; font-weight:800; color:#087F5B; }
+  .lx-total { background:#087F5B; color:#fff; border-radius:18px; padding:4px 22px; display:flex; align-items:baseline; gap:4px; box-shadow:0 8px 20px rgba(8,127,91,.3); }
+  .lx-total b { font-size:52px; font-weight:900; letter-spacing:-.04em; line-height:1.05; }
+  .lx-total span { font-size:24px; font-weight:800; }
+  .lx-cta { display:flex; align-items:center; gap:20px; padding:14px 4px; }
+  .lx-cta b { font-size:24px; font-weight:800; color:#087F5B; letter-spacing:-.02em; white-space:nowrap; }
+  .lx-cta p { font-size:13.5px; color:#334155; line-height:1.5; border-left:1px solid #cbd5e1; padding-left:18px; margin-right:auto; }
+  .lx-start { background:#087F5B; color:#fff; font-size:18px; font-weight:800; padding:14px 30px; border-radius:999px; white-space:nowrap; box-shadow:0 8px 20px rgba(8,127,91,.3); transition:transform .15s, background .15s; }
+  .lx-start:hover { background:#065d43; transform:translateY(-2px); }
+  .lx-foot { display:flex; align-items:center; justify-content:space-between; border-top:1px solid #e2e8f0; margin:0 -28px; padding:11px 28px; font-size:13px; color:#334155; }
+  .lx-foot label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+  .lx-foot input { width:17px; height:17px; accent-color:#087F5B; }
+  .lx-close { font-weight:700; padding:6px 10px; border-radius:8px; }
+  .lx-close:hover { background:#f1f5f9; }
+  #lx-fab { position:fixed; right:18px; bottom:76px; z-index:36; background:#087F5B; color:#fff; font-weight:800; font-size:13px; padding:11px 16px; border-radius:999px; box-shadow:0 8px 20px rgba(8,127,91,.35); }
+  #lx-fab:hover { background:#065d43; }
+  @media (prefers-reduced-motion: reduce){ .lx-ov, .lx-pop { transition:none; } }
+</style>
+<div id="lx-bar" class="lx-bar" hidden><b>GRAND OPENING</b><span>정식 출시 기념 · 가입하면 <strong>45일 무료체험</strong> (기본 15일 + 런칭 특별 혜택 30일)</span><button type="button" onclick="openLaunchEvent()">이벤트 보기 →</button></div>
+<div id="lx-ov" class="lx-ov" hidden>
+  <div class="lx-pop" role="dialog" aria-modal="true" aria-labelledby="lx-title">
+    <button type="button" class="lx-x" aria-label="닫기" data-lx-close>×</button>
+    <div class="lx-head"><img src="images/logo-emblem.png" alt="DayFlow 로고" width="38" height="38"><span class="lx-brand">DayFlow</span><span class="lx-sep"></span><div><b class="lx-go">GRAND OPENING</b><span class="lx-sub">정식 출시 기념 특별 이벤트</span></div></div>
+    <h2 id="lx-title">아직도 탁상달력에 <em>적고 지우며</em> 일정 관리하시나요?</h2>
+    <div class="lx-cmp">
+      <div class="lx-left">
+        <span class="lx-tag">지금까지</span>
+        <h3>탁상달력에 적고 지우며...</h3>
+        <img class="lx-desk" src="images/event-desk-calendar.jpg" width="416" height="344" alt="손글씨 일정과 취소선, 동그라미, 형광펜 표시가 있는 탁상달력">
+        <ul class="lx-old"><li>손으로 직접 일정 기록</li><li>지우고 다시 작성</li><li>완료한 일정에 직접 줄 긋기</li><li>중요한 마감일 직접 확인</li></ul>
+      </div>
+      <div class="lx-arrow" aria-hidden="true">→</div>
+      <div class="lx-right">
+        <span class="lx-tag g">이제는 DayFlow에서</span>
+        <h3>간편한 입력과 완료 처리로 <em>스마트하게!</em></h3>
+        <div class="lx-rgrid"><div><div class="lx-laptop"><img src="images/event-dayflow-month.jpg" width="1170" height="585" alt="DayFlow 실제 월간 화면: 완료한 일정은 취소선, 남은 일정은 색 띠로 표시"></div>
+        <div class="lx-base"></div>
+        <span class="lx-cap">DayFlow 실제 화면 · 완료한 일정은 취소선 (샘플 일정) · 마우스를 올리면 크게 보여요</span></div>
+        <ul class="lx-feat"><li>간편한 일정 입력 및 수정</li><li>클릭 한 번으로 완료 처리</li><li>완료 일정 자동 취소선 표시</li><li>중요한 일정 및 업무 마감 알림</li><li>스티커 메모 및 할 일 관리</li><li>PC 바탕화면에서 한눈에 일정 확인</li></ul></div>
+      </div>
+    </div>
+    <div class="lx-benefit">
+      <div class="lx-bcopy"><b>구독은 나중에, 경험은 지금.</b><span>기본 15일에 추가 30일까지! 45일 동안 충분히 사용하고 결정하세요.</span></div>
+      <div class="lx-bbox"><small>기본 무료체험</small><b>15일</b></div>
+      <i class="lx-op">+</i>
+      <div class="lx-bbox"><small>런칭 특별 혜택</small><b>30일</b></div>
+      <i class="lx-op">=</i>
+      <div class="lx-total"><span>총</span><b>45일</b><span>무료</span></div>
+    </div>
+    <div class="lx-cta">
+      <b>45일 후, 당신의 하루가 달라집니다.</b>
+      <p>일정부터 메모, 중요한 업무 마감까지.<br>더 체계적인 하루를 무료로 시작하세요.</p>
+      <button type="button" class="lx-start" id="lx-start">45일 무료체험 시작하기 →</button>
+    </div>
+    <div class="lx-foot"><label><input type="checkbox" id="lx-today"> 오늘 하루 보지 않기</label><span>신규 회원 1회 한정 · 로컬 버전 대상</span><button type="button" class="lx-close" data-lx-close>닫기</button></div>
+  </div>
+</div>
+<button id="lx-fab" type="button" hidden onclick="openLaunchEvent()">🎉 런칭 이벤트</button>
+<script>
+  // 런칭 이벤트 설정: 켜기(enabled) · 시작일 · 종료일(YYYY-MM-DD, 비우면 제한 없음) · 자동으로 뜨기까지 기다리는 시간
+  // 주소 끝에 ?launch=preview 를 붙이면 조건과 상관없이 바로 보여요 (미리 보기용)
+  const LAUNCH_EVENT = { enabled: true, start: '', end: '', delayMs: 6000 };
+  (function () {
+    const ov = document.getElementById('lx-ov'), fab = document.getElementById('lx-fab'), bar = document.getElementById('lx-bar');
+    const preview = new URLSearchParams(location.search).get('launch') === 'preview';
+    const HIDE_KEY = 'df_launch_hide_date', SEEN_KEY = 'df_launch_seen';
+    const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const active = () => { if (!LAUNCH_EVENT.enabled) return false; const t = today(); return !(LAUNCH_EVENT.start && t < LAUNCH_EVENT.start) && !(LAUNCH_EVENT.end && t > LAUNCH_EVENT.end); };
+    const desktop = () => !(typeof detectMobileOS === 'function' && detectMobileOS()) && !/Mobi|Tablet|iPad|Android|Silk|Kindle/i.test(navigator.userAgent) && matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
+    const member = () => { const el = document.getElementById('nav-auth-in'); return !!el && !el.classList.contains('hidden'); };   // 로그인한 회원(체험 · 구독) = 이미 가입함
+    const gated = () => document.documentElement.classList.contains('gated');
+    const hiddenToday = () => { try { return localStorage.getItem(HIDE_KEY) === today(); } catch (e) { return false; } };
+    const eligible = () => preview || (active() && desktop() && !member());
+    let lastFocus = null;
+    function open() {
+      if (!eligible() || gated()) return;
+      lastFocus = document.activeElement;
+      ov.hidden = false; requestAnimationFrame(() => ov.classList.add('on'));
+      document.body.style.overflow = 'hidden'; fab.hidden = true;
+      try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
+      setTimeout(() => document.getElementById('lx-start').focus({ preventScroll: true }), 50);
+    }
+    function close() {
+      if (document.getElementById('lx-today').checked) { try { localStorage.setItem(HIDE_KEY, today()); } catch (e) {} }
+      ov.classList.remove('on'); document.body.style.overflow = '';
+      setTimeout(() => { ov.hidden = true; }, 300);
+      fab.hidden = !eligible();
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+    window.openLaunchEvent = open;
+    ov.querySelectorAll('[data-lx-close]').forEach(b => b.addEventListener('click', close));
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });
+    document.getElementById('lx-start').addEventListener('click', () => { close(); if (typeof openAuthModal === 'function') openAuthModal('signup'); });
+    if (!(preview || (active() && desktop()))) return;
+    // 상단 배너: 가입 안 한 방문자에게만 (로그인 상태가 바뀌면 다시 확인)
+    const hdr = document.querySelector('body > header'); if (hdr) hdr.parentNode.insertBefore(bar, hdr);   // 홈페이지 맨 위에 보이게
+    const syncBar = () => { bar.hidden = !eligible(); if (!eligible()) fab.hidden = true; };
+    syncBar(); setInterval(syncBar, 2000);
+    // 자동 표시: 방문 세션당 1번 · 오늘 하루 보지 않기 · 회원 제외 (미리 보기는 늘 표시)
+    let seen = false; try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) {}
+    if (preview || (!seen && !hiddenToday())) setTimeout(open, preview ? 600 : LAUNCH_EVENT.delayMs);
+    else fab.hidden = !eligible();
+  })();
+</script>
 <button id="df-top" type="button" aria-label="맨 위로" title="맨 위로">↑</button>
 <script>
 (function(){
