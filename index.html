@@ -112,7 +112,10 @@
     html.gated #gate-card-wrap a { color:#f0d66d !important; }
     html.gated #auth-submit { background:#f0d66d !important; color:#123c30 !important; }
     html.gated #login-links button { color:#f0d66d !important; }
-    html.gated #gate-card-wrap > div > p.mt-4, html.gated #gate-msg { display:none !important; }
+    html.gated #gate-card-wrap > div > p.mt-4 { display:none !important; }
+    html.gated #gate-msg { background:rgba(240,214,109,.1) !important; border-color:rgba(240,214,109,.45) !important; color:#f5f3e9 !important; }
+    /* 임시 공개 중에는 회원가입을 숨겨요 (config.js 의 gate 를 false 로 바꾸면 메인 페이지와 함께 다시 보여요) */
+    html.gated #auth-tabs, html.gated #row-pw2, html.gated #row-product, html.gated #row-terms { display:none !important; }
     html.gated #gate-card-wrap > div > div.flex { display:none; }
     html.gated #auth-modal button[aria-label="닫기"] { display: none !important; }
     #gate-foot { display:none; }
@@ -754,7 +757,7 @@
         <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold">로그인</button>
       </div>
 
-      <p id="gate-msg" class="hidden mb-4 text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3"><strong>DayFlow는 곧 공개됩니다.</strong> 지금은 임시 공개 중이라 <strong>가입된 회원만</strong> 볼 수 있어요. 가입한 이메일로 로그인해 주세요.</p>
+      <p id="gate-msg" class="hidden mb-4 text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3">지금은 임시 공개 중이라 <strong>가입된 회원만</strong> 볼 수 있어요. 가입한 이메일로 로그인해 주세요.</p>
       <div id="otp-view" class="hidden" aria-live="polite">
         <div class="otp-title">이메일 인증코드를 입력해 주세요</div>
         <div class="otp-sub">입력하신 <strong id="otp-email"></strong> 으로 6자리 인증코드를 보냈습니다. (메일함 · 스팸함을 확인해 주세요)</div>
@@ -1619,7 +1622,9 @@ ${body}`;
         if (session) loadPlan();
       }
 
+      const signupClosed = () => !!DAYFLOW_CONFIG.gate && document.documentElement.classList.contains('gated');   // 임시 공개 중 로그인 전: 새 가입은 받지 않아요
       function switchTab(m) {
+        if (m === 'signup' && signupClosed()) m = 'login';
         mode = m; msg('');
         const on = 'py-2 rounded-lg text-xs font-bold bg-white text-brand shadow-2xs', off = 'py-2 rounded-lg text-xs font-bold text-slate-600';
         $('tab-signup').className = m === 'signup' ? on : off; $('tab-login').className = m === 'login' ? on : off;
@@ -1765,7 +1770,7 @@ ${body}`;
         if (!isEmail(email)) return msg(email ? EMAIL_FORMAT_MSG : '이메일을 입력해 주세요.');
         setBusy(true); msg('');
         const c = await checkEmail(email);
-        if (c.s === 'new') { setBusy(false); return msg(NOT_REGISTERED); }
+        if (c.s === 'new') { setBusy(false); return msg(signupClosed() ? '가입된 이메일이 아니에요.\n지금은 임시 공개 중이라 가입된 회원만 볼 수 있어요.' : NOT_REGISTERED); }
         if (c.s === 'limited') { setBusy(false); return msg(LIMITED); }
         const r = await post('/auth/v1/resend', { type: 'signup', email });
         setBusy(false);
