@@ -478,7 +478,7 @@
             </button>
             <button id="billing-yearly-btn" onclick="setBillingCycle('yearly')" class="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:text-brand transition-all flex items-center gap-1.5">
               <span>연간 구독</span>
-              <span class="text-[11px] bg-chalk-yellow text-brand-dark px-2 py-0.5 rounded-full font-extrabold">2개월 무료 · 약 17% 할인</span>
+              <span id="yearly-badge" class="text-[11px] bg-chalk-yellow text-brand-dark px-2 py-0.5 rounded-full font-extrabold">2개월 무료 · 약 17% 할인</span>
             </button>
           </div>
 
@@ -1268,12 +1268,23 @@
       }
     }
 
+    // 요금표 (앱 PlanCatalog · 서버 요금표와 같아야 해요): [월 요금, 연 요금]. 정상가 · 할인율은 여기서 계산해요
+    const PLAN_PRICES = { 'price-starter': [1490, 14900], 'price-plus': [2490, 24900], 'price-tax': [1990, 19900], 'price-tax-prime': [2990, 29900] };
+    const wonText = (n) => n.toLocaleString('ko-KR') + '원';
+    function yearlyBenefit([monthly, yearly]) {
+      const list = monthly * 12, saved = list - yearly, free = saved / monthly;
+      if (saved <= 0) return '';
+      const pct = '약 ' + Math.round(saved / list * 100) + '% 할인';
+      return Number.isInteger(free) ? free + '개월 무료 · ' + pct : pct;
+    }
+
     // 7. 월 구독 / 연간 구독 토글 (첨부 이미지 UI 반영)
     function setBillingCycle(cycle) {
       currentBilling = cycle;
       const mBtn = document.getElementById('billing-monthly-btn');
       const yBtn = document.getElementById('billing-yearly-btn');
       const banner = document.getElementById('yearly-promo-banner');
+      document.getElementById('yearly-badge').textContent = yearlyBenefit(PLAN_PRICES['price-starter']);
 
       if (cycle === 'yearly') {
         yBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-bold bg-brand text-white shadow-xs transition-all flex items-center gap-1.5';
@@ -1283,31 +1294,31 @@
 
         document.getElementById('price-starter').innerHTML = `
           <div class="flex items-center gap-1.5 text-xs text-slate-400">
-            <span class="line-through">정상가 17,880원</span>
-            <span class="bg-brand-tint text-brand font-extrabold px-2 py-0.5 rounded-md">2개월 무료 · 약 17% 할인</span>
+            <span class="line-through">정상가 ${wonText(PLAN_PRICES['price-starter'][0] * 12)}</span>
+            <span class="bg-brand-tint text-brand font-extrabold px-2 py-0.5 rounded-md">${yearlyBenefit(PLAN_PRICES['price-starter'])}</span>
           </div>
-          <div class="text-2xl font-extrabold text-slate-900 mt-1">연 14,900원</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">연 ${wonText(PLAN_PRICES['price-starter'][1])}</div>
         `;
         document.getElementById('price-plus').innerHTML = `
           <div class="flex items-center gap-1.5 text-xs text-slate-500">
-            <span class="line-through">정상가 29,880원</span>
-            <span class="bg-brand text-white font-extrabold px-2 py-0.5 rounded-md">2개월 무료 · 약 17% 할인</span>
+            <span class="line-through">정상가 ${wonText(PLAN_PRICES['price-plus'][0] * 12)}</span>
+            <span class="bg-brand text-white font-extrabold px-2 py-0.5 rounded-md">${yearlyBenefit(PLAN_PRICES['price-plus'])}</span>
           </div>
-          <div class="text-2xl font-extrabold text-brand-dark mt-1">연 24,900원</div>
+          <div class="text-2xl font-extrabold text-brand-dark mt-1">연 ${wonText(PLAN_PRICES['price-plus'][1])}</div>
         `;
         document.getElementById('price-tax').innerHTML = `
           <div class="flex items-center gap-1.5 text-xs text-slate-400">
-            <span class="line-through">정상가 23,880원</span>
-            <span class="bg-brand-tint text-brand font-extrabold px-2 py-0.5 rounded-md">2개월 무료 · 약 17% 할인</span>
+            <span class="line-through">정상가 ${wonText(PLAN_PRICES['price-tax'][0] * 12)}</span>
+            <span class="bg-brand-tint text-brand font-extrabold px-2 py-0.5 rounded-md">${yearlyBenefit(PLAN_PRICES['price-tax'])}</span>
           </div>
-          <div class="text-2xl font-extrabold text-slate-900 mt-1">연 19,900원</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">연 ${wonText(PLAN_PRICES['price-tax'][1])}</div>
         `;
         document.getElementById('price-tax-prime').innerHTML = `
           <div class="flex items-center gap-1.5 text-xs text-slate-500">
-            <span class="line-through">정상가 35,880원</span>
-            <span class="bg-brand text-white font-extrabold px-2 py-0.5 rounded-md">2개월 무료 · 약 17% 할인</span>
+            <span class="line-through">정상가 ${wonText(PLAN_PRICES['price-tax-prime'][0] * 12)}</span>
+            <span class="bg-brand text-white font-extrabold px-2 py-0.5 rounded-md">${yearlyBenefit(PLAN_PRICES['price-tax-prime'])}</span>
           </div>
-          <div class="text-2xl font-extrabold text-brand-dark mt-1">연 29,900원</div>
+          <div class="text-2xl font-extrabold text-brand-dark mt-1">연 ${wonText(PLAN_PRICES['price-tax-prime'][1])}</div>
         `;
       } else {
         mBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-bold bg-brand text-white shadow-xs transition-all';
@@ -1316,19 +1327,19 @@
         banner.classList.remove('flex');
 
         document.getElementById('price-starter').innerHTML = `
-          <div class="text-2xl font-extrabold text-slate-900">월 1,490원</div>
+          <div class="text-2xl font-extrabold text-slate-900">월 ${wonText(PLAN_PRICES['price-starter'][0])}</div>
           <div class="text-xs text-slate-400 mt-1">일정 · 메모 · D-Day · PC에 저장</div>
         `;
         document.getElementById('price-plus').innerHTML = `
-          <div class="text-2xl font-extrabold text-brand-dark">월 2,490원</div>
+          <div class="text-2xl font-extrabold text-brand-dark">월 ${wonText(PLAN_PRICES['price-plus'][0])}</div>
           <div class="text-xs text-brand font-medium mt-1">일정 · 메모 클라우드 동기화</div>
         `;
         document.getElementById('price-tax').innerHTML = `
-          <div class="text-2xl font-extrabold text-slate-900">월 1,990원</div>
+          <div class="text-2xl font-extrabold text-slate-900">월 ${wonText(PLAN_PRICES['price-tax'][0])}</div>
           <div class="text-xs text-slate-400 mt-1">세무 일정 · 급여 계산기 · PC에 저장</div>
         `;
         document.getElementById('price-tax-prime').innerHTML = `
-          <div class="text-2xl font-extrabold text-brand-dark">월 2,990원</div>
+          <div class="text-2xl font-extrabold text-brand-dark">월 ${wonText(PLAN_PRICES['price-tax-prime'][0])}</div>
           <div class="text-xs text-brand font-medium mt-1">세무 일정 + 클라우드 동기화</div>
         `;
       }
@@ -1372,7 +1383,7 @@
       {
         cat: 'policy',
         q: '결제 후 환불 규정, 기기 변경, 클라우드 데이터 보관 기간이 궁금합니다.',
-        a: '• 환불: 결제 후 <strong>7일 이내 사용하지 않았다면 전액 환불</strong>됩니다. 그 밖의 환불·해지 기준은 이용약관을 따릅니다.<br/>• 자동 결제는 앱에서 언제든 해지할 수 있습니다.<br/>• 데이터: 구독이 끝나도 내 PC의 일정·메모·백업 파일은 지워지지 않습니다. 클라우드 동기화로 서버에 올린 자료는 앱의 안내와 이용약관에 따라 처리됩니다.'
+        a: '• 환불: 연간 구독은 결제 후 <strong>7일 이내에 해지하면 전액 환불</strong>됩니다. 7일이 지나면 일할 계산 없이 이용한 개월 수만큼 월 정상 요금을 빼고 환불합니다. 월간 구독은 7일 이내에 사용하지 않은 경우 전액 환불됩니다. 자세한 기준은 이용약관을 따릅니다.<br/>• 자동 결제는 앱에서 언제든 해지할 수 있습니다.<br/>• 데이터: 구독이 끝나도 내 PC의 일정·메모·백업 파일은 지워지지 않습니다. 클라우드 동기화로 서버에 올린 자료는 앱의 안내와 이용약관에 따라 처리됩니다.'
       }
     ];
 
