@@ -115,7 +115,7 @@
     html.gated #gate-card-wrap > div > p.mt-4 { display:none !important; }
     html.gated #gate-msg { background:rgba(240,214,109,.1) !important; border-color:rgba(240,214,109,.45) !important; color:#f5f3e9 !important; }
     /* 임시 공개 중에는 회원가입을 숨겨요 (config.js 의 gate 를 false 로 바꾸면 메인 페이지와 함께 다시 보여요) */
-    html.gated #auth-tabs, html.gated #row-pw2, html.gated #row-product, html.gated #row-terms { display:none !important; }
+    html.gated #auth-tabs, html.gated #row-pw2, html.gated #row-terms { display:none !important; }
     html.gated #gate-card-wrap > div > div.flex { display:none; }
     html.gated #auth-modal button[aria-label="닫기"] { display: none !important; }
     #gate-foot { display:none; }
@@ -703,7 +703,7 @@
 
 <section class="bg-brand-dark text-white text-center py-16 px-5"><h2 class="text-3xl font-extrabold mb-4">오늘부터, 더 여유로운 업무의 시작.</h2><p class="text-emerald-100 mb-7">45일 동안 로컬 PC 기능을 직접 경험해 보세요.</p><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><p class="text-xs text-emerald-100 mt-4">카드 등록 없이 시작</p></section>
   <!-- ==================== 푸터 ==================== -->
-  <section class="df-pccard" id="df-pccard"><div class="inline-block text-[11px] font-bold text-emerald-300 mb-2">Windows 10 / 11</div><h3>업무용 PC에서도 함께 쓰세요</h3><p>Windows 10 / 11 전용 프로그램을 설치하고 같은 계정으로 로그인하면 45일 무료체험과 클라우드 동기화가 바로 연결돼요.</p><button type="button" onclick="copyPcLink()">PC 설치 주소 복사</button></section>
+  <section class="df-pccard" id="df-pccard"><div class="inline-block text-[11px] font-bold text-emerald-300 mb-2">Windows 10 / 11</div><h3>업무용 PC에서도 함께 쓰세요</h3><p>Windows 10 / 11 전용 프로그램을 설치하고 같은 계정으로 로그인하면 바로 쓸 수 있어요. 45일 무료체험은 이 PC에 저장하고, 클라우드 동기화는 DayFlow Plus · Tax Prime 요금제에서 연결돼요.</p><button type="button" onclick="copyPcLink()">PC 설치 주소 복사</button></section>
   <footer class="bg-slate-900 text-slate-400 py-12 text-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-3">
@@ -779,14 +779,6 @@
         <div id="row-pw2" class="hidden">
           <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-pw2">비밀번호 한 번 더</label>
           <div class="pw-wrap"><input id="auth-pw2" type="password" autocomplete="new-password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" /><button type="button" class="pw-eye" data-for="auth-pw2" aria-label="비밀번호 보기" aria-pressed="false" tabindex="-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eye-open" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle class="eye-open" cx="12" cy="12" r="3"/><path class="eye-off" d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17 17 0 0 1-3.2 4M6.4 6.5A16.6 16.6 0 0 0 1.5 12S5.5 19 12 19c1.7 0 3.2-.4 4.6-1"/></svg></button></div>
-        </div>
-        <div id="row-product" class="hidden">
-          <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-product">주로 쓸 버전 (참고용)</label>
-          <select id="auth-product" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand">
-            <option value="GENERAL">일반용 (달력 · 메모 · D-Day · 환율 계산기)</option>
-            <option value="TAX">세무용 (세무 일정 · 급여/부가세 계산기)</option>
-          </select>
-          <p class="text-[11px] text-slate-500 mt-1">실제로 쓸 수 있는 기능은 <strong>설치한 프로그램 종류</strong>를 따라가요. 운영자가 참고하는 값이에요.</p>
         </div>
         <div id="row-terms" class="hidden space-y-1.5">
           <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="agree-terms" type="checkbox" class="rounded text-brand focus:ring-brand" /> <span>[필수] 이용약관에 동의합니다. <a href="terms.html" target="_blank" rel="noopener" class="text-brand underline">보기</a></span></label>
@@ -1355,7 +1347,7 @@
       {
         cat: 'trial',
         q: '회원가입하면 45일 무료 체험은 어떻게 적용되나요?',
-        a: '설치한 DayFlow 프로그램의 로그인 창에서 [새로 가입하기]를 눌러 이메일·비밀번호를 입력하고 약관에 동의한 뒤, 메일로 온 인증을 마치면 카드 등록 없이 45일 무료 체험이 시작됩니다. 체험 기간에는 설치한 프로그램 종류(일반용 또는 세무용)의 기능을 쓸 수 있고, 체험 기간은 처음 가입한 날 기준이라 계정을 지웠다가 다시 가입해도 새로 시작하지 않습니다.'
+        a: '설치한 DayFlow 프로그램의 로그인 창에서 [새로 가입하기]를 눌러 이메일·비밀번호를 입력하고 약관에 동의한 뒤, 메일로 온 인증을 마치면 카드 등록 없이 45일 무료 체험이 시작됩니다. 체험 기간에는 일반 모드와 세무 모드를 횟수 제한 없이 자유롭게 바꿔 가며 쓸 수 있고(이 PC에만 저장 · 클라우드 동기화는 동기화 요금제에서), 체험 기간은 처음 가입한 날 기준이라 계정을 지웠다가 다시 가입해도 새로 시작하지 않습니다.'
       },
       {
         cat: 'trial',
@@ -1370,7 +1362,7 @@
       {
         cat: 'sync',
         q: 'PC와 스마트폰(Android / iOS)을 동기화하려면 어떻게 하나요?',
-        a: 'PC끼리의 클라우드 동기화는 DayFlow Plus · Tax Prime 요금제(또는 무료 체험)에서 같은 계정으로 로그인하면 쓸 수 있습니다. 두 PC가 따로 고친 내용은 합쳐서 어느 쪽도 지우지 않습니다. 모바일 앱(Android · iOS)은 출시 준비 중이며, 출시되면 이 페이지에서 안내합니다.'
+        a: 'PC끼리의 클라우드 동기화는 DayFlow Plus · Tax Prime 요금제에서 같은 계정으로 로그인하면 쓸 수 있습니다. 두 PC가 따로 고친 내용은 합쳐서 어느 쪽도 지우지 않습니다. 모바일 앱(Android · iOS)은 출시 준비 중이며, 출시되면 이 페이지에서 안내합니다.'
       },
       {
         cat: 'sync',
@@ -1628,7 +1620,7 @@ ${body}`;
         mode = m; msg('');
         const on = 'py-2 rounded-lg text-xs font-bold bg-white text-brand shadow-2xs', off = 'py-2 rounded-lg text-xs font-bold text-slate-600';
         $('tab-signup').className = m === 'signup' ? on : off; $('tab-login').className = m === 'login' ? on : off;
-        $('row-pw2').classList.toggle('hidden', m !== 'signup'); $('row-product').classList.toggle('hidden', m !== 'signup'); $('row-terms').classList.toggle('hidden', m !== 'signup');
+        $('row-pw2').classList.toggle('hidden', m !== 'signup'); $('row-terms').classList.toggle('hidden', m !== 'signup');
         $('login-links').classList.toggle('hidden', m !== 'login'); $('login-links').classList.toggle('flex', m === 'login');
         $('pw-hint').textContent = m === 'signup' ? '(8자 이상)' : '';
         $('auth-pw').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
@@ -1662,7 +1654,7 @@ ${body}`;
         if (c.s === 'unconfirmed') { setBusy(false, submitLabel()); return msg('이미 가입했지만 인증이 아직이에요.\n[로그인] 탭에서 [인증 메일 다시 받기]를 눌러 주세요.'); }
         if (c.s === 'registered') { setBusy(false, submitLabel()); return msg('이미 가입된 이메일이에요.\n[로그인] 탭에서 로그인해 주세요.'); }
         setBusy(true, '가입하는 중…');
-        const data = { terms_version: LEGAL_VERSION, privacy_version: LEGAL_VERSION, accepted_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), preferred_product: $('auth-product').value };
+        const data = { terms_version: LEGAL_VERSION, privacy_version: LEGAL_VERSION, accepted_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') };
         const r = await post('/auth/v1/signup', { email, password: pw, data });
         setBusy(false, submitLabel());
         if (!r.ok) return msg(errText(r));
