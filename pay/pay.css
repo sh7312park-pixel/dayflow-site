@@ -238,10 +238,15 @@ button.st:not(:disabled):hover .st-t { text-decoration: underline; text-underlin
 .biz a { color: inherit; text-underline-offset: 2px; }
 .biz-l { display: flex; gap: 9px; white-space: nowrap; flex: none; }
 
+/* ── 앱의 결제 전용 창(win=app): 바깥 배경 · 둥근 테두리 없이 창을 꽉 채움 ── */
+.app-win body { padding: 0; background: #fff; align-items: stretch; }
+.app-win .modal { max-width: none; max-height: 100vh; height: 100vh; border: 0; border-radius: 0; box-shadow: none; }
+
 /* ── 좁은 화면: 1단 ── */
 @media (max-width: 760px) {
   body { padding: 0; align-items: stretch; }
   .modal { max-height: none; min-height: 100vh; border-radius: 0; border: 0; }
+  .app-win .modal { height: auto; max-height: none; }   /* 좁게 줄인 전용 창: 1단으로 세로 스크롤 */
   .hd { flex-wrap: wrap; padding: 11px 14px; } .stepper { order: 3; width: 100%; justify-content: space-between; font-size: 12px; gap: 5px; } .st-line { flex: 1; width: auto; }
   .body { padding: 12px 14px 16px; overflow: visible; }
   .cols { grid-template-columns: minmax(0, 1fr); }
