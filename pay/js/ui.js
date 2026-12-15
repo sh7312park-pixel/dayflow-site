@@ -63,7 +63,7 @@ export function renderMethods(selected = "CARD", easyOk = false) {
 
 /**
  * 고른 내용 (quote = plans.js 의 quote 결과): 1단계 선택 요약 + 2단계의 이용 기간 · 요금제 금액.
- * end = 서버가 계산한 새 마지막 날 (이용 중에 요금제를 바꿀 때만 · 없으면 오늘 결제한다고 가정한 날짜) · gift = 연간 혜택 글("2개월 무료")
+ * end = 서버가 계산한 새 마지막 날 (이용 중에 요금제를 바꿀 때만 · 없으면 오늘 결제한다고 가정한 날짜) · gift = 연간 혜택 글("2달 무료")
  */
 export function renderSummary(q, end = null, gift = "") {
   if (!q) return;

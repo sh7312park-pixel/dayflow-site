@@ -156,7 +156,7 @@ export function confirmInfo(current, q, pv = null) {
   const dot = (s) => String(s).replace(/-/g, ".");
   const cycle = once ? "1개월 이용권 (한 번만 결제)" : q.yearly ? "연간 구독 (12개월)" : "월간 구독 (매월)";
   const amount = scheduled ? won(0) : won(q.amount);
-  const amountSub = scheduled ? "오늘은 결제되지 않아요" : once ? "부가세 포함 · 한 번만 결제" : q.yearly && q.discount > 0 ? "정가 " + won(q.list) + "에서 " + won(q.discount) + " 할인 (" + q.discountPct + "%)" : "부가세 포함";
+  const amountSub = scheduled ? "오늘은 결제되지 않아요" : once ? "부가세 포함 · 한 번만 결제" : q.yearly && q.discount > 0 ? "정가 " + won(q.list) + "에서 " + won(q.discount) + " 할인" : "부가세 포함";
   let next, note;
   if (once) {
     next = "없음 (자동 결제 안 함)";
@@ -194,13 +194,13 @@ export function periodFor(months, now = Date.now()) {
   return { start, next, end: new Date(next.getTime() - 86400000) };
 }
 
-/** 연간 혜택 글 — 요금표에서 계산 (할인율을 글로 적어 두지 않아요): "2개월 무료" · 딱 떨어지지 않으면 "16.7% 할인" */
+/** 연간 혜택 글 — 요금표에서 계산 (할인율을 글로 적어 두지 않아요): "2달 무료" · 딱 떨어지지 않으면 "16.7% 할인" */
 export function yearlyBenefit(planCode) {
   const p = PLANS[planCode];
   if (!p) return null;
   const saved = p.monthly * 12 - p.yearly, free = saved / p.monthly;
   if (saved <= 0) return { text: "1년", sub: "12개월 이용" };
-  return Number.isInteger(free) ? { text: free + "개월 무료", sub: "12개월 이용 · " + (12 - free) + "개월 결제" }
+  return Number.isInteger(free) ? { text: free + "달 무료", sub: "12개월 이용 · " + (12 - free) + "개월 결제" }
     : { text: Math.round(saved / (p.monthly * 12) * 1000) / 10 + "% 할인", sub: "12개월 이용 · " + won(saved) + " 할인" };
 }
 
