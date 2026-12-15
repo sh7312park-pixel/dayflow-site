@@ -458,7 +458,7 @@
     </div>
   </section>
 
-  <!-- ==================== 4. 구독 요금제 (월 구독 / 연간 구독 2개월 무료) ==================== -->
+  <!-- ==================== 4. 구독 요금제 (월 구독 / 연간 구독 2달 무료) ==================== -->
   <section id="pricing" class="py-16 sm:py-24 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-3xl mx-auto mb-8">
@@ -478,14 +478,14 @@
             </button>
             <button id="billing-yearly-btn" onclick="setBillingCycle('yearly')" class="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:text-brand transition-all flex items-center gap-1.5">
               <span>연간 구독</span>
-              <span id="yearly-badge" class="text-[11px] bg-chalk-yellow text-brand-dark px-2 py-0.5 rounded-full font-extrabold">2개월 무료 · 약 17% 할인</span>
+              <span id="yearly-badge" class="text-[11px] bg-chalk-yellow text-brand-dark px-2 py-0.5 rounded-full font-extrabold">2달 무료</span>
             </button>
           </div>
 
           <!-- 연간 구독 선택 시 나타나는 강조 띠 -->
           <div id="yearly-promo-banner" class="hidden items-center gap-2 bg-brand-sage border border-brand/25 px-4 py-2 rounded-xl text-xs sm:text-sm text-slate-700 animate-popIn">
             <span class="bg-brand text-white font-bold px-2.5 py-0.5 rounded-lg text-xs">10개월 요금</span>
-            <span>으로 <strong>12개월 이용</strong> (연간 결제 시 2개월 무료 혜택 자동 적용)</span>
+            <span>으로 <strong>12개월 이용</strong> (연간 결제 시 2달 무료 혜택 자동 적용)</span>
           </div>
         </div>
       </div>
@@ -1275,7 +1275,7 @@
       const list = monthly * 12, saved = list - yearly, free = saved / monthly;
       if (saved <= 0) return '';
       const pct = '약 ' + Math.round(saved / list * 100) + '% 할인';
-      return Number.isInteger(free) ? free + '개월 무료 · ' + pct : pct;
+      return Number.isInteger(free) ? free + '달 무료' : pct;   // 앱 · 결제 페이지와 같은 표현 (할인율은 딱 떨어질 때 쓰지 않음)
     }
 
     // 7. 월 구독 / 연간 구독 토글 (첨부 이미지 UI 반영)
