@@ -5,4 +5,5 @@ Disallow: /
 # (공개 후) User-agent: *
 # (공개 후) Allow: /
 # (공개 후) Disallow: /account.html
+# (공개 후) Disallow: /pay/
 # (공개 후) Sitemap: https://www.dayflow.ai.kr/sitemap.xml

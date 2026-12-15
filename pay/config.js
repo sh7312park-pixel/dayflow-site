@@ -1,0 +1,1 @@
+window.DAYFLOW_PAY_CONFIG = {"env": "practice", "supabaseUrl": "https://hkzibewlwaeicsekxlnx.supabase.co", "publishableKey": "sb_publishable_xlRqwus1QP6XWZH21G-uIw_-jTQjlig", "tossClientKey": "test_ck_c19zYRkwISObEojP0uJeMcpT8mKdMs5zoD"};

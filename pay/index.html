@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DayFlow 구독 결제</title>
+<!--
+  DayFlow 구독 결제 페이지. 앱 구독 창의 [구독하기]가 이 페이지를 열어 줘요 (?plan=GENERAL_SYNC&months=12 처럼 요금제 · 주기를 미리 골라 줘요).
+  파일 나눔 (src 폴더 없이 이 폴더 안에서):
+    index.html        화면 틀 + 동의 글(data-consent) + 사업자 정보
+    pay.css           스타일 (색 변수는 맨 위)
+    fonts/            Pretendard 가변 글꼴 + 라이선스(OFL.txt) — 외부 CDN 없이 씀
+    js/plans.js       요금제 데이터 · 금액 · 날짜 계산           ← 요금제를 바꿀 때는 여기만 (서버 요금표 · 앱과 같아야 해요)
+    js/api.js         설정(config.js) · 로그인 · 서버 함수 호출
+    js/payment.js     결제 흐름(토스 + 서버) — 화면은 콜백으로만 알려요  ← 결제 모듈을 바꿀 때는 여기만
+    js/ui.js          화면 그리기
+    js/main.js        상태 · 단계(1 → 2 → 3) 전환 · 이벤트 연결
+  - 서버 주소 · 공개 키 · 토스 클라이언트 키는 config.js 에서 읽어요 (환경변수로 만든 파일 · GitHub 에는 올리지 않아요).
+  - 지금은 연습 서버(PAY_ENV=practice) + 토스 '테스트 키'(test_ck_)에서만 동작해요. 상용(실결제)은 의식적으로 켜기 전까지 막혀 있어요.
+  - 결제 수단: 자동 결제(정기구독)는 카드만. 1개월 이용권은 카드 · 간편결제(토스페이 · 카카오페이 · 네이버페이).
+  - 아래 동의 글(data-consent)은 서버 consent_documents 와 같은 버전 · 같은 글이어야 동의가 기록돼요 (js/payment.js 의 CONSENT_VERSION 과 함께 고쳐요).
+  - ⚠ 푸터의 [대괄호] 사업자 정보 · 약관 주소는 사업자 등록 · 약관 확정 뒤 채우고 법무 확인을 받아야 해요 (docs/법무/결제연동_전_확인목록.md).
+  - 이 PC 에서 열 때: docs/server/시험페이지_열기.ps1 (http://localhost:5173)
+-->
+<link rel="stylesheet" href="pay.css">
+</head>
+<body>
+
+<!-- 닫힌 상태 -->
+<div id="closed" class="closed" hidden>
+  <b>결제창이 닫혔어요</b>
+  <p>이 탭은 닫으셔도 돼요. 원하시면 다시 열어서 요금제를 고를 수 있어요.</p>
+  <button type="button" id="reopen" class="btn primary">결제창 다시 열기</button>
+</div>
+
+<!-- ── 단일 결제 모달 (3단계): 1. 요금제 및 주기 선택 → 2. 결제 정보 확인 → 3. 완료 ──
+     · 앱 구독 창에서 요금제 · 주기를 골라 온 주소(?plan=…&months=…)는 2단계부터 시작해요 (1단계로 돌아가 바꿀 수 있음)
+     · 단계 전환은 js/main.js 의 goStep · 결제는 예전과 같은 js/payment.js -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="title">
+  <header class="hd">
+    <div class="hd-l">
+      <span class="hd-badge" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span class="hd-name"><span class="hd-brand">DayFlow</span><span class="hd-sep" aria-hidden="true">|</span><h1 id="title">구독 및 결제</h1></span>
+    </div>
+    <nav class="stepper" id="stepper" aria-label="결제 단계">
+      <button type="button" class="st" id="st-1" data-step="1"><span class="st-n">1</span><span class="st-t">요금제 및 주기 선택</span></button>
+      <span class="st-line" aria-hidden="true"></span>
+      <button type="button" class="st" id="st-2" data-step="2"><span class="st-n">2</span><span class="st-t">결제 정보 확인</span></button>
+      <span class="st-line" aria-hidden="true"></span>
+      <span class="st" id="st-3"><span class="st-n">3</span><span class="st-t">완료</span></span>
+    </nav>
+    <button type="button" id="x" class="hd-x" aria-label="결제창 닫기" title="닫기 (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+  </header>
+
+  <!-- ── 결제 입력 화면 (1 · 2단계) ── -->
+  <div class="body" id="formView">
+    <!-- 한 줄: 테스트 환경 안내(연습 설정일 때만) + 로그인 계정 -->
+    <div class="strip" id="strip">
+      <div id="env-banner" class="env" hidden><b>테스트 결제 환경</b> — 실제 돈은 빠져나가지 않아요. <span class="env-more" title="유효기간 · 비밀번호는 아무 값이나 돼요">(카드 번호 앞 6자리만 유효하면 돼요)</span></div>
+      <div id="auth-in" class="acct-in" hidden><span class="acct-k">계정</span> <b id="who"></b></div>
+    </div>
+
+    <!-- 직접 로그인은 없어요: 앱의 구독 창에서 연 결제창만 앱에 로그인한 계정으로 결제해요 -->
+    <section class="acct" id="auth-out">
+      <h2>DayFlow 앱에서 열어 주세요</h2>
+      <div class="hint">결제는 DayFlow 앱에 로그인한 계정으로만 할 수 있어요. 앱의 구독 창에서 요금제를 골라 [구독하기]를 눌러 결제창을 다시 열어 주세요.</div>
+    </section>
+
+    <!-- 진행 · 오류 안내 (두 단계가 같이 씀) -->
+    <div id="out" class="alert status info" role="status" aria-live="polite" hidden></div>
+    <div id="same-note" class="alert info" role="status" hidden>지금 이용 중인 요금제 · 결제 주기와 같아요. 다른 요금제나 결제 주기를 골라 주세요.</div>
+    <div id="onceBlock" class="alert warn" role="status" hidden></div>
+
+    <!-- ── 1단계: 요금제 및 주기 선택 ── -->
+    <div class="panel" id="step1" hidden>
+      <div class="cols cols-7-5">
+        <section aria-labelledby="h-plans" id="sec-plans">
+          <div class="sec-h"><h2 class="sec-t" id="h-plans" tabindex="-1"><span class="step">1</span>요금제 선택</h2></div>
+          <div class="plans" id="planGrid" role="radiogroup" aria-label="요금제"></div>
+        </section>
+        <div class="col">
+          <section aria-labelledby="h-cycle" id="sec-cycle">
+            <div class="sec-h"><h2 class="sec-t" id="h-cycle"><span class="step">2</span>구독 주기 선택</h2><span class="pill" id="y-pill"></span></div>
+            <div class="seg" id="cycleSeg" role="radiogroup" aria-label="결제 주기">
+              <button type="button" role="radio" data-months="1"><span><span class="t">월간 구독</span><span class="s" id="s-monthly">매월 자동 결제</span></span><span class="seg-r"><b class="num" id="c-m-price"></b><span class="chk"></span></span></button>
+              <button type="button" role="radio" data-months="12"><span><span class="t">연간 구독 <em>(추천)</em></span><span class="s"><span id="s-yearly"></span> · <span class="gift" id="y-badge"></span></span></span><span class="seg-r"><b class="num" id="c-y-price"></b><span class="chk"></span></span></button>
+            </div>
+          </section>
+          <section class="pick" aria-label="선택 요약" aria-live="polite">
+            <div class="pick-h">선택 요약</div>
+            <div class="pick-1" id="s-plan"></div>
+            <div class="pick-2"><span id="s-cycle"></span> <span class="gift" id="s-gift" hidden></span></div>
+            <div class="pick-3">✓ 다음 단계에서 결제 금액과 약관을 확인한 뒤 결제해요.</div>
+          </section>
+        </div>
+      </div>
+      <div class="panel-ft">
+        <button type="button" id="cancel1" class="btn">취소</button>
+        <button type="button" id="next" class="btn primary">선택 완료 — 결제 정보 확인 →</button>
+      </div>
+    </div>
+
+    <!-- ── 2단계: 결제 정보 확인 ── -->
+    <div class="panel" id="step2" hidden>
+      <div class="cols cols-6-6">
+        <!-- 왼쪽: 요약 · 변경 안내 · 다음 자동 결제일 -->
+        <section class="left" aria-labelledby="h-sum">
+          <div class="sec-h"><span class="left-t"><h2 class="left-h" id="h-sum" tabindex="-1">결제 요약</h2><span class="tag" id="cf-cycle"></span></span><button type="button" id="back" class="back" title="이전 단계로">‹ 요금제 · 주기 변경</button></div>
+          <div id="cc-note" class="alert warn" hidden><b>카드 변경</b> — 새 카드를 등록하면 <b>지금은 결제되지 않고</b>, 다음 자동 결제부터 새 카드로 결제돼요. 요금제와 결제 주기는 그대로예요.</div>
+          <div id="sel" class="sel">
+            <!-- 요금제 변경 안내 (이용 중에 다른 요금제를 골랐을 때만 · 날짜와 남은 금액은 서버 계산) -->
+            <div class="chg" id="change-box" hidden>
+              <div id="change-head">
+                <div class="chg-h"><span id="change-title"></span><span class="pill" id="change-pill"></span></div>
+                <div class="chg-r"><span id="change-from"></span><span class="chg-a" aria-label="에서">→</span><b id="change-to"></b></div>
+              </div>
+              <div id="change-note" class="chg-n" role="status" hidden></div>
+            </div>
+            <div class="card">
+              <div class="row"><span>선택 요금제</span><b id="cf-plan"></b></div>
+              <div class="row"><span>포함 혜택</span><span id="cf-desc"></span></div>
+              <div class="row" id="row-period"><span>이용 기간</span><span id="s-period" class="num"></span></div>
+              <div class="row"><span>요금제 금액</span><span class="num price"><span id="row-discount" hidden><span class="strike" id="s-list"></span><span class="gift" id="s-off"></span></span><b><span id="s-amount"></span><span class="u" id="s-unit"></span></b></span></div>
+              <div class="today"><span class="today-l"><span class="today-t">오늘 결제할 금액</span><span class="cf-sub" id="cf-amount-sub"></span></span><span class="today-v"><span class="pill" id="cf-badge" hidden></span><b id="cf-amount" class="num"></b></span></div>
+            </div>
+            <div class="card next">
+              <div class="row"><span>다음 자동 결제일</span><b id="cf-next" class="num"></b></div>
+              <div class="cf-note" id="cf-note" hidden></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 오른쪽: 정기결제 · 결제 수단 · 약관 · 환불 요약 · 결제 -->
+        <div class="col right">
+          <section class="auto-box" id="sec-auto" aria-label="정기결제(자동 갱신)">
+            <label class="auto"><input type="checkbox" class="cb" id="c-auto" checked><span><span class="auto-t"><b>정기결제(자동 갱신) 사용</b><span class="pill">언제든 해지 가능</span></span><span class="auto-s" id="auto-sub"></span></span></label>
+            <!-- 연간에서 자동 결제를 끄려고 하면: 연간은 한 번만 결제가 없어서 월간 1개월 이용권으로 바꿀지 물어봐요 -->
+            <div id="ask-monthly" class="auto-note" role="alert" hidden>
+              <span>연간은 자동 결제로만 가능해요. <b>월간 1개월 이용권</b>(<span id="ask-amount" class="num"></span> · 한 번만 결제)으로 바꿀까요?</span>
+              <span class="auto-btns"><button type="button" id="ask-yes" class="btn sm primary">월간 이용권으로</button><button type="button" id="ask-no" class="btn sm">연간 유지</button></span>
+            </div>
+            <!-- 자동 결제를 끈 상태 안내 -->
+            <div id="auto-off-note" class="auto-note" role="status" hidden>
+              <b>자동 결제를 해제했어요. 1개월 이용권으로 한 번만 결제돼요.</b>
+              <span>금액은 월 요금과 같고, 다음 달에 자동으로 결제되지 않아요.</span>
+            </div>
+          </section>
+
+          <!-- 결제 수단: 1개월 이용권(간편결제 가능)일 때만 고를 게 있어요 — 정기결제는 카드만 -->
+          <section id="sec-methods" aria-label="결제 수단 선택" hidden>
+            <div class="methods" id="methods" role="radiogroup" aria-label="결제 수단"></div>
+          </section>
+
+          <!-- 약관 동의 (개별 글은 서버에 게시된 문구와 같아야 해서 합치거나 고치지 않아요 · [상세보기]로 펼침) -->
+          <section class="terms" id="termsBox" aria-labelledby="terms-title">
+            <div class="terms-tip" id="terms-tip" role="alert" hidden>⚠️ 필수 약관에 동의해 주세요</div>
+            <div class="terms-top">
+              <label class="all"><input type="checkbox" class="cb" id="c-all"><span><span id="terms-title"></span> <em>(필수)</em></span></label>
+              <button type="button" class="more" id="terms-more" aria-expanded="false" aria-controls="terms-body">상세보기 <span class="more-a" aria-hidden="true">∨</span></button>
+            </div>
+            <div class="terms-body" id="terms-body" hidden>
+              <label><input type="checkbox" class="c-req" id="c1"> <span data-consent="terms">[필수] <a href="#" title="약관 주소 연결 필요">서비스 이용약관</a>에 동의합니다.</span></label>
+              <label><input type="checkbox" class="c-req" id="c2"> <span data-consent="privacy">[필수] <a href="#" title="개인정보처리방침 주소 연결 필요">개인정보 처리방침</a>에 동의합니다.</span></label>
+              <label id="row-c3"><input type="checkbox" class="c-req" id="c3"> <span data-consent="recurring_billing">[필수] 정기결제(자동승인)에 동의합니다. 등록한 카드로 이용 기간이 끝날 때마다 선택한 주기(월 · 연)의 요금이 자동으로 결제되며, 자동 결제를 해지해도 결제된 기간이 끝날 때까지 이용할 수 있습니다.</span></label>
+              <div class="terms-cancel" id="cancel-how">자동 결제는 DayFlow 앱의 구독 창에서 [자동 결제 해지]로 언제든 끌 수 있어요. 연간 구독은 [구독 해지하기]에서 예상 환불 금액을 먼저 볼 수 있어요.</div>
+              <label><input type="checkbox" class="c-req" id="c4"> <span data-consent="refund_policy">[필수] 환불 정책에 동의합니다. 연간 구독은 결제 후 7일 이내에 해지하면 전액 환불합니다. 연간 구독은 12개월 이용 조건으로 연간 할인이 적용된 상품입니다. 결제 후 7일 경과 뒤 중도 해지 시, 일할 계산은 적용되지 않으며 이용한 개월 수(1개월 단위 산정)만큼 할인 전 월 정상 요금 기준으로 차감한 후 잔액이 환불됩니다. 시작한 이용 월은 1개월로 계산하고, 그 이용 월의 마지막 날까지 이용할 수 있으며 자동 결제는 해지됩니다. 별도 위약금은 없습니다. 계산한 금액이 0원 이하이면 환불 없이 자동 결제만 해지하고, 결제한 기간의 마지막 날까지 이용합니다. 월간 구독과 1개월 이용권은 결제 후 7일 이내에 유료 서비스를 전혀 이용하지 않았다면 전액 환불하며, 이용을 시작한 후에는 청약철회와 중도 환불이 제한됩니다.</span></label>
+            </div>
+            <div class="terms-hint" id="terms-hint">로그인한 뒤 약관에 모두 동의하면 결제 버튼이 켜져요.</div>
+          </section>
+
+          <!-- 환불 규정 요약 (전체 글은 위 약관 [상세보기]의 환불 정책) -->
+          <div class="refund" id="refund-box">
+            <b>환불 및 중도 해지 규정 요약</b>
+            <div id="yearly-note" hidden>결제 후 7일 이내에 해지하면 전액 환불합니다. 연간 구독은 12개월 이용 조건으로 연간 할인이 적용된 상품입니다. 결제 후 7일 경과 뒤 중도 해지 시, 일할 계산은 적용되지 않으며 이용한 개월 수(1개월 단위 산정)만큼 할인 전 월 정상 요금 기준으로 차감한 후 잔액이 환불됩니다.</div>
+            <div id="monthly-note" hidden>월간 구독과 1개월 이용권은 결제 후 7일 이내에 유료 서비스를 전혀 이용하지 않았다면 전액 환불하며, 이용을 시작한 후에는 청약철회와 중도 환불이 제한됩니다.</div>
+          </div>
+
+          <div class="act" id="ft">
+            <div class="pay-line num" id="pay-line" aria-live="polite" hidden></div>
+            <div class="act-b">
+              <button type="button" id="cancel" class="btn">취소</button>
+              <!-- 약관에 동의하기 전에는 단추가 잠겨 있어요. 그때 누르면 이 칸이 대신 받아서 약관 칸을 흔들어 알려요 -->
+              <div class="go-wrap" id="go-wrap"><button type="button" id="go" class="btn primary block" disabled>결제하기</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 3단계: 완료 (서버가 돌려준 실제 값만 보여 줘요) ── -->
+  <div class="done panel" id="doneView" hidden>
+    <div class="done-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>
+    <span class="pill" id="d-pill"></span>
+    <h2 id="d-title" tabindex="-1"></h2>
+    <p id="d-lead"></p>
+    <div class="receipt" id="d-rows"></div>
+    <div class="done-ft">
+      <button type="button" id="again" class="btn">다른 요금제 보기</button>
+      <button type="button" id="done-close" class="btn primary grow">확인 (앱 구독 화면으로 돌아가기)</button>
+    </div>
+  </div>
+
+  <footer class="biz">
+    <div><b>[상호명]</b> · 대표자 [대표자명] · 사업자등록번호 [000-00-00000] <a href="#" title="사업자정보확인 링크 연결 필요">[사업자정보확인]</a> · 통신판매업신고번호 제 [2026-관할시군구-0000] 호 · 사업장 소재지 [사업장 주소] · 고객센터 [전화번호] · [고객센터 이메일] (평일 10:00 ~ 17:00 · 주말 · 공휴일 휴무)</div>
+    <div class="biz-l"><a href="#">이용약관</a><a href="#"><b>개인정보처리방침</b></a><a href="#">환불규정</a></div>
+  </footer>
+</div>
+
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script src="config.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+// 요금제 데이터 · 금액 · 날짜 계산 (화면과 무관한 순수 함수 — 점검하기 쉬워요).
+// ⚠ 표시용 요금표예요. 앱 PlanCatalog(License.cs) · 서버 요금표(결제_요금표.sql)와 같아야 하고, 실제 청구 금액은 서버가 정해요.
+//    tests/server 가 이 파일의 요금을 읽어 서버 · 앱 요금과 대조해요 → 아래 한 줄 모양(`코드: { name: "…",` 다음 줄 `monthly: …, yearly: …`)을 바꾸지 마세요.
+
+export const PLANS = {
+  GENERAL:      { name: "DayFlow Starter",
+    monthly: 1490, yearly: 14900, subtitle: "일반 · 메모 · D-Day", tag: "즉시 이용 가능", sync: false, accent: "starter", recommended: false },
+  GENERAL_SYNC: { name: "DayFlow Plus",
+    monthly: 2490, yearly: 24900, subtitle: "클라우드 동기화 포함", tag: "동기화 포함", sync: true, accent: "plus", recommended: true },
+  TAX:          { name: "DayFlow Tax",
+    monthly: 1990, yearly: 19900, subtitle: "세무 기능 포함", tag: "즉시 이용 가능", sync: false, accent: "tax", recommended: false },
+  TAX_SYNC:     { name: "DayFlow Tax Prime",
+    monthly: 2990, yearly: 29900, subtitle: "세무 기능 + 클라우드", tag: "동기화 포함", sync: true, accent: "prime", recommended: false },
+};
+export const PLAN_ORDER = ["GENERAL", "GENERAL_SYNC", "TAX", "TAX_SYNC"];
+export const DEFAULT_PLAN = "GENERAL_SYNC";   // 추천 요금제
+
+/**
+ * 앱이 알려 준 '지금 쓰는 요금제' (?current=TAX_SYNC&cycle=1). 정해진 요금제 코드 · 주기(1 · 12)만 받아들이고 나머지는 무시해요.
+ * 표시용 힌트일 뿐이에요 — 주소는 누구나 고칠 수 있으니 실제 판단(중복 결제 막기 등)은 서버가 해요. 없으면 null
+ */
+export function parseCurrent(params) {
+  const code = params.get("current"), cycle = Number(params.get("cycle")), until = params.get("until");
+  if (!code || !Object.prototype.hasOwnProperty.call(PLANS, code)) return null;
+  // until = 지금 기간 마지막 날 (yyyy-MM-dd 모양일 때만 · 표시용)
+  return { code, cycle: cycle === 1 || cycle === 12 ? cycle : 0, until: typeof until === "string" && /^\d{4}-\d{2}-\d{2}$/.test(until) && Number.isFinite(Date.parse(until + "T00:00:00Z")) ? until : null };
+}
+
+/** 요금제 이름 뒤의 조사: 받침이 있는 이름(… Prime)은 앞의 것, 없는 이름(Starter · Plus · Tax)은 뒤의 것 */
+const josa = (name, closed, open) => (/Prime$/.test(name) ? closed : open);
+
+/**
+ * 서버가 계산한 이용 기간을 고른 내용(q)에 넣어요 — 무료 체험 중이거나 처음 구독할 때 실제와 같은 날짜를 보여 주려고.
+ * data = 서버 미리 보기. 날짜가 없거나 모양이 다르면 그대로 (오늘 결제한다고 가정한 날짜) · 바로 바뀌는 결제는 changeNoteText 가 따로 안내
+ */
+export function withPeriod(q, data) {
+  if (!q || !data || data.immediate !== false || !dayAfter(data.start) || !dayAfter(data.end) || data.end < data.start) return q;
+  const at = (s) => new Date(s + "T00:00:00Z");
+  return { ...q, period: { start: at(data.start), end: at(data.end), next: at(dayAfter(data.end)) }, exact: true, trialDays: Number.isInteger(data.trial_days) && data.trial_days > 0 ? data.trial_days : 0 };
+}
+
+/** 무료 체험 중에 결제할 때의 한 줄 (체험이 아니면 빈 글): 비동기화 요금제는 체험을 다 쓴 뒤 시작 · 동기화 요금제는 바로 시작하고 체험은 끝남 */
+function trialText(q) {
+  if (!q.exact || !q.trialDays) return "";
+  return q.plan.sync ? "결제하면 오늘부터 바로 시작되고, 남은 무료 체험 " + q.trialDays + "일은 끝나요. " : "남은 무료 체험 " + q.trialDays + "일을 그대로 다 쓴 뒤에 시작돼요. ";
+}
+
+/** 서버 미리 보기(plan_change_preview)가 '오늘부터 바로 바뀜'인지 */
+export const changesNow = (pv) => !!pv && pv.immediate === true;
+
+/** 결제 전 안내: 오늘부터 바로 바뀌는 결제. pv = 서버가 계산한 값 (새 마지막 날 · 남은 금액 · 더해지는 날 · 남은 무료 날) */
+export function immediateNoteText(pv, tier) {
+  if (!changesNow(pv) || !PLANS[tier]) return null;
+  const prev = PLANS[pv.prev_tier], next = PLANS[tier], dot = (s) => String(s).replace(/-/g, ".");
+  let t = "결제하면 " + (prev ? "지금 쓰는 " + prev.name + josa(prev.name, "은", "는") + " 바로 끝나고 " : "") + "오늘부터 " + next.name + josa(next.name, "으로", "로") + " 바뀌어요. ";
+  if (pv.credit_days > 0) t += "지금 요금제의 남은 금액 " + won(pv.credit_won) + "만큼 새 요금제를 " + pv.credit_days + "일 더 쓸 수 있어요. ";
+  if (pv.free_days > 0) t += "남은 무료 " + pv.free_days + "일도 그대로 이어져요. ";
+  t += "새 요금제의 마지막 날은 " + dot(pv.end) + "이에요.";
+  if (prev && prev.sync && !next.sync) t += " 클라우드 동기화는 바로 멈춰요.";
+  if (prev && String(pv.prev_tier).startsWith("TAX") && !tier.startsWith("TAX")) t += " 세무 기능은 바로 쓸 수 없게 돼요.";
+  return t;
+}
+
+/** 결제 전 요금제 변경 안내 — 예전 방식(다음 기간부터)으로 동작하는 서버용. 지금 요금제와 다른 요금제를 고른 경우. 마지막 날을 알면 날짜까지 */
+export function changeNoteText(current, tier, once, pv = null) {
+  if (changesNow(pv)) return immediateNoteText(pv, tier);
+  if (!current || current.code === tier || !PLANS[tier]) return null;
+  const name = PLANS[tier].name, from = current.until ? dayAfter(current.until) : null;
+  const head = from
+    ? "지금 요금제는 " + current.until + "까지 그대로 쓰고, " + from + "부터 " + name + josa(name, "으로", "로") + " 바뀌어요. "
+    : "요금제를 바꾸면 지금 요금제는 남은 기간 마지막 날까지 그대로 쓰고, 그다음 날부터 " + name + josa(name, "으로", "로") + " 바뀌어요. ";
+  return head + (once ? "1개월 이용권은 지금 결제되고, 이용 기간은 바뀌는 날부터 시작해요." : "정기구독은 지금 결제되지 않고, 바뀌는 날 자동 결제돼요.");
+}
+
+export const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
+
+/**
+ * 결제 단추 바로 위 한 줄: 오늘 얼마가 결제되는지 · 자동 결제인지. q = quote 결과.
+ * 지금 유료로 이용 중(current)인데 같은 요금제의 주기만 바꿔 등록하면 오늘은 결제되지 않고, 지금 기간이 끝난 뒤 자동 결제돼요. 다른 요금제는 오늘 결제돼요 (pv = 서버 미리 보기)
+ */
+export function payLineText(current, q, once, cardChange, pv = null) {
+  if (cardChange) return "오늘은 결제되지 않아요 · 다음 자동 결제부터 새 카드로 결제돼요";
+  if (!q) return "";
+  if (once) return "오늘 " + won(q.amount) + " 한 번만 결제 · 자동 결제 없음";
+  const every = q.yearly ? "매년" : "매월";
+  if (current && !changesNow(pv)) return "오늘은 결제되지 않아요 · 지금 기간이 끝난 뒤부터 " + every + " " + won(q.amount) + " 자동 결제";
+  return "오늘 " + won(q.amount) + " 결제 · 이후 " + every + " 자동 결제";
+}
+
+/** "2026-12-23" → "2026-12-24" (모양이 다르면 null) */
+export function dayAfter(s) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const t = Date.parse(s + "T00:00:00Z");
+  return Number.isFinite(t) ? new Date(t + 86400000).toISOString().slice(0, 10) : null;
+}
+/** "2026-12-24" → "2026-12-23" (모양이 다르면 null) */
+export function dayBefore(s) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const t = Date.parse(s + "T00:00:00Z");
+  return Number.isFinite(t) ? new Date(t - 86400000).toISOString().slice(0, 10) : null;
+}
+
+const APP_LEAD = "DayFlow 앱이 켜져 있으면 잠시 뒤(10초 안팎) 자동으로 반영돼요. 바로 안 바뀌면 앱 구독 창의 [새로고침]을 눌러 주세요.";
+
+/**
+ * 완료 화면 내용 (서버가 준 값만 씀). q = 고른 요금제 · 주기(quote 결과).
+ *  · scheduled: 구독 중에 결제 주기만 바꿔 카드를 등록함 → 지금은 결제하지 않고, 지금 기간 다음 날 자동 결제 (변경 예약 · 예전 방식 서버는 다른 요금제도)
+ *  · once_done + next_tier: 이용권은 결제됐고, 지금 요금제를 마지막 날까지 쓴 뒤 next_tier_from 부터 새 요금제 (변경 예약)
+ */
+export function receiptInfo(res, q) {
+  let info = receiptInfoBase(res, q);
+  // 간편결제: 포인트 · 쿠폰 · 머니로 낸 금액은 카드 매출전표에 없고 그 간편결제 앱에서 확인해요 (토스페이먼츠 간편결제 안내)
+  if (res.payLabel && res.payLabel !== "신용/체크카드") info = { ...info, lead: info.lead + " 포인트 · 머니로 결제한 금액의 영수증은 " + res.payLabel + " 앱에서 확인해 주세요." };
+  const r = typeof res.receipt === "string" && /^https:\/\/[^\s"'<>]+$/.test(res.receipt) ? res.receipt : null;   // 영수증 보기 (https 만)
+  return r ? { ...info, receiptUrl: r } : info;
+}
+function receiptInfoBase(res, q) {
+  const p = q.plan;
+  const card = res.payLabel && res.payLabel !== "신용/체크카드" ? ["결제 수단", String(res.payLabel)] : res.card ? ["결제 수단", "신용/체크카드 · " + res.card] : ["결제 수단", "신용/체크카드"];
+  if (res.type === "card_changed") return { pill: "카드 변경 완료", title: "카드를 변경했어요", lead: "다음 자동 결제부터 새 카드로 결제돼요. 요금제와 결제 주기는 그대로예요.", rows: [card], total: null };
+  const cycle = res.type === "once_done" ? "1개월 이용권" : q.yearly ? "연간 구독" : "월간 구독";
+  if (res.type === "scheduled") {
+    const from = dayAfter(res.end);
+    return { pill: "변경 예약 완료", title: "요금제 변경을 예약했어요",
+      lead: "지금 요금제는 " + (res.end || "남은 기간 마지막 날") + "까지 그대로 쓰고, " + (from ? from + "부터 " : "그다음 날부터 ") + p.name + josa(p.name, "으로", "로") + " 바뀌어요. 오늘은 결제되지 않았고, 바뀌는 날 등록한 카드로 자동 결제돼요. " + APP_LEAD,
+      rows: [["새 요금제", p.name + " (" + cycle + ")"], ["바뀌는 날", from || "-"], card], total: ["바뀌는 날 결제할 금액", won(q.amount)] };
+  }
+  const amount = res.type === "once_done" ? res.amount : q.amount;
+  const rows = [];
+  if (res.orderId) rows.push(["주문 번호", res.orderId, true]);
+  if (res.type === "once_done" && res.nextTier && res.nextFrom) {
+    const lastCur = dayBefore(res.nextFrom);
+    rows.push(["새 요금제", p.name + " (" + cycle + ")"], ["바뀌는 날", res.nextFrom], ["이용 마지막 날", res.end ? String(res.end) : "-"], card);
+    return { pill: "변경 예약 완료", title: "결제가 완료되고 요금제 변경을 예약했어요",
+      lead: "지금 요금제는 " + (lastCur || "남은 기간 마지막 날") + "까지 그대로 쓰고, " + res.nextFrom + "부터 " + p.name + josa(p.name, "으로", "로") + " 바뀌어요. 자동으로 다시 결제되지 않아요. " + APP_LEAD,
+      rows, total: ["결제 완료 금액", won(amount)] };
+  }
+  rows.push(["이용 요금제", p.name + " (" + cycle + ")"], ["이용 마지막 날", res.end ? String(res.end) : "-"], card);
+  const lead = res.type === "once_done"
+    ? "자동으로 다시 결제되지 않아요. DayFlow 앱이 켜져 있으면 잠시 뒤(10초 안팎) 자동으로 구독 중으로 바뀌어요. 바로 안 바뀌면 앱 구독 창의 [새로고침]을 눌러 주세요."
+    : "DayFlow 앱이 켜져 있으면 잠시 뒤(10초 안팎) 자동으로 구독 중으로 바뀌고 모든 기능을 쓸 수 있어요. 바로 안 바뀌면 앱 구독 창의 [새로고침]을 눌러 주세요.";
+  return { pill: "구독 활성화 완료", title: "결제가 정상적으로 완료되었어요", lead, rows, total: ["결제 완료 금액", won(amount)] };
+}
+
+/**
+ * 결제 내용 확인 칸 (앱 구독 창에서 요금제 · 주기를 골라 온 경우). current = 앱이 알려 준 지금 쓰는 유료 요금제(없으면 null), q = quote 결과.
+ *  · 처음 구독(체험 · 만료 포함): 오늘 결제 · 다음 자동 결제는 이용 기간 다음 날
+ *  · 이미 유료로 이용 중(current)인데 같은 요금제의 주기를 바꿔 등록: 오늘은 결제되지 않고(서버 toss-billing-charge 'already_paid' → 변경 예약), 지금 기간 다음 날 자동 결제
+ *  · 이미 유료로 이용 중인데 다른 요금제(pv.immediate): 오늘 결제하고 바로 바뀜 · 마지막 날은 서버가 계산한 값
+ *  · 1개월 이용권: 오늘 한 번만 결제 · 다음 자동 결제 없음
+ * 표시용이에요 — 실제 청구 여부 · 금액은 서버가 정해요.
+ */
+export function confirmInfo(current, q, pv = null) {
+  if (!q) return null;
+  const p = q.plan, once = q.once, now = changesNow(pv), scheduled = !!current && !once && !now;
+  const dot = (s) => String(s).replace(/-/g, ".");
+  const cycle = once ? "1개월 이용권 (한 번만 결제)" : q.yearly ? "연간 구독 (12개월)" : "월간 구독 (매월)";
+  const amount = scheduled ? won(0) : won(q.amount);
+  const amountSub = scheduled ? "오늘은 결제되지 않아요" : once ? "부가세 포함 · 한 번만 결제" : q.yearly && q.discount > 0 ? "정가 " + won(q.list) + "에서 " + won(q.discount) + " 할인 (" + q.discountPct + "%)" : "부가세 포함";
+  let next, note;
+  if (once) {
+    next = "없음 (자동 결제 안 함)";
+    note = trialText(q) + (now ? "새 요금제의 마지막 날은 " + dot(pv.end) : "이용 기간은 " + dotted(q.period.start) + " ~ " + dotted(q.period.end)) + "이에요. 끝나면 읽기 전용으로 바뀌고, 계속 쓰려면 다시 결제해 주세요.";
+  } else if (scheduled) {
+    const from = current.until ? dayAfter(current.until) : null;
+    next = (from ? dot(from) : "지금 이용 기간이 끝난 다음 날") + " · " + won(q.amount);
+    note = current.code === q.code
+      ? "지금 이용 기간" + (current.until ? "(" + dot(current.until) + "까지)" : "") + "이 끝나면 " + (q.yearly ? "연간" : "월간") + " 구독으로 이어지고, 그날 등록한 카드로 자동 결제돼요."
+      : null;   // 다른 요금제로 바꾸는 안내는 아래 change-note 가 해요
+  } else if (now) {
+    next = dot(dayAfter(pv.end) || pv.end) + " · " + won(q.amount);
+    note = null;   // 남은 금액 · 더해지는 날 안내는 아래 change-note 가 해요
+  } else {
+    next = dotted(q.period.next) + " · " + won(q.amount);
+    note = trialText(q) + "이용 기간은 " + dotted(q.period.start) + " ~ " + dotted(q.period.end) + "이고, 그다음 날부터 " + (q.yearly ? "매년" : "매월") + " 자동 결제돼요." + (q.exact ? "" : " 날짜는 오늘 결제한다고 가정한 안내예요.");
+  }
+  return { plan: p.name + " (" + p.subtitle + ")", cycle, amount, amountSub, next, note, scheduled };
+}
+
+// 날짜 규칙: 앱 SubscriptionPeriod.cs · 서버 sub_period_end 와 같음 (n개월 뒤 같은 날짜 · 없으면 그 달 마지막 날 · 마지막 날 = 그 전날)
+export function addMonthsClamped(d, n) {
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + n, day = d.getUTCDate();
+  const ny = y + Math.floor(m / 12), nm = ((m % 12) + 12) % 12;
+  const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(ny, nm, Math.min(day, last)));
+}
+export const ymd = (d) => d.toISOString().slice(0, 10);
+export const dotted = (d) => ymd(d).replace(/-/g, ".");
+export function todayKST(now = Date.now()) { const d = new Date(now + 9 * 3600 * 1000); d.setUTCHours(0, 0, 0, 0); return d; }   // 한국 날짜 오늘 (UTC 자정으로 표현)
+
+/** 오늘 결제한다고 가정한 이용 기간: 시작 · 마지막 날 · 다음 결제일 */
+export function periodFor(months, now = Date.now()) {
+  const start = todayKST(now), next = addMonthsClamped(start, months);
+  return { start, next, end: new Date(next.getTime() - 86400000) };
+}
+
+/** 연간 혜택 글 — 요금표에서 계산 (할인율을 글로 적어 두지 않아요): "2개월 무료" · 딱 떨어지지 않으면 "16.7% 할인" */
+export function yearlyBenefit(planCode) {
+  const p = PLANS[planCode];
+  if (!p) return null;
+  const saved = p.monthly * 12 - p.yearly, free = saved / p.monthly;
+  if (saved <= 0) return { text: "1년", sub: "12개월 이용" };
+  return Number.isInteger(free) ? { text: free + "개월 무료", sub: "12개월 이용 · " + (12 - free) + "개월 결제" }
+    : { text: Math.round(saved / (p.monthly * 12) * 1000) / 10 + "% 할인", sub: "12개월 이용 · " + won(saved) + " 할인" };
+}
+
+/**
+ * 선택 내용의 금액 · 문구. once = 1개월 이용권(한 번만 결제 · 자동 갱신 없음, 월 요금과 같음).
+ * discount: 연간 구독이 월 요금 × 12 보다 싼 만큼 (2개월 할인).
+ */
+export function quote(planCode, months, once = false, now = Date.now()) {
+  const p = PLANS[planCode];
+  if (!p) return null;
+  const yearly = months === 12;
+  const list = yearly ? p.monthly * 12 : p.monthly;
+  const amount = yearly ? p.yearly : p.monthly;
+  const per = periodFor(months, now);
+  return {
+    plan: p, code: planCode, months, once, yearly, amount, list,
+    discount: list - amount, discountPct: list ? Math.round(((list - amount) / list) * 1000) / 10 : 0,
+    unit: once ? "" : yearly ? "/ 년" : "/ 월",
+    cycleLabel: once ? "1개월 이용권 (한 번만 결제)" : yearly ? "연간 구독" : "월간 구독",
+    period: per,
+  };
+}
