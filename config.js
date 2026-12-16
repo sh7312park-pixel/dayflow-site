@@ -13,7 +13,9 @@ window.DAYFLOW_CONFIG = {
   // ★ 상용 오픈 스위치 (docs/상용전환_스위치_가이드.md) — 사업자 등록 전(베타)에는 false.
   //   false 면 메뉴 · 바닥글의 [이용약관] 초안 링크가 숨겨져요 (가입 동의 칸의 약관 보기는 그대로).
   //   사업자 등록 당일: 약관 초안 표시를 없애고 사업자 정보를 넣은 뒤 true 로 바꿔요 (PC 앱 BillingConfig.CommercialOpen 과 같이).
-  commercialOpen: false
+  commercialOpen: false,
+  // 홈페이지 광고(런칭 이벤트 팝업 · 위 띠 · 오른쪽 아래 단추)를 이 날짜(한국 날짜)부터 보여 줘요. 그 전에는 숨김 (운영자 미리 보기 ?launch=preview 는 그대로). 2026-12-16 결정
+  adsFrom: '2027-04-01'
 };
 // 상용 오픈 전에는 class="terms-link" 가 붙은 이용약관 링크를 숨겨요
 (function () {

@@ -2059,6 +2059,9 @@ ${body}`;
     window.openLaunchEvent = () => {};
     window.lxSignupDone = () => {};
     if (!srv || !srv.url || !srv.key) return;
+    // 광고 시작일(config.js adsFrom · 한국 날짜) 전에는 띄우지 않아요 — 운영자 미리 보기만 예외
+    const adsFrom = (window.DAYFLOW_CONFIG || {}).adsFrom;
+    if (!preview && adsFrom && new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) < adsFrom) return;
     if (!preview && !desktop()) return;
 
     // 방문자 번호: 이 브라우저에서 만든 임의 글자 (이름 · 이메일 아님 · 기록을 한 사람으로 묶는 데만 써요)
