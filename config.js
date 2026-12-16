@@ -5,9 +5,21 @@ window.DAYFLOW_CONFIG = {
   gate: true,              // 임시 공개 중: true 면 가입된 회원이 로그인해야 홈페이지를 볼 수 있고 회원가입은 숨겨요. 정식 공개할 때 false (메인 페이지와 회원가입이 바로 보여요)
   siteUrl: 'https://www.dayflow.ai.kr',   // 홈페이지 대표 주소 (Supabase 의 Site URL 도 이 주소로)
   server: { url: 'https://hkzibewlwaeicsekxlnx.supabase.co', key: 'sb_publishable_xlRqwus1QP6XWZH21G-uIw_-jTQjlig' },
-  legalVersion: '초안-2026-12.2',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.Version 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
+  legalVersion: '초안-2026-12.3',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.Version 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
   legalDraft: true,        // 약관 · 방침이 아직 초안이면 true (페이지에 "초안" 띠와 확인 필요 표시가 나와요). 확정되면 false
   supportEmail: 'support@dayflow.ai.kr',   // 고객센터 이메일 (Resend 수신 → 서버 고객 메일함. 2026-12-10 수신 시험 성공)
   downloadUrl: 'https://github.com/sh7312park-pixel/dayflow/releases/download/practice/DayFlow_Setup_v1.1.85_Unified.exe',         // Windows 설치 파일 공개 주소 (아직 정해지지 않음)
-  appVersion:'1.1.85'
+  appVersion:'1.1.85',
+  // ★ 상용 오픈 스위치 (docs/상용전환_스위치_가이드.md) — 사업자 등록 전(베타)에는 false.
+  //   false 면 메뉴 · 바닥글의 [이용약관] 초안 링크가 숨겨져요 (가입 동의 칸의 약관 보기는 그대로).
+  //   사업자 등록 당일: 약관 초안 표시를 없애고 사업자 정보를 넣은 뒤 true 로 바꿔요 (PC 앱 BillingConfig.CommercialOpen 과 같이).
+  commercialOpen: false
 };
+// 상용 오픈 전에는 class="terms-link" 가 붙은 이용약관 링크를 숨겨요
+(function () {
+  if (window.DAYFLOW_CONFIG.commercialOpen) return;
+  document.documentElement.classList.add('beta-closed');
+  var st = document.createElement('style');
+  st.textContent = 'html.beta-closed .terms-link{display:none!important}';
+  (document.head || document.documentElement).appendChild(st);
+})();
