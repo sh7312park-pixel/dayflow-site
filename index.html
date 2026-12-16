@@ -204,6 +204,7 @@
           <span id="nav-user-email" class="text-xs font-semibold text-slate-700 max-w-[180px] truncate"></span>
           <span id="nav-user-plan" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand text-white whitespace-nowrap"></span>
         </button>
+        <style>@media (min-width:640px){#nav-acc-m{display:none}}</style><button id="nav-acc-m" onclick="openAccountModal()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-brand-sage border border-brand/20 rounded-xl">내 계정</button>
         <button onclick="dfAuth.logout()" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-red-600 bg-slate-100 hover:bg-red-50 rounded-xl transition-colors">로그아웃</button>
       </div>
     </div>
@@ -822,6 +823,29 @@
       <div class="flex gap-2">
         <button onclick="document.getElementById('account-modal').classList.add('hidden')" class="flex-1 py-3 rounded-xl border border-slate-300 font-bold text-sm">닫기</button>
         <button onclick="dfAuth.logout()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm">로그아웃</button>
+      </div>
+      <div class="text-center mt-4"><button id="acc-delete-link" onclick="openDeleteAccount()" class="text-xs text-slate-400 hover:text-red-600 underline">회원 탈퇴</button></div>
+    </div>
+  </div>
+
+  <style>#delacc-go:disabled{opacity:.35;cursor:not-allowed}#delacc-go:not(:disabled):hover{filter:brightness(.92)}</style>
+  <!-- 회원 탈퇴 (PC 프로그램의 [회원 탈퇴]와 같은 서버 기능: 카드 정보 삭제 → 계정 삭제) -->
+  <div id="delacc-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-popIn">
+      <span class="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-extrabold mb-3">회원 탈퇴</span>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-3">계정을 삭제할까요?</h3>
+      <div class="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2 mb-4">
+        <p><strong>계정과 서버에 있는 자료</strong>(동기화 자료 · 구독 정보 · 등록한 결제 카드 정보)가 지워지고, 되돌릴 수 없어요.</p>
+        <p class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900"><strong>PC에 저장된 일정 · 메모는 지워지지 않아요.</strong> PC 데이터까지 지우려면 PC 프로그램의 <strong>[회원 탈퇴]</strong>를 이용해 주세요. 탈퇴하기 전에 PC 프로그램에서 <strong>백업</strong>해 두시길 권해요.</p>
+        <p>다시 가입해도 무료 이용 기간은 새로 시작되지 않고, 처음 가입한 날을 기준으로 정해져요.</p>
+      </div>
+      <label class="block text-xs font-bold text-slate-700 mb-1" for="delacc-email">확인을 위해 계정 이메일을 그대로 입력해 주세요</label>
+      <input id="delacc-email" type="email" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-3 focus:outline-none" oninput="delAccCheck()" placeholder="">
+      <label class="flex items-start gap-2 text-xs text-slate-600 mb-4 cursor-pointer"><input id="delacc-agree" type="checkbox" class="mt-0.5" onchange="delAccCheck()"><span>위 내용을 확인했고, 계정을 삭제하는 데 동의해요.</span></label>
+      <p id="delacc-msg" class="hidden text-xs leading-relaxed rounded-xl p-3 mb-4 whitespace-pre-line"></p>
+      <div class="flex gap-2">
+        <button id="delacc-cancel" onclick="closeDeleteAccount()" class="flex-1 py-3 rounded-xl border border-slate-300 font-bold text-sm">취소</button>
+        <button id="delacc-go" onclick="runDeleteAccount()" disabled class="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold text-sm">계정 삭제</button>
       </div>
     </div>
   </div>
@@ -1803,7 +1827,38 @@ ${body}`;
         if (tok) post('/auth/v1/logout', {}, tok);             // 서버에서도 로그아웃 (실패해도 이 화면은 이미 로그아웃)
       }
 
-      return { submit, switchTab, resend, reset, logout, gateHome, otpVerify, otpResend, otpEdit, showOtp, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
+      // 회원 탈퇴: PC 프로그램과 같은 순서 — ① 등록한 카드 정보 삭제(토스 빌링키) ② 서버 계정 삭제(delete_my_account)
+      async function freshToken() {
+        if (!session) return null;
+        if (session.exp - Date.now() < 120000) {
+          const r = await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh });
+          if (!(r.ok && r.json && r.json.access_token)) return null;
+          session = readSession(r.json); try { sessionStorage.setItem(SKEY, JSON.stringify(session)); } catch (e) {}
+        }
+        return session.access;
+      }
+      async function deleteAccount() {
+        const relogin = '로그인 정보가 만료됐어요. 다시 로그인한 뒤 시도해 주세요.';
+        const tok = await freshToken();
+        if (!tok) return { ok: false, msg: relogin };
+        const c = await post('/functions/v1/toss-billing-issue', { action: 'delete' }, tok);
+        const cardOk = (c.status === 200 && c.json && c.json.status === 'ok') || c.status === 404;   // 404 = 결제 기능을 안 쓰는 서버 (PC와 같음)
+        if (!cardOk) {
+          if (c.status === 401 || c.status === 403) return { ok: false, msg: relogin };
+          if (c.status === 409) return { ok: false, msg: '결제가 진행 중이라 지금은 계정을 삭제할 수 없어요.\n잠시 뒤 다시 시도해 주세요.' };
+          return { ok: false, msg: '등록한 카드 정보를 지우지 못했어요.\n인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요. 계정은 그대로예요.' };
+        }
+        const d = await post('/rest/v1/rpc/delete_my_account', {}, tok);
+        if (d.status === 404) return { ok: false, msg: '서버에 계정 삭제 기능이 아직 준비되지 않았어요.' };
+        if (d.status === 401 || d.status === 403) return { ok: false, msg: relogin };
+        const s = d.ok && d.json && typeof d.json === 'object' ? d.json.status : null;
+        if (s === 'ok') { clearSession(); return { ok: true }; }   // 서버에서 계정이 지워져 토큰도 더는 쓸 수 없어요
+        if (s === 'admin') return { ok: false, msg: '관리자 계정은 여기서 삭제할 수 없어요.' };
+        if (s === 'unauthorized') return { ok: false, msg: '로그인 정보가 확인되지 않아요. 다시 로그인한 뒤 시도해 주세요.' };
+        return { ok: false, msg: '서버에서 지웠는지 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+      }
+
+      return { submit, switchTab, resend, reset, logout, deleteAccount, gateHome, otpVerify, otpResend, otpEdit, showOtp, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
     })();
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -1821,7 +1876,45 @@ ${body}`;
       nx.classList.toggle('hidden', !has); nx.classList.toggle('flex', !!has); document.getElementById('acc-next').textContent = has ? p.next + '로 바뀌어요' : '';
       document.getElementById('account-modal').classList.remove('hidden');
     }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAuthModal(); document.getElementById('account-modal').classList.add('hidden'); } });
+    let delAccBusy = false;
+    function openDeleteAccount() {
+      const s = dfAuth.session; if (!s) return;
+      document.getElementById('account-modal').classList.add('hidden');
+      const em = document.getElementById('delacc-email'); em.value = ''; em.placeholder = s.email; em.disabled = false;
+      document.getElementById('delacc-agree').checked = false; document.getElementById('delacc-agree').disabled = false;
+      document.getElementById('delacc-msg').classList.add('hidden');
+      document.getElementById('delacc-go').textContent = '계정 삭제';
+      delAccCheck();
+      document.getElementById('delacc-modal').classList.remove('hidden');
+      setTimeout(() => em.focus(), 50);
+    }
+    function closeDeleteAccount() { if (delAccBusy) return; document.getElementById('delacc-modal').classList.add('hidden'); }
+    function delAccCheck() {
+      const s = dfAuth.session;
+      const typed = document.getElementById('delacc-email').value.trim().toLowerCase();
+      const ok = !!s && !delAccBusy && typed === String(s.email || '').trim().toLowerCase() && document.getElementById('delacc-agree').checked;
+      document.getElementById('delacc-go').disabled = !ok;
+    }
+    async function runDeleteAccount() {
+      if (delAccBusy) return;
+      const s = dfAuth.session; if (!s) return;
+      if (document.getElementById('delacc-email').value.trim().toLowerCase() !== String(s.email || '').trim().toLowerCase() || !document.getElementById('delacc-agree').checked) return;
+      delAccBusy = true;
+      const go = document.getElementById('delacc-go'), cancel = document.getElementById('delacc-cancel'), m = document.getElementById('delacc-msg');
+      go.disabled = true; cancel.disabled = true; go.textContent = '삭제하는 중…'; m.classList.add('hidden');
+      let r;
+      try { r = await dfAuth.deleteAccount(); } catch (e) { r = { ok: false, msg: '계정을 삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.' }; }
+      delAccBusy = false; cancel.disabled = false; go.textContent = '계정 삭제';
+      if (r.ok) {
+        document.getElementById('delacc-modal').classList.add('hidden');
+        showInfoModal('회원 탈퇴가 끝났어요', '계정과 서버 자료를 삭제했어요. 그동안 DayFlow 를 이용해 주셔서 고마워요.<br/><br/><strong>PC에 저장된 일정 · 메모는 그대로 남아 있어요.</strong> 필요 없으면 PC 프로그램에서 직접 지우거나 프로그램을 제거해 주세요.', '탈퇴 완료');
+        return;
+      }
+      m.textContent = r.msg + '\n문의: ' + (DAYFLOW_CONFIG.supportEmail || 'support@dayflow.ai.kr');
+      m.className = 'text-xs leading-relaxed rounded-xl p-3 mb-4 whitespace-pre-line bg-red-50 text-red-800';
+      delAccCheck();
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAuthModal(); document.getElementById('account-modal').classList.add('hidden'); closeDeleteAccount(); } });
 
     // 10. PC 다운로드 & 모바일 스토어 안내 모달
     function triggerPcDownload() {
