@@ -2189,5 +2189,55 @@ ${body}`;
   window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
 })();
 </script>
+<!-- ==================== 베타 버전 런칭 팝업 (그림 광고 · 2027-03-31 까지 · 4월 1일부터는 위 기존 런칭 이벤트 팝업) ==================== -->
+<style>
+  #bx-ov { position:fixed; inset:0; z-index:95; background:rgba(5,20,15,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
+  #bx-ov[hidden] { display:none !important; }
+  #bx-box { position:relative; width:min(760px, 96vw); max-height:94vh; aspect-ratio:1536/1024; border-radius:18px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+  #bx-box img { display:block; width:100%; height:100%; object-fit:contain; }
+  #bx-box button { position:absolute; background:transparent; border:0; cursor:pointer; border-radius:12px; }
+  #bx-box button:focus-visible { outline:3px solid #ffe36e; outline-offset:2px; }
+  #bx-x    { left:93%;  top:2.5%; width:5.5%; height:8%; }
+  #bx-cta  { left:18.5%; top:76.5%; width:63%; height:11%; border-radius:999px !important; }
+  #bx-cta:hover { background:rgba(255,255,255,.12) !important; }
+  #bx-today{ left:3.5%; top:89.5%; width:16.5%; height:6.5%; }
+  #bx-close{ left:90%;  top:89.5%; width:7.5%; height:6.5%; }
+</style>
+<div id="bx-ov" hidden role="dialog" aria-modal="true" aria-label="DayFlow 베타 버전 런칭 이벤트">
+  <div id="bx-box">
+    <img src="images/beta-popup.jpg" width="1536" height="1024" alt="DayFlow 베타 버전 런칭 이벤트 — 언제 가입해도 2027년 3월 31일까지 모든 기능 무료 체험. 동기화 요금제 포함 전체 개방, 유료 자동 전환 · 결제 없음." />
+    <button id="bx-x" type="button" aria-label="닫기"></button>
+    <button id="bx-cta" type="button" aria-label="지금 무료로 베타 시작하기 (회원가입)"></button>
+    <button id="bx-today" type="button" aria-label="오늘 하루 보지 않기"></button>
+    <button id="bx-close" type="button" aria-label="닫기"></button>
+  </div>
+</div>
+<script>
+  // 베타 기간(광고 시작일 config.js adsFrom 전날 = 2027-03-31 까지 · 한국 날짜)에만 보여요. 4월 1일부터는 기존 런칭 이벤트 팝업(운영자 보드)이 대신해요.
+  // 한 번 방문(브라우저 탭 세션)에 한 번 · [오늘 하루 보지 않기]를 누르면 오늘(한국 날짜)은 다시 안 보여요 · 로그인한 회원에게는 안 보여요.
+  // 미리 보기: 주소 끝에 ?beta=preview (날짜 · 기록 무시)
+  (function () {
+    const ov = document.getElementById('bx-ov'); if (!ov) return;
+    const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const from = (window.DAYFLOW_CONFIG || {}).adsFrom || '2027-04-01';
+    const preview = new URLSearchParams(location.search).get('beta') === 'preview';
+    const get = (s, k) => { try { return s.getItem(k); } catch (e) { return null; } };
+    const put = (s, k, v) => { try { s.setItem(k, v); } catch (e) {} };
+    if (!preview && (kst() >= from || get(localStorage, 'df_beta_pop_hide') === kst() || get(sessionStorage, 'df_beta_pop_seen'))) return;
+    let last = null;
+    function close() { ov.hidden = true; document.removeEventListener('keydown', onKey); if (last && last.focus) last.focus(); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.getElementById('bx-x').onclick = close;
+    document.getElementById('bx-close').onclick = close;
+    document.getElementById('bx-today').onclick = () => { put(localStorage, 'df_beta_pop_hide', kst()); close(); };
+    document.getElementById('bx-cta').onclick = () => { close(); if (typeof openAuthModal === 'function') openAuthModal('signup'); };
+    setTimeout(() => {
+      const inEl = document.getElementById('nav-auth-in');
+      if (!preview && inEl && !inEl.classList.contains('hidden')) return;   // 로그인한 회원
+      last = document.activeElement; put(sessionStorage, 'df_beta_pop_seen', '1');
+      ov.hidden = false; document.addEventListener('keydown', onKey); document.getElementById('bx-cta').focus();
+    }, 900);
+  })();
+</script>
 </body>
 </html>
