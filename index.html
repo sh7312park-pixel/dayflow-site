@@ -164,6 +164,10 @@
 </style></head>
 <body class="bg-white text-slate-800 font-sans antialiased selection:bg-brand-tint selection:text-brand-dark">
 
+  <!-- ==================== 베타 안내 띠 (광고 시작일 config.js adsFrom 전날까지 · 그 뒤 저절로 숨김) ==================== -->
+  <div id="beta-bar" class="lx-bar" style="flex-wrap:wrap;text-align:center" hidden><b>OPEN BETA</b><span style="white-space:normal">베타 서비스 운영 안내 · <strong>2027년 3월 31일까지</strong> 동기화 포함 전 기능 무료 체험</span></div>
+  <script>(function () { var f = (window.DAYFLOW_CONFIG || {}).adsFrom; if (f && new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) < f) document.getElementById('beta-bar').hidden = false; })();</script>
+
   <!-- ==================== 상단 네비게이션 바 ==================== -->
   <div id="practice-banner" class="hidden bg-amber-100 text-amber-900 text-xs text-center px-3 py-1.5 font-semibold">⚠ 시험(연습) 서버에 연결된 시안이에요. 여기서 만든 계정은 시험용이에요. 공개 전에 상용 서버로 바꿔야 해요.</div>
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
