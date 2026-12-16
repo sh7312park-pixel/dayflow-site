@@ -1907,7 +1907,7 @@ ${body}`;
       delAccBusy = false; cancel.disabled = false; go.textContent = '계정 삭제';
       if (r.ok) {
         document.getElementById('delacc-modal').classList.add('hidden');
-        showInfoModal('회원 탈퇴가 끝났어요', '계정과 서버 자료를 삭제했어요. 그동안 DayFlow 를 이용해 주셔서 고마워요.<br/><br/><strong>PC에 저장된 일정 · 메모는 그대로 남아 있어요.</strong> 필요 없으면 PC 프로그램에서 직접 지우거나 프로그램을 제거해 주세요.', '탈퇴 완료');
+        showInfoModal('회원 탈퇴가 끝났어요', '계정과 서버 자료를 삭제했어요. 그동안 DayFlow 를 이용해 주셔서 고마워요.<br/><br/><strong>PC에 저장된 일정 · 메모는 그대로 남아 있어요.</strong> 필요 없으면 PC 프로그램에서 직접 지우거나 프로그램을 제거해 주세요.<br/><br/>휴대폰 앱에 남은 자료는 앱을 지우면 함께 지워져요.', '탈퇴 완료');
         return;
       }
       m.textContent = r.msg + '\n문의: ' + (DAYFLOW_CONFIG.supportEmail || 'support@dayflow.ai.kr');
