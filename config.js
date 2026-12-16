@@ -17,6 +17,8 @@ window.DAYFLOW_CONFIG = {
   // 홈페이지 광고(런칭 이벤트 팝업 · 위 띠 · 오른쪽 아래 단추)를 이 날짜(한국 날짜)부터 보여 줘요. 그 전에는 숨김 (운영자 미리 보기 ?launch=preview 는 그대로). 2026-12-16 결정
   adsFrom: '2027-04-01'
 };
+// 베타 기간(광고 시작일 adsFrom 전날 = 2027-03-31 까지 · 한국 날짜)인지 — 가입 단추 · 45일 안내 글을 베타 글로 바꿀 때 써요. 4월 1일부터 저절로 false
+window.DF_BETA = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) < (window.DAYFLOW_CONFIG.adsFrom || '2027-04-01');
 // 상용 오픈 전에는 class="terms-link" 가 붙은 이용약관 링크를 숨겨요
 (function () {
   if (window.DAYFLOW_CONFIG.commercialOpen) return;

@@ -195,7 +195,7 @@
         <button onclick="openAuthModal('login')" class="px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-brand rounded-xl hover:bg-slate-100 transition-colors">로그인</button>
         <button onclick="openAuthModal('signup')" class="px-4 py-2 text-sm font-bold text-white bg-brand hover:bg-brand-medium rounded-xl shadow-sm transition-all flex items-center gap-1.5">
           <span>회원가입</span>
-          <span class="hidden sm:inline-block text-[11px] px-1.5 py-0.5 rounded-md bg-chalk-yellow text-brand-dark font-extrabold">45일 무료</span>
+          <span class="hidden sm:inline-block text-[11px] px-1.5 py-0.5 rounded-md bg-chalk-yellow text-brand-dark font-extrabold" data-beta="베타 무료">45일 무료</span>
         </button>
       </div>
       <div id="nav-auth-in" class="hidden items-center gap-2.5">
@@ -209,9 +209,9 @@
     </div>
   </header>
 
-<section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 로컬 PC 무료체험 · 월 1,490원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-mobile-hero.png" width="780" height="1688" alt="DayFlow 모바일 앱: PC와 동기화된 전체 월 달력 화면"><div class="df-preview-label">DayFlow 실제 화면 · PC 달력과 휴대폰 앱이 동기화된 모습 (샘플 일정)</div></div></div></section>
+<section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary" data-beta="베타 버전으로 무료 시작하기 →">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 로컬 PC 무료체험 · 월 1,490원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-mobile-hero.png" width="780" height="1688" alt="DayFlow 모바일 앱: PC와 동기화된 전체 월 달력 화면"><div class="df-preview-label">DayFlow 실제 화면 · PC 달력과 휴대폰 앱이 동기화된 모습 (샘플 일정)</div></div></div></section>
 <section class="df-strip"><div class="df-wrap df-strip-grid"><div><b>한눈에 보는 일정</b><span>바탕화면 위젯 · D-Day · 포스트잇</span></div><div><b>마감까지 꼼꼼하게</b><span>세무 일정 · 급여 · 부가세 계산</span></div><div><b>어디서든 이어지는 업무</b><span>클라우드 요금제 · 모바일 출시 준비 중</span></div></div></section>
-<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b id="df-dl-title">Windows 10 / 11</b><p id="df-dl-sub">DayFlow v<span class="app-ver">1.1.61</span> · 카드 등록 없이 45일 무료체험</p></div><button id="df-dl-btn" class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
+<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b id="df-dl-title">Windows 10 / 11</b><p id="df-dl-sub">DayFlow v<span class="app-ver">1.1.61</span> · 카드 등록 없이 <span data-beta="베타 기간 무료 (~2027년 3월 31일)">45일 무료체험</span></p></div><button id="df-dl-btn" class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
 <div class="df-syncstrip" id="df-syncstrip"><span>PC(Windows)와 일정 실시간 동기화</span><button type="button" onclick="copyPcLink()">PC 링크 복사</button></div>
   <!-- ==================== 실제 화면 둘러보기 ==================== -->
   <section id="screens" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
@@ -471,7 +471,7 @@
           내 업무에 맞는 요금제로 시작하세요
         </h2>
         <p class="text-sm sm:text-base text-slate-600">
-          가입 후 <strong>45일간 무료 체험</strong> 후 원하는 요금제를 선택하세요. 체험이 끝나도 <strong>내 PC의 일정·메모는 삭제되지 않고</strong> <strong>읽기 전용(조회·백업·내보내기)</strong>으로 유지됩니다. 구독은 설치한 DayFlow 프로그램에서 진행해요.
+          <span data-beta="베타 기간(<strong>2027년 3월 31일까지</strong>)에는 동기화를 포함한 모든 요금제를 <strong>무료</strong>로 써요. 4월 1일부터 원하는 요금제를 선택하세요.">가입 후 <strong>45일간 무료 체험</strong> 후 원하는 요금제를 선택하세요.</span> 체험이 끝나도 <strong>내 PC의 일정·메모는 삭제되지 않고</strong> <strong>읽기 전용(조회·백업·내보내기)</strong>으로 유지됩니다. 구독은 설치한 DayFlow 프로그램에서 진행해요.
         </p>
 
         <!-- 월 구독 / 연간 구독 토글 스위치 (첨부 이미지 UI 재현) -->
@@ -617,7 +617,7 @@
       <div class="text-center mb-10">
         <span class="text-xs font-extrabold uppercase tracking-wider text-brand bg-white px-3 py-1 rounded-full border border-brand/20">FAQ</span>
         <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3 mb-3">자주 묻는 질문</h2>
-        <p class="text-sm text-slate-600">설치부터 45일 무료체험, 동기화, 환불까지 한눈에 확인하세요.</p>
+        <p class="text-sm text-slate-600" data-beta="설치부터 베타 무료 이용, 동기화, 환불까지 한눈에 확인하세요.">설치부터 45일 무료체험, 동기화, 환불까지 한눈에 확인하세요.</p>
 
         <!-- 카테고리 필터 -->
         <div class="flex flex-wrap justify-center gap-2 mt-6">
@@ -705,9 +705,9 @@
     </div>
   </section>
 
-<section class="bg-brand-dark text-white text-center py-16 px-5"><h2 class="text-3xl font-extrabold mb-4">오늘부터, 더 여유로운 업무의 시작.</h2><p class="text-emerald-100 mb-7">45일 동안 로컬 PC 기능을 직접 경험해 보세요.</p><button onclick="openAuthModal('signup')" class="df-primary">45일 무료체험 시작하기 →</button><p class="text-xs text-emerald-100 mt-4">카드 등록 없이 시작</p></section>
+<section class="bg-brand-dark text-white text-center py-16 px-5"><h2 class="text-3xl font-extrabold mb-4">오늘부터, 더 여유로운 업무의 시작.</h2><p class="text-emerald-100 mb-7" data-beta="2027년 3월 31일까지 베타 기간 동안 동기화를 포함한 모든 기능을 무료로 경험해 보세요.">45일 동안 로컬 PC 기능을 직접 경험해 보세요.</p><button onclick="openAuthModal('signup')" class="df-primary" data-beta="베타 버전으로 무료 시작하기 →">45일 무료체험 시작하기 →</button><p class="text-xs text-emerald-100 mt-4">카드 등록 없이 시작</p></section>
   <!-- ==================== 푸터 ==================== -->
-  <section class="df-pccard" id="df-pccard"><div class="inline-block text-[11px] font-bold text-emerald-300 mb-2">Windows 10 / 11</div><h3>업무용 PC에서도 함께 쓰세요</h3><p>Windows 10 / 11 전용 프로그램을 설치하고 같은 계정으로 로그인하면 바로 쓸 수 있어요. 45일 무료체험은 이 PC에 저장하고, 클라우드 동기화는 DayFlow Plus · Tax Prime 요금제에서 연결돼요.</p><button type="button" onclick="copyPcLink()">PC 설치 주소 복사</button></section>
+  <section class="df-pccard" id="df-pccard"><div class="inline-block text-[11px] font-bold text-emerald-300 mb-2">Windows 10 / 11</div><h3>업무용 PC에서도 함께 쓰세요</h3><p>Windows 10 / 11 전용 프로그램을 설치하고 같은 계정으로 로그인하면 바로 쓸 수 있어요. <span data-beta="베타 기간(2027년 3월 31일까지)에는 클라우드 동기화도 무료로 켤 수 있어요. 4월 1일부터 45일 무료체험은 이 PC에 저장하고, 클라우드 동기화는 DayFlow Plus · Tax Prime 요금제에서 연결돼">45일 무료체험은 이 PC에 저장하고, 클라우드 동기화는 DayFlow Plus · Tax Prime 요금제에서 연결돼</span>요.</p><button type="button" onclick="copyPcLink()">PC 설치 주소 복사</button></section>
   <footer class="bg-slate-900 text-slate-400 py-12 text-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-3">
@@ -757,7 +757,7 @@
         <span class="text-[11px] text-slate-500">프로그램과 같은 계정이에요</span>
       </div>
       <div id="auth-tabs" class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5">
-        <button id="tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold">회원가입 (45일 무료)</button>
+        <button id="tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold" data-beta="회원가입 (베타 무료)">회원가입 (45일 무료)</button>
         <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold">로그인</button>
       </div>
 
@@ -791,7 +791,7 @@
 
         <div id="auth-msg" class="hidden text-xs rounded-xl px-3.5 py-2.5 whitespace-pre-line" role="alert"></div>
 
-        <button id="auth-submit" type="submit" class="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-medium disabled:opacity-60 text-white font-bold text-sm shadow-md transition-colors">가입하고 45일 무료체험 시작</button>
+        <button id="auth-submit" type="submit" class="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-medium disabled:opacity-60 text-white font-bold text-sm shadow-md transition-colors" data-beta="베타 버전으로 가입하고 시작">가입하고 45일 무료체험 시작</button>
 
         <div id="login-links" class="hidden flex items-center justify-between text-xs">
           <button type="button" id="link-resend" onclick="dfAuth.resend()" class="text-brand font-semibold hover:underline">인증 메일 다시 받기</button>
@@ -800,7 +800,7 @@
       </form>
 
       <p class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
-        가입한 날을 포함해 <strong>45일 동안 무료</strong>로 체험해요(카드 등록 없음). 체험 기간은 가입한 날부터 세어져요. 가입 뒤 DayFlow 프로그램을 설치해 같은 계정으로 로그인하면 돼요.
+        <span data-beta="베타 기간(<strong>2027년 3월 31일까지</strong>)에는 언제 가입해도 동기화를 포함한 <strong>모든 기능이 무료</strong>예요(카드 등록 없음). 4월 1일부터는 구독해야 계속 쓸 수 있어요(일정 · 메모는 읽기 전용으로 남아요). 가입 뒤 DayFlow 프로그램을 설치해 같은 계정으로 로그인하면 돼요.">가입한 날을 포함해 <strong>45일 동안 무료</strong>로 체험해요(카드 등록 없음). 체험 기간은 가입한 날부터 세어져요. 가입 뒤 DayFlow 프로그램을 설치해 같은 계정으로 로그인하면 돼요.</span>
       </p>
     </div>
     </div>
@@ -1352,7 +1352,7 @@
     function selectPlan(planName) {
       showInfoModal(
         `${planName} 구독 안내`,
-        `구독과 결제는 <strong>설치한 DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 진행해요. (${currentBilling === 'yearly' ? '연간 구독은 10개월 요금으로 12개월 이용' : '월 구독'})<br/><br/>먼저 프로그램을 설치하고 가입하면 <strong>카드 등록 없이 45일 무료 체험</strong>이 시작돼요.`,
+        `구독과 결제는 <strong>설치한 DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 진행해요. (${currentBilling === 'yearly' ? '연간 구독은 10개월 요금으로 12개월 이용' : '월 구독'})<br/><br/>먼저 프로그램을 설치하고 가입하면 <strong>${window.DF_BETA ? '카드 등록 없이 2027년 3월 31일까지 모든 기능 무료(베타 기간)' : '카드 등록 없이 45일 무료 체험'}</strong>이 시작돼요.`,
         '구독 안내'
       );
     }
@@ -1361,8 +1361,8 @@
     const faqItems = [
       {
         cat: 'trial',
-        q: '회원가입하면 45일 무료 체험은 어떻게 적용되나요?',
-        a: '설치한 DayFlow 프로그램의 로그인 창에서 [새로 가입하기]를 눌러 이메일·비밀번호를 입력하고 약관에 동의한 뒤, 메일로 온 인증을 마치면 카드 등록 없이 45일 무료 체험이 시작됩니다. 체험 기간에는 일반 모드와 세무 모드를 횟수 제한 없이 자유롭게 바꿔 가며 쓸 수 있고(이 PC에만 저장 · 클라우드 동기화는 동기화 요금제에서), 체험 기간은 처음 가입한 날 기준이라 계정을 지웠다가 다시 가입해도 새로 시작하지 않습니다.'
+        q: window.DF_BETA ? '지금 가입하면 베타 기간 무료는 어떻게 적용되나요?' : '회원가입하면 45일 무료 체험은 어떻게 적용되나요?',
+        a: window.DF_BETA ? '설치한 DayFlow 프로그램의 로그인 창이나 이 홈페이지에서 가입하고 메일 인증을 마치면, 카드 등록 없이 2027년 3월 31일까지 동기화를 포함한 모든 기능을 무료로 쓸 수 있습니다(언제 가입해도 같아요). 일반 모드와 세무 모드도 자유롭게 바꿀 수 있어요. 베타 기간에 가입한 계정은 2027년 4월 1일부터 구독해야 계속 쓸 수 있고(일정 · 메모는 읽기 전용으로 남아요), 계정을 지웠다가 다시 가입해도 무료 체험 45일을 쓴 것으로 봅니다.' : '설치한 DayFlow 프로그램의 로그인 창에서 [새로 가입하기]를 눌러 이메일·비밀번호를 입력하고 약관에 동의한 뒤, 메일로 온 인증을 마치면 카드 등록 없이 45일 무료 체험이 시작됩니다. 체험 기간에는 일반 모드와 세무 모드를 횟수 제한 없이 자유롭게 바꿔 가며 쓸 수 있고(이 PC에만 저장 · 클라우드 동기화는 동기화 요금제에서), 체험 기간은 처음 가입한 날 기준이라 계정을 지웠다가 다시 가입해도 새로 시작하지 않습니다.'
       },
       {
         cat: 'trial',
@@ -1371,7 +1371,7 @@
       },
       {
         cat: 'trial',
-        q: '45일 무료 체험이나 유료 구독이 끝나면 기존 일정과 메모가 삭제되나요?',
+        q: window.DF_BETA ? '베타 기간이나 유료 구독이 끝나면 기존 일정과 메모가 삭제되나요?' : '45일 무료 체험이나 유료 구독이 끝나면 기존 일정과 메모가 삭제되나요?',
         a: '내 PC에 있는 일정과 메모는 지워지지 않습니다. 무료 체험이나 구독 기간이 끝나면 프로그램이 "읽기 전용" 모드로 바뀌며, 이미 입력한 일정과 메모를 보고 Excel · CSV · JSON으로 내보내거나 백업할 수 있습니다. 새 일정 추가·수정 같은 입력은 제한되고, 구독을 갱신하면 바로 다시 쓸 수 있습니다.'
       },
       {
@@ -1484,7 +1484,7 @@ ${body}`;
         el.className = 'text-xs rounded-xl px-3.5 py-2.5 whitespace-pre-line ' + (kind === 'ok' ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200');
       }
       function setBusy(b, label) { busy = b; const btn = $('auth-submit'); btn.disabled = b; if (label) btn.textContent = label; }
-      const submitLabel = () => mode === 'signup' ? '가입하고 45일 무료체험 시작' : 'DayFlow 계정 로그인';
+      const submitLabel = () => mode === 'signup' ? (window.DF_BETA ? '베타 버전으로 가입하고 시작' : '가입하고 45일 무료체험 시작') : 'DayFlow 계정 로그인';
 
       async function post(path, body, bearer) {
         const headers = { 'Content-Type': 'application/json', 'apikey': DAYFLOW_SERVER.key };
@@ -1675,7 +1675,7 @@ ${body}`;
         if (!r.ok) return msg(errText(r));
         const j = r.json || {};
         $('auth-pw').value = ''; $('auth-pw2').value = '';
-        if (j.access_token) { saveSession(readSession(j)); if (window.lxSignupDone) window.lxSignupDone(j.access_token); closeAuthModal(); return showInfoModal('가입이 끝났어요', '<strong>DayFlow 계정</strong>이 만들어졌어요. 이제 Windows용 DayFlow를 설치해 같은 계정으로 로그인하세요.<br/>가입한 날을 포함해 <strong>45일 무료 체험</strong>이에요.', '가입 완료'); }
+        if (j.access_token) { saveSession(readSession(j)); if (window.lxSignupDone) window.lxSignupDone(j.access_token); closeAuthModal(); return showInfoModal('가입이 끝났어요', '<strong>DayFlow 계정</strong>이 만들어졌어요. 이제 Windows용 DayFlow를 설치해 같은 계정으로 로그인하세요.<br/>' + (window.DF_BETA ? '베타 기간이라 <strong>2027년 3월 31일까지 모든 기능이 무료</strong>예요.' : '가입한 날을 포함해 <strong>45일 무료 체험</strong>이에요.'), '가입 완료'); }
         if (j.id || (j.user && j.user.id)) return showOtp(email);
         msg('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
@@ -1745,7 +1745,7 @@ ${body}`;
         otp.busy = false; $('otp-verify').disabled = false; $('otp-verify').textContent = '인증하고 시작하기';
         if (r.ok && r.json && r.json.access_token) {
           exitOtp(); saveSession(readSession(r.json)); if (window.lxSignupDone) window.lxSignupDone(r.json.access_token); closeAuthModal();
-          toast('이메일 인증이 완료되었습니다! 45일 무료체험이 시작됩니다.');
+          toast(window.DF_BETA ? '이메일 인증이 완료되었습니다! 베타 무료 이용이 시작됩니다 (2027년 3월 31일까지).' : '이메일 인증이 완료되었습니다! 45일 무료체험이 시작됩니다.');
           return;
         }
         otpFlagErr(true); otpClear(); otpInputs()[0].focus();
@@ -1836,7 +1836,7 @@ ${body}`;
       const link = DOWNLOAD_URL ? `<br/><br/><a class="font-bold text-brand underline" href="${DOWNLOAD_URL}">설치 파일 내려받기 (v${APP_VERSION})</a>` : '<br/><br/><span class="text-slate-500">설치 파일 공개 주소는 준비 중이에요.</span>';
       showInfoModal(
         'Windows 설치 안내',
-        `Windows 10 / 11용이에요. 관리자 권한이 필요 없고 내 계정에만 설치돼요.<br/><br/>1. 내려받은 설치 파일(<strong>DayFlow_Setup…</strong>)을 두 번 눌러요.<br/>2. Windows <em>"PC 보호(알 수 없는 게시자)"</em> 창이 나오면 왼쪽의 <strong>[추가 정보] → [실행]</strong>을 눌러요.<br/>3. 설치가 끝나면 로그인 창에서 <strong>[새로 가입하기]</strong>를 눌러 가입해요. 카드 등록 없이 <strong>45일 무료 체험</strong>이 시작돼요.${link}`,
+        `Windows 10 / 11용이에요. 관리자 권한이 필요 없고 내 계정에만 설치돼요.<br/><br/>1. 내려받은 설치 파일(<strong>DayFlow_Setup…</strong>)을 두 번 눌러요.<br/>2. Windows <em>"PC 보호(알 수 없는 게시자)"</em> 창이 나오면 왼쪽의 <strong>[추가 정보] → [실행]</strong>을 눌러요.<br/>3. 설치가 끝나면 로그인 창에서 <strong>[새로 가입하기]</strong>를 눌러 가입해요. 카드 등록 없이 <strong>${window.DF_BETA ? '2027년 3월 31일까지 베타 무료 이용' : '45일 무료 체험'}</strong>이 시작돼요.${link}`,
         'PC 설치 안내'
       );
     }
@@ -1868,7 +1868,7 @@ ${body}`;
       bar.classList.add('df-mob');
       document.body.classList.add('df-mobpage');
       document.getElementById('df-dl-title').textContent = os === 'ios' ? 'iOS / iPhone' : 'Android';
-      document.getElementById('df-dl-sub').textContent = '첫 45일 무료체험';
+      document.getElementById('df-dl-sub').textContent = window.DF_BETA ? '베타 기간 무료 (~2027년 3월 31일)' : '첫 45일 무료체험';
       const btn = document.getElementById('df-dl-btn');
       btn.textContent = os === 'ios' ? 'App Store 무료 다운로드 ↓' : 'Google Play 무료 다운로드 ↓';
       btn.onclick = () => openMobileStore(os);
@@ -1877,7 +1877,7 @@ ${body}`;
     function openStoreModal(storeName) {
       showInfoModal(
         '모바일 앱은 출시 준비 중이에요',
-        `Android · iOS 앱은 아직 정식 출시 전이에요. 출시되면 이 페이지에서 안내할게요.<br/><br/>먼저 Windows PC 버전을 설치해 <strong>45일 무료 체험</strong>을 해 보세요. 모바일 앱이 나오면 <strong>DayFlow Plus · Tax Prime</strong>(클라우드 동기화 포함) 요금제에서 같은 계정으로 일정을 이어서 볼 수 있어요.`,
+        `Android · iOS 앱은 아직 정식 출시 전이에요. 출시되면 이 페이지에서 안내할게요.<br/><br/>먼저 Windows PC 버전을 설치해 <strong>${window.DF_BETA ? '베타 무료 이용' : '45일 무료 체험'}</strong>을 해 보세요. 모바일 앱이 나오면 <strong>DayFlow Plus · Tax Prime</strong>(클라우드 동기화 포함) 요금제에서 같은 계정으로 일정을 이어서 볼 수 있어요.`,
         '모바일 앱 안내'
       );
     }
@@ -2188,6 +2188,10 @@ ${body}`;
   }
   window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
 })();
+</script>
+<script>
+  // 베타 기간(config.js DF_BETA · 2027-03-31 까지)에는 data-beta 가 붙은 글을 베타 글로 바꿔요. 4월 1일부터는 원래 글(45일 무료체험) 그대로
+  if (window.DF_BETA) document.querySelectorAll('[data-beta]').forEach(el => { el.innerHTML = el.getAttribute('data-beta'); });
 </script>
 <!-- ==================== 베타 버전 런칭 팝업 (그림 광고 · 2027-03-31 까지 · 4월 1일부터는 위 기존 런칭 이벤트 팝업) ==================== -->
 <style>
