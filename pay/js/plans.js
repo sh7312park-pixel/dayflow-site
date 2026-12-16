@@ -39,10 +39,12 @@ export function withPeriod(q, data) {
   return { ...q, period: { start: at(data.start), end: at(data.end), next: at(dayAfter(data.end)) }, exact: true, trialDays: Number.isInteger(data.trial_days) && data.trial_days > 0 ? data.trial_days : 0 };
 }
 
-/** 무료 체험 중에 결제할 때의 한 줄 (체험이 아니면 빈 글): 비동기화 요금제는 체험을 다 쓴 뒤 시작 · 동기화 요금제는 바로 시작하고 체험은 끝남 */
-function trialText(q) {
+/** 무료 체험 중에 결제할 때의 한 줄 (체험이 아니면 빈 글): 비동기화 요금제는 체험을 다 쓴 뒤 시작 · 동기화 요금제는 바로 시작하고 체험은 끝남.
+ *  단, 베타 기간(~2027-03-31)에는 서버(68번)가 동기화 요금제도 체험을 다 쓴 뒤(4월 1일)부터 시작해요 → 서버가 준 시작일이 오늘보다 뒤면 그렇게 안내 */
+function trialText(q, now = Date.now()) {
   if (!q.exact || !q.trialDays) return "";
-  return q.plan.sync ? "결제하면 오늘부터 바로 시작되고, 남은 무료 체험 " + q.trialDays + "일은 끝나요. " : "남은 무료 체험 " + q.trialDays + "일을 그대로 다 쓴 뒤에 시작돼요. ";
+  const kept = !q.plan.sync || (q.period && q.period.start > todayKST(now));
+  return kept ? "남은 무료 체험 " + q.trialDays + "일을 그대로 다 쓴 뒤에 시작돼요. " : "결제하면 오늘부터 바로 시작되고, 남은 무료 체험 " + q.trialDays + "일은 끝나요. ";
 }
 
 /** 서버 미리 보기(plan_change_preview)가 '오늘부터 바로 바뀜'인지 */

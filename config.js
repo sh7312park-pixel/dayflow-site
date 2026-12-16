@@ -15,10 +15,14 @@ window.DAYFLOW_CONFIG = {
   //   사업자 등록 당일: 약관 초안 표시를 없애고 사업자 정보를 넣은 뒤 true 로 바꿔요 (PC 앱 BillingConfig.CommercialOpen 과 같이).
   commercialOpen: false,
   // 홈페이지 광고(런칭 이벤트 팝업 · 위 띠 · 오른쪽 아래 단추)를 이 날짜(한국 날짜)부터 보여 줘요. 그 전에는 숨김 (운영자 미리 보기 ?launch=preview 는 그대로). 2026-12-16 결정
-  adsFrom: '2027-04-01'
+  adsFrom: '2027-04-01',
+  // 베타 막바지 안내: 이 날짜(한국 날짜)부터 3월 31일까지 위 띠 · 가입 창에 "지금 가입하면 3월 31일까지만 무료예요"를 보여 줘요 (미리 보기 ?beta=late). 2026-12-16 결정 (PC 앱 BetaConfig.LateFrom 과 같은 날)
+  lateFrom: '2027-03-15'
 };
 // 베타 기간(광고 시작일 adsFrom 전날 = 2027-03-31 까지 · 한국 날짜)인지 — 가입 단추 · 45일 안내 글을 베타 글로 바꿀 때 써요. 4월 1일부터 저절로 false
 window.DF_BETA = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) < (window.DAYFLOW_CONFIG.adsFrom || '2027-04-01');
+// 베타 막바지(3월 15일 ~ 31일)인지 — 지금 가입해도 3월 31일까지만 무료라는 것을 알려요. ?beta=late 로 미리 볼 수 있어요 (베타 기간 안에서만)
+window.DF_LATE = window.DF_BETA && (new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) >= (window.DAYFLOW_CONFIG.lateFrom || '2027-03-15') || /[?&]beta=late(&|$)/.test(location.search));
 // 상용 오픈 전에는 class="terms-link" 가 붙은 이용약관 링크를 숨겨요
 (function () {
   if (window.DAYFLOW_CONFIG.commercialOpen) return;

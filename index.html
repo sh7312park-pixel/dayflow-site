@@ -166,7 +166,8 @@
 
   <!-- ==================== 베타 안내 띠 (광고 시작일 config.js adsFrom 전날까지 · 그 뒤 저절로 숨김) ==================== -->
   <div id="beta-bar" class="lx-bar" style="flex-wrap:wrap;text-align:center" hidden><b>OPEN BETA</b><span style="white-space:normal">베타 서비스 운영 안내 · <strong>2027년 3월 31일까지</strong> 동기화 포함 전 기능 무료 체험</span></div>
-  <script>(function () { var f = (window.DAYFLOW_CONFIG || {}).adsFrom; if (f && new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) < f) document.getElementById('beta-bar').hidden = false; })();</script>
+  <script>(function () { var f = (window.DAYFLOW_CONFIG || {}).adsFrom; if (f && new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) < f) document.getElementById('beta-bar').hidden = false;
+    if (window.DF_LATE) document.querySelector('#beta-bar span').innerHTML = '베타 무료 기간이 곧 끝나요 · <strong>지금 가입하면 3월 31일까지만 무료</strong>예요 · 4월 1일부터는 구독해야 계속 쓸 수 있어요'; })();</script>
 
   <!-- ==================== 상단 네비게이션 바 ==================== -->
   <div id="practice-banner" class="hidden bg-amber-100 text-amber-900 text-xs text-center px-3 py-1.5 font-semibold">⚠ 시험(연습) 서버에 연결된 시안이에요. 여기서 만든 계정은 시험용이에요. 공개 전에 상용 서버로 바꿔야 해요.</div>
@@ -762,6 +763,7 @@
         <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold">로그인</button>
       </div>
 
+      <p id="late-note" class="hidden mb-4 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3 leading-relaxed">⏰ 지금 가입하면 <strong>3월 31일까지만 무료</strong>예요. 4월 1일부터는 구독해야 계속 쓸 수 있어요. (구독하지 않으면 읽기 전용으로 바뀌고, 일정 · 메모는 그대로 남아요)</p>
       <p id="gate-msg" class="hidden mb-4 text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3">지금은 임시 공개 중이라 <strong>가입된 회원만</strong> 볼 수 있어요. 가입한 이메일로 로그인해 주세요.</p>
       <div id="otp-view" class="hidden" aria-live="polite">
         <div class="otp-title">이메일 인증코드를 입력해 주세요</div>
@@ -1660,6 +1662,7 @@ ${body}`;
         const on = 'py-2 rounded-lg text-xs font-bold bg-white text-brand shadow-2xs', off = 'py-2 rounded-lg text-xs font-bold text-slate-600';
         $('tab-signup').className = m === 'signup' ? on : off; $('tab-login').className = m === 'login' ? on : off;
         $('row-pw2').classList.toggle('hidden', m !== 'signup'); $('row-terms').classList.toggle('hidden', m !== 'signup');
+        $('late-note').classList.toggle('hidden', !(m === 'signup' && window.DF_LATE));   // 베타 막바지(3/15~3/31): 지금 가입하면 3월 31일까지만 무료
         $('login-links').classList.toggle('hidden', m !== 'login'); $('login-links').classList.toggle('flex', m === 'login');
         $('pw-hint').textContent = m === 'signup' ? '(8자 이상)' : '';
         $('auth-pw').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
