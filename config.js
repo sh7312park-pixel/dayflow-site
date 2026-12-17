@@ -9,8 +9,8 @@ window.DAYFLOW_CONFIG = {
   legalVersionOpen: '초안-2027-04.2',   // 2027-04-01 부터의 버전 (베타 조항 뺀 문서 · LegalConfig.OpenVersion) — 아래에서 날짜로 골라요
   legalDraft: true,        // 약관 · 방침이 아직 초안이면 true (페이지에 "초안" 띠와 확인 필요 표시가 나와요). 확정되면 false
   supportEmail: 'support@dayflow.ai.kr',   // 고객센터 이메일 (Resend 수신 → 서버 고객 메일함. 2026-12-10 수신 시험 성공)
-  downloadUrl: 'https://github.com/sh7312park-pixel/dayflow/releases/download/practice/DayFlow_Setup_v1.1.94_Unified.exe',         // Windows 설치 파일 공개 주소 (아직 정해지지 않음)
-  appVersion:'1.1.94',
+  downloadUrl: 'https://github.com/sh7312park-pixel/dayflow/releases/download/practice/DayFlow_Setup_v1.1.95_Unified.exe',         // Windows 설치 파일 공개 주소 (아직 정해지지 않음)
+  appVersion:'1.1.95',
   // ★ 상용 오픈 스위치 (docs/상용전환_스위치_가이드.md) — 사업자 등록 전(베타)에는 false.
   //   false 면 메뉴 · 바닥글의 [이용약관] 초안 링크가 숨겨져요 (가입 동의 칸의 약관 보기는 그대로).
   //   사업자 등록 당일: 약관 초안 표시를 없애고 사업자 정보를 넣은 뒤 true 로 바꿔요 (PC 앱 BillingConfig.CommercialOpen 과 같이).
