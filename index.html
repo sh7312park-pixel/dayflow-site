@@ -123,12 +123,16 @@
     @media (max-width:620px){ #gate-board .status{font-size:10px;padding:7px 9px;} html.gated #gate-foot{flex-direction:column;margin:30px 22px 0;} }
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="바탕화면 달력부터 D-Day, 메모, 세무 마감까지. DayFlow로 하루의 모든 업무를 한곳에서 관리하세요. 2027년 3월 31일까지 베타 무료(카드 등록 없음)." /><!-- 2027-04-01 상용 전환 때 "가입 후 45일 무료 체험"으로 되돌리기 -->
+  <meta name="description" content="바탕화면 달력부터 D-Day, 메모, 세무 마감까지. DayFlow로 하루의 모든 업무를 한곳에서 관리하세요. 카드 등록 없이 무료로 시작하세요." />
   <link rel="canonical" href="https://www.dayflow.ai.kr/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DayFlow" />
   <meta property="og:title" content="DayFlow — 바탕화면 위에서 끝내는 가장 빠른 일정과 세무 관리" />
-  <meta property="og:description" content="바탕화면 달력 · D-Day · 메모 · 세무 마감. 2027년 3월 31일까지 베타 무료, 카드 등록 없이 시작하세요." /><!-- 2027-04-01 상용 전환 때 "45일 무료 체험"으로 되돌리기 -->
+  <meta property="og:description" content="바탕화면 달력 · D-Day · 메모 · 세무 마감. 카드 등록 없이 무료로 시작하세요." />
+  <!-- 검색 · 공유 설명: 위 글은 베타 기간 · 4월 1일 뒤 모두 맞는 글이에요(공유 미리보기는 이 글). 화면을 그리는 검색(구글 등)용으로 날짜에 따라 바꿔요: 3/31 까지 베타 무료 · 4/1 부터 45일 무료 체험 (2026-12-17 "4/1 되면 자동 적용") -->
+  <script>(function () { var b = !!window.DF_BETA, d = document.querySelector('meta[name="description"]'), o = document.querySelector('meta[property="og:description"]');
+    if (d) d.content = '바탕화면 달력부터 D-Day, 메모, 세무 마감까지. DayFlow로 하루의 모든 업무를 한곳에서 관리하세요. ' + (b ? '2027년 3월 31일까지 베타 무료(카드 등록 없음).' : '가입 후 45일 무료 체험(카드 등록 없음).');
+    if (o) o.content = '바탕화면 달력 · D-Day · 메모 · 세무 마감. ' + (b ? '2027년 3월 31일까지 베타 무료, 카드 등록 없이 시작하세요.' : '45일 무료 체험, 카드 등록 없이 시작하세요.'); })();</script>
   <meta property="og:url" content="https://www.dayflow.ai.kr/" />
   <meta property="og:image" content="https://www.dayflow.ai.kr/images/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -167,7 +171,8 @@
   <!-- ==================== 베타 안내 띠 (광고 시작일 config.js adsFrom 전날까지 · 그 뒤 저절로 숨김) ==================== -->
   <div id="beta-bar" class="lx-bar" style="flex-wrap:wrap;text-align:center" hidden><b>OPEN BETA</b><span style="white-space:normal">베타 서비스 운영 안내 · <strong>2027년 3월 31일까지</strong> 동기화 포함 전 기능 무료 체험</span></div>
   <script>(function () { var f = (window.DAYFLOW_CONFIG || {}).adsFrom; if (f && new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) < f) document.getElementById('beta-bar').hidden = false;
-    if (window.DF_LATE) document.querySelector('#beta-bar span').innerHTML = '베타 무료 기간이 곧 끝나요 · <strong>지금 가입하면 3월 31일까지만 무료</strong>예요 · 4월 1일부터는 구독해야 계속 쓸 수 있어요'; })();</script>
+    if (window.DF_LATE) document.querySelector('#beta-bar span').innerHTML = '베타 무료 기간이 곧 끝나요 · <strong>지금 가입하면 3월 31일까지만 무료</strong>예요 · 4월 1일부터는 구독해야 계속 쓸 수 있어요';
+    if (window.DF_TERMS_NOTICE) document.getElementById('beta-bar').insertAdjacentHTML('beforeend', '<span style="white-space:normal">· <a href="terms.html#change-0401" style="color:inherit;text-decoration:underline">4월 1일부터 이용약관이 바뀌어요 (바뀌는 내용 보기)</a></span>'); })();</script>
 
   <!-- ==================== 상단 네비게이션 바 ==================== -->
   <div id="practice-banner" class="hidden bg-amber-100 text-amber-900 text-xs text-center px-3 py-1.5 font-semibold">⚠ 시험(연습) 서버에 연결된 시안이에요. 여기서 만든 계정은 시험용이에요. 공개 전에 상용 서버로 바꿔야 해요.</div>
