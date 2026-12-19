@@ -1,5 +1,5 @@
 // 화면 그리기 (결제 로직은 없어요). 값은 모두 textContent 로만 넣고, HTML 로 해석하는 곳은 우리가 만든 고정 글(요금제 데이터)뿐이에요.
-import { PLANS, PLAN_ORDER, plansShown, won, dotted } from "./plans.js";
+import { PLANS, PLAN_ORDER, plansShown, isTaxPlan, won, dotted } from "./plans.js";
 
 export const $ = (id) => document.getElementById(id);
 
@@ -18,7 +18,9 @@ export function setStatus(text, kind = "info") {
 
 /** ① 요금제 카드 (판매 중 3장 · 숨긴 요금제를 쓰는 계정은 그 카드도 · 2열). current = 지금 쓰는 요금제 { code, cycle } (없으면 null) */
 export function renderPlans(selected, months, current = null) {
-  $("planGrid").innerHTML = plansShown(current).map((code) => {
+  const shown = plansShown(current);
+  const group = (tax) => `<div class="plan-group ${tax ? "tax" : "gen"}"><b>${tax ? "세무" : "일반"}</b>${tax ? "일반 기능 + 세무 일정 · 세무 · 급여 계산기" : "일정 · 메모 · D-Day"}</div>`;   // 앱 구독 창 GeneralGroupDesc · TaxGroupDesc 와 같은 글
+  const cards = (list) => list.map((code) => {
     const p = PLANS[code], on = code === selected;
     const price = months === 12 ? p.yearly : p.monthly;
     return `<button type="button" role="radio" aria-checked="${on}" data-plan="${code}" class="plan acc-${p.accent}">`
@@ -28,6 +30,8 @@ export function renderPlans(selected, months, current = null) {
       + `<span class="plan-bot">${on ? '<span class="sel-pill">✓ 선택됨</span>' : "<span></span>"}<span class="plan-price num"><small>${months === 12 ? "연" : "월"}</small>${won(price)}</span></span>`
       + "</button>";
   }).join("");
+  const gen = shown.filter((c) => !isTaxPlan(c)), tax = shown.filter(isTaxPlan);
+  $("planGrid").innerHTML = (gen.length ? group(false) + cards(gen) : "") + (tax.length ? group(true) + cards(tax) : "");
 }
 
 /** ② 결제 주기 (월간 · 연간) 와 자동 결제 체크 (끄면 월간 1개월 이용권). askAmount = 연간에서 끄려고 해서 월간으로 바꿀지 묻는 중이면 그 이용권 금액, 아니면 null */

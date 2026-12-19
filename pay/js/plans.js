@@ -27,9 +27,11 @@ export const PLAN_ORDER = ALL_PLAN_ORDER.filter((c) => !HIDDEN_PLANS.includes(c)
 export const plansShown = (current = null) => ALL_PLAN_ORDER.filter((c) => !FREE_PLANS.includes(c) && (!HIDDEN_PLANS.includes(c) || (current && current.code === c)));
 /** 결제 화면에서 고를 수 있는 요금제인지 (숨긴 요금제는 지금 그 요금제를 쓰는 계정만 · 모르는 코드는 false) */
 export const isOffered = (code, current = null) => plansShown(current).includes(code);
+/** 세무 묶음 요금제인지 (나머지는 일반 묶음) — 앱 구독 창처럼 일반(Plus · Office5 일반) · 세무(Tax Prime · Office5) 로 나눠 보여요 (2026-12-19) */
+export const isTaxPlan = (code) => code === "TAX" || code === "TAX_SYNC" || code === "OFFICE5";
 export const DEFAULT_PLAN = "GENERAL_SYNC";   // 추천 요금제
 // Office5 추가 좌석 1석 값 (서버 요금표 OFFICE5_SEAT · 앱 TeamPolicy 와 같음) · 앱이 ?seats=총좌석 으로 알려 줌
-export const OFFICE5_SEAT = { monthly: 3990, yearly: 39900 };
+export const OFFICE5_SEAT = { monthly: 3900, yearly: 39000 };   // 2026-12-19 3,990 · 39,900 → 3,900 · 39,000 (95번 SQL)
 export const OFFICE5_GENERAL_SEAT = { monthly: 2490, yearly: 24900 };   // 일반 팀 1석 (서버 OFFICE5_GENERAL_SEAT · 앱 TeamPolicy.GeneralSeat*)
 /** Office5 요금제인지 (세무 팀 · 일반 팀) */
 export const isOffice5 = (code) => code === "OFFICE5" || code === "OFFICE5_GENERAL";
