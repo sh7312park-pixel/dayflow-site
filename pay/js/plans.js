@@ -31,7 +31,7 @@ export const isOffered = (code, current = null) => plansShown(current).includes(
 export const isTaxPlan = (code) => code === "TAX" || code === "TAX_SYNC" || code === "OFFICE5";
 export const DEFAULT_PLAN = "GENERAL_SYNC";   // 추천 요금제
 // Office5 추가 좌석 1석 값 (서버 요금표 OFFICE5_SEAT · 앱 TeamPolicy 와 같음) · 앱이 ?seats=총좌석 으로 알려 줌
-export const OFFICE5_SEAT = { monthly: 3900, yearly: 39000 };   // 2026-12-19 3,990 · 39,900 → 3,900 · 39,000 (95번 SQL)
+export const OFFICE5_SEAT = { monthly: 3990, yearly: 39900 };   // 2026-12-20 다시 3,990 · 39,900 (96번 SQL)
 export const OFFICE5_GENERAL_SEAT = { monthly: 2490, yearly: 24900 };   // 일반 팀 1석 (서버 OFFICE5_GENERAL_SEAT · 앱 TeamPolicy.GeneralSeat*)
 /** Office5 요금제인지 (세무 팀 · 일반 팀) */
 export const isOffice5 = (code) => code === "OFFICE5" || code === "OFFICE5_GENERAL";

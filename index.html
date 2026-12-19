@@ -33,6 +33,7 @@
     .df-pccard p{font-size:12.5px;color:#cbd5e1;line-height:1.6;margin-bottom:14px}
     .df-pccard button{width:100%;min-height:44px;border-radius:12px;background:#fde047;color:#0f172a;font-weight:800;font-size:13px}
     .df-mob .df-dlbtn{min-height:44px}
+    .df-mob .df-dltip{display:none!important}
     .df-mob .df-dltext small{display:block;font-size:11.5px;font-weight:700;color:#fde047;margin-top:2px}
     @media (max-width:640px){ .df-mob .df-dltext p{display:block} .df-mob .df-dltext p{font-size:11.5px;font-weight:700;color:#fde047} }
     @media (prefers-reduced-motion: reduce){ .df-dlbtn{animation:none} }
@@ -166,8 +167,9 @@
 <style>
 :root{--df:#087F5B;--ink:#142c25}body{color:var(--ink)}header{box-shadow:0 3px 20px #123b2510} .df-wrap{max-width:1200px;margin:auto;padding-left:28px;padding-right:28px}.df-hero{background:radial-gradient(ellipse at 85% 35%,#d5eee1 0,transparent 58%),#f6faf8;padding:88px 0 76px;overflow:hidden}.df-hero-grid{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:45px}.df-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--df);margin-bottom:24px}.df-hero h1{font-size:clamp(35px,4.2vw,60px);line-height:1.23;letter-spacing:-.065em;font-weight:800;color:var(--ink)}.df-hero h1 em{font-style:normal;color:var(--df)}.df-hero p{font-size:16px;line-height:1.9;color:#52665e;margin:24px 0}.df-actions{display:flex;gap:10px;flex-wrap:wrap}.df-primary,.df-secondary{display:inline-flex;align-items:center;justify-content:center;padding:15px 22px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s}.df-primary{background:var(--df);color:white;box-shadow:0 8px 20px #087f5b25}.df-primary:hover{background:#065d43;transform:translateY(-2px)}.df-secondary{background:white;border:1px solid #cbded4;color:var(--df)}.df-secondary:hover{background:#eaf5ef}.df-note{font-size:12px;color:#60736a;margin-top:18px}.df-product{position:relative;padding:18px 38px 38px 0}.df-window{background:white;border:1px solid #d4e5dc;border-radius:18px;box-shadow:0 28px 65px #164c3024;overflow:hidden}.df-windowbar,.df-windowfoot{display:flex;justify-content:space-between;padding:14px;background:#087f5b;color:white;font-size:12px}.df-windowfoot{background:#f1f7f3;color:#087f5b}.df-calendar{padding:14px}.df-days,.df-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.df-days span{text-align:center;font-size:11px;color:#77877e;padding:8px}.df-dates>div{min-height:59px;border:1px solid #edf2ee;padding:5px;font-size:11px;overflow:hidden}.df-dates small{display:block;background:#eaf5ef;color:#087f5b;font-size:8px;padding:3px;margin-top:4px;border-radius:3px}.df-dates .red,.df-phone-task.red{background:#fff0ed;color:#b83d31}.df-today{background:#eaf5ef}.df-phone{position:absolute;right:0;bottom:26px;width:155px;background:white;border:5px solid #203e33;border-radius:23px;padding:13px 9px;box-shadow:0 14px 35px #163b3040;font-size:12px}.df-phone-top{color:#087f5b;font-weight:800;display:flex;justify-content:space-between;margin-bottom:20px}.df-phone small{display:block;color:#78867e;margin:5px 0 12px}.df-phone-task{background:#eaf5ef;border-left:3px solid #087f5b;margin:7px 0;padding:8px 5px;font-size:9px;border-radius:4px}.df-phone-bottom{font-size:9px;text-align:center;margin-top:24px;color:#087f5b}.df-shot{border-radius:16px;overflow:hidden;border:1px solid #d4e5dc;box-shadow:0 28px 65px #164c3024;background:#1c4a4f}.df-shot img{display:block;width:100%;height:auto}.df-compact{position:absolute;right:0;bottom:26px;width:150px;height:auto;border-radius:14px;box-shadow:0 14px 35px #163b3055;border:2px solid #ffffff55}.df-preview-label{position:absolute;bottom:0;left:0;font-size:11px;color:#64786d}.df-strip{border-block:1px solid #e0ebe5;background:white}.df-strip-grid{display:grid;grid-template-columns:repeat(3,1fr);padding-block:27px;gap:20px}.df-strip-grid b,.df-strip-grid span{display:block}.df-strip-grid b{font-size:16px;margin-bottom:6px}.df-strip-grid span,.df-download p{font-size:12px;color:#65786e}.df-download{display:flex;align-items:center;gap:12px;padding-block:26px;border-bottom:1px solid #e0ebe5}.df-download>div{margin-right:auto}#pricing [id^=price-] .text-2xl{font-size:29px;letter-spacing:-1px}#pricing h3{font-size:16px}#pricing li{line-height:1.65}#pricing button{font-size:13px}section[id]{scroll-margin-top:80px}@media(max-width:800px){.df-hero-grid{grid-template-columns:1fr;gap:25px}.df-hero{padding:48px 0}.df-wrap{padding-inline:20px}.df-strip-grid{grid-template-columns:1fr;gap:16px}.df-download{flex-wrap:wrap}.df-download>div{width:100%}.df-dates>div{min-height:43px}.df-compact{width:104px}.df-product{padding-right:24px}} 
 
-/* 요금제 3가지만 판매(세무 로컬 숨김 · 2026-12-18): 넓은 화면에서 3칸 · 가운데 */
-@media (min-width:1024px){#pricing-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:64rem}}
+/* 요금제 5장(세무 로컬 숨김): 넓은 화면 = 윗줄 개인 3장 · 아랫줄 Office5 2장 / 중간 화면 = Starter 한 줄 + 2장씩 */
+@media (min-width:640px) and (max-width:1023px){#pricing-grid>:first-child{grid-column:span 2}}
+@media (min-width:1024px){#pricing-grid{grid-template-columns:repeat(6,minmax(0,1fr));max-width:64rem}#pricing-grid>*{grid-column:span 2}#pricing-grid>.df-team{grid-column:span 3}}
 </style></head>
 <body class="bg-white text-slate-800 font-sans antialiased selection:bg-brand-tint selection:text-brand-dark">
 
@@ -221,7 +223,7 @@
 
 <section class="df-hero"><div class="df-wrap df-hero-grid"><div><div class="df-kicker">DayFlow · Desktop Productivity</div><h1>중요한 일정은<br>놓치지 않게.<br><em>업무는 더 간편하게.</em></h1><p>바탕화면 달력부터 D-Day, 메모, 세무 마감까지.<br>하루의 모든 업무를 한곳에서 관리하세요.</p><div class="df-actions"><button onclick="openAuthModal('signup')" class="df-primary" data-beta="베타 버전으로 무료 시작하기 →">45일 무료체험 시작하기 →</button><a href="#pricing" class="df-secondary">요금제 보기</a></div><div class="df-note">카드 등록 없이 시작 · 일반 기능 무료 · 동기화 월 2,990원부터</div></div><div class="df-product"><div class="df-shot"><img src="images/shot-month.png" width="1170" height="743" alt="DayFlow 월간 화면: 분류 색 띠 일정 박스와 D-Day 사이드바" fetchpriority="high"></div><img class="df-compact" src="images/shot-mobile-hero.png" width="780" height="1688" alt="DayFlow 모바일 앱: PC와 동기화된 전체 월 달력 화면"><div class="df-preview-label">DayFlow 실제 화면 · PC 달력과 휴대폰 앱이 동기화된 모습 (샘플 일정)</div></div></div></section>
 <section class="df-strip"><div class="df-wrap df-strip-grid"><div><b>한눈에 보는 일정</b><span>바탕화면 위젯 · D-Day · 포스트잇</span></div><div><b>마감까지 꼼꼼하게</b><span>세무 일정 · 급여 · 부가세 계산</span></div><div><b>어디서든 이어지는 업무</b><span>클라우드 요금제 · 모바일 출시 준비 중</span></div></div></section>
-<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b id="df-dl-title">Windows 10 / 11</b><p id="df-dl-sub">DayFlow v<span class="app-ver">1.1.61</span> · 카드 등록 없이 <span data-beta="베타 기간 무료 (~2027년 3월 31일)">45일 무료체험</span></p></div><button id="df-dl-btn" class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
+<section id="download" class="df-dlbar"><div class="df-wrap df-dlinner"><div class="df-dltext"><b id="df-dl-title">Windows 10 / 11</b><p id="df-dl-sub">DayFlow v<span class="app-ver">1.1.61</span> · 카드 등록 없이 <span data-beta="베타 기간 무료 (~2027년 3월 31일)">45일 무료체험</span></p><p class="df-dltip">ⓘ 설치 시 'Windows의 PC 보호' 창이 뜨면 [추가 정보] → [실행]을 눌러 진행해 주세요.</p></div><button id="df-dl-btn" class="df-dlbtn" onclick="triggerPcDownload()">Windows 무료 다운로드 ↓</button><button class="df-dlsub" onclick="openStoreModal()">모바일 출시 안내</button></div></section>
 <div class="df-syncstrip" id="df-syncstrip"><span>PC(Windows)와 일정 실시간 동기화</span><button type="button" onclick="copyPcLink()">PC 링크 복사</button></div>
   <!-- ==================== 실제 화면 둘러보기 ==================== -->
   <section id="screens" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
@@ -504,7 +506,7 @@
         </div>
       </div>
 
-      <!-- 4개 요금제 카드 그리드 -->
+      <!-- 요금제 카드 그리드 -->
       <div id="pricing-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto mt-8">
         
         <!-- 1. DayFlow Starter -->
@@ -562,7 +564,7 @@
           </button>
         </div>
 
-        <!-- 3. DayFlow Tax — 숨김(판매 안 함 · 2026-12-18). 다시 팔려면 아래 hidden · data-plan-hidden 을 지우고 #pricing-grid 의 3칸 규칙도 지워요 -->
+        <!-- 3. DayFlow Tax — 숨김(판매 안 함 · 2026-12-18). 다시 팔려면 아래 hidden · data-plan-hidden 을 지우고 #pricing-grid 의 칸 규칙도 고쳐요 -->
         <div data-plan-hidden="TAX" class="hidden rounded-3xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-brand/40 transition-all">
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -596,7 +598,7 @@
           <div>
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-lg font-extrabold text-brand-dark">DayFlow Tax Prime</h3>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand text-white">세무 + 동기화</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-tint text-brand">PC + 모바일</span>
             </div>
             <div id="price-tax-prime" class="mb-4">
               <div class="text-2xl font-extrabold text-brand-dark">월 4,990원</div>
@@ -617,12 +619,74 @@
           </button>
         </div>
 
+        <!-- DayFlow Office5 일반 (팀 요금제 · 결제는 PC 프로그램 구독 창에서 · 금액 · 절약 글은 PLAN_PRICES 로 계산) -->
+        <div class="df-team rounded-3xl border-2 border-brand bg-brand-sage/50 p-6 flex flex-col justify-between shadow-md relative">
+          <span class="absolute -top-3 right-5 bg-brand text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-xs">
+            우리 팀 추천 · 5명
+          </span>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold text-brand-dark">DayFlow Office5 일반</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-tint text-brand">PC + 모바일</span>
+            </div>
+            <div id="price-office5-general" class="mb-4">
+              <div class="text-2xl font-extrabold text-brand-dark">월 11,900원</div>
+              <div class="text-xs text-brand font-medium mt-1">관리자 포함 5명 · 1명당 월 2,380원</div>
+            </div>
+            <p class="text-xs text-slate-700 pb-4 mb-4 border-b border-brand/15 font-medium">
+              Plus의 모든 기능을 5명이 함께 · 결제는 관리자 한 명이 한 번에
+            </p>
+            <ul class="space-y-2.5 text-xs text-slate-800 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span><strong id="save-office5-general">5명이 Plus를 따로 구독할 때보다 월 3,050원 절약</strong></span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span><strong>팀 일정을 한 번 올리면 팀원 모두의 PC 달력에</strong></span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span>누가 끝냈는지 완료 · 미완료 명단으로 바로 확인</span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span>초대코드만 넣으면 합류 · 개인 일정과 메모는 각자 따로 저장</span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span>모바일 앱에서 내 일정 동기화 (앱 출시 준비 중)</span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span><span id="seat-office5-general">6명부터는 1명당 월 2,490원만 추가</span></span></li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('DayFlow Office5 일반')" class="w-full py-3 rounded-xl bg-brand hover:bg-brand-medium text-white font-bold text-xs shadow-sm transition-colors">
+            Office5 일반 구독하기
+          </button>
+        </div>
+
+        <!-- DayFlow Office5 세무 (팀 요금제 · 결제는 PC 프로그램 구독 창에서 · 금액 · 절약 글은 PLAN_PRICES 로 계산) -->
+        <div class="df-team rounded-3xl border-2 border-brand bg-brand-sage/50 p-6 flex flex-col justify-between shadow-md relative">
+          <span class="absolute -top-3 right-5 bg-chalk-yellow text-brand-dark text-[11px] font-extrabold px-3 py-1 rounded-full shadow-xs">
+            세무 사무실 추천 · 5명
+          </span>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-extrabold text-brand-dark">DayFlow Office5 세무</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-tint text-brand">PC + 모바일</span>
+            </div>
+            <div id="price-office5-tax" class="mb-4">
+              <div class="text-2xl font-extrabold text-brand-dark">월 19,900원</div>
+              <div class="text-xs text-brand font-medium mt-1">관리자 포함 5명 · 1명당 월 3,980원</div>
+            </div>
+            <p class="text-xs text-slate-700 pb-4 mb-4 border-b border-brand/15 font-medium">
+              Tax Prime의 모든 기능을 5명이 함께 · 결제는 관리자 한 명이 한 번에
+            </p>
+            <ul class="space-y-2.5 text-xs text-slate-800 mb-6">
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span><strong id="save-office5-tax">5명이 Tax Prime을 따로 구독할 때보다 월 5,050원 절약</strong></span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span><strong>팀원 모두 세무 일정 · 부가세/급여 계산기 · 급여명세서 사용</strong></span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span>팀 일정 공유 · 누가 끝냈는지 완료 명단으로 마감 확인</span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span>초대코드만 넣으면 합류 · 개인 일정과 메모는 각자 따로 저장</span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span>모바일 앱에서 내 일정 동기화 (앱 출시 준비 중)</span></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <span><span id="seat-office5-tax">6명부터는 1명당 월 3,990원만 추가</span></span></li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('DayFlow Office5 세무')" class="w-full py-3 rounded-xl bg-brand hover:bg-brand-medium text-white font-bold text-xs shadow-sm transition-colors">
+            Office5 세무 구독하기
+          </button>
+        </div>
+
       </div>
-      <!-- Office5 팀 요금제 (2026-12-18 · 결제는 PC 프로그램 구독 창에서 · 가격은 앱 PlanCatalog · 서버 요금표와 같음) -->
-      <div id="office5-note" class="mt-8 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5 text-sm text-slate-700">
-        <strong class="text-slate-900">사무실 · 팀이라면 DayFlow Office5</strong> — 관리자 포함 <strong>5명</strong>이 Tax Prime 기능을 함께 써요 · <strong>월 19,900원</strong>(연 199,000원 · 2달 무료) · 1명 추가 <strong>월 3,900원</strong>(연 39,000원).
-        팀원은 관리자에게 받은 초대코드를 PC 프로그램이나 이 홈페이지의 [내 계정]에서 넣어 합류하고, 일정 · 메모는 각자 따로 저장돼요. 좌석 변경은 다음 결제일부터 적용돼요. <span data-beta="베타 기간(2027년 3월 31일까지)에는 PC 프로그램 계정 메뉴에서 결제 없이 팀을 만들어 쓸 수 있어요(최대 5명 · 4월 1일부터 유료).">구독은 설치한 DayFlow 프로그램의 [구독 및 요금제]에서 해요.</span>
-      </div>
+      <!-- Office5 공통 안내 -->
+      <p id="office5-note" class="mt-8 text-center text-xs text-slate-600 leading-relaxed">
+        <strong class="text-slate-900">Office5 안내</strong> — 팀원은 초대코드를 PC 프로그램이나 이 홈페이지의 [내 계정]에서 넣어 합류해요. 팀 일정은 PC 프로그램에서 함께 보고, 좌석 변경은 다음 결제일부터 적용돼요.<br>
+        <span data-beta="베타 기간(2027년 3월 31일까지)에는 PC 프로그램 계정 메뉴에서 <strong>결제 없이 팀을 만들어</strong> 쓸 수 있어요(최대 5명 · 4월 1일부터 유료).">구독은 설치한 DayFlow 프로그램의 [구독 및 요금제]에서 해요.</span>
+      </p>
     </div>
   </section>
 
@@ -1337,7 +1401,8 @@
     }
 
     // 요금표 (앱 PlanCatalog · 서버 요금표와 같아야 해요): [월 요금, 연 요금]. 정상가 · 할인율은 여기서 계산해요
-    const PLAN_PRICES = { 'price-starter': [0, 0], 'price-plus': [2990, 29900], 'price-tax': [1990, 19900], 'price-tax-prime': [4990, 49900] };   // Starter(일반) = 무료
+    const PLAN_PRICES = { 'price-starter': [0, 0], 'price-plus': [2990, 29900], 'price-tax': [1990, 19900], 'price-tax-prime': [4990, 49900], 'price-office5-general': [11900, 119000], 'price-office5-tax': [19900, 199000] };   // Starter(일반) = 무료
+    const OFFICE5_CARDS = [['office5-general', 'Plus를', 'price-plus', [2490, 24900]], ['office5-tax', 'Tax Prime을', 'price-tax-prime', [3990, 39900]]];   // [카드, 비교할 개인 요금제, 추가 1명 값]
     const wonText = (n) => n.toLocaleString('ko-KR') + '원';
     function yearlyBenefit([monthly, yearly]) {
       const list = monthly * 12, saved = list - yearly, free = saved / monthly;
@@ -1353,6 +1418,7 @@
       const yBtn = document.getElementById('billing-yearly-btn');
       const banner = document.getElementById('yearly-promo-banner');
       document.getElementById('yearly-badge').textContent = yearlyBenefit(PLAN_PRICES['price-plus']);
+      renderOffice5(cycle === 'yearly');
 
       if (cycle === 'yearly') {
         yBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-bold bg-brand text-white shadow-xs transition-all flex items-center gap-1.5';
@@ -1410,7 +1476,30 @@
       }
     }
 
+    function renderOffice5(yr) {
+      const i = yr ? 1 : 0, per = yr ? '연 ' : '월 ';
+      OFFICE5_CARDS.forEach(([id, solo, soloKey, seat]) => {
+        const p = PLAN_PRICES['price-' + id];
+        document.getElementById('price-' + id).innerHTML = (yr ? `
+          <div class="flex items-center gap-1.5 text-xs text-slate-500">
+            <span class="line-through">정상가 ${wonText(p[0] * 12)}</span>
+            <span class="bg-brand text-white font-extrabold px-2 py-0.5 rounded-md">${yearlyBenefit(p)}</span>
+          </div>` : '') + `
+          <div class="text-2xl font-extrabold text-brand-dark${yr ? ' mt-1' : ''}">${per}${wonText(p[i])}</div>
+          <div class="text-xs text-brand font-medium mt-1">관리자 포함 5명 · 1명당 ${per}${wonText(p[i] / 5)}</div>`;
+        document.getElementById('save-' + id).textContent = `5명이 ${solo} 따로 구독할 때보다 ${per}${wonText(PLAN_PRICES[soloKey][i] * 5 - p[i])} 절약`;
+        document.getElementById('seat-' + id).textContent = `6명부터는 1명당 ${per}${wonText(seat[i])}만 추가`;
+      });
+    }
+
     function selectPlan(planName) {
+      if (planName.startsWith('DayFlow Office5')) return showInfoModal(
+        `${planName} 안내`,
+        window.DF_BETA
+          ? '베타 기간(2027년 3월 31일까지)에는 <strong>결제 없이</strong> 팀을 만들 수 있어요(관리자 포함 최대 5명).<br/><br/>PC 프로그램을 설치하고 로그인한 뒤, 계정 메뉴의 <strong>[Office5 팀 만들기 (베타 무료)]</strong>를 누르고 초대코드를 팀원에게 보내 주세요. 4월 1일부터는 구독해야 써요.'
+          : `구독과 결제는 <strong>설치한 DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 관리자 한 명이 진행해요. (${currentBilling === 'yearly' ? '연간 구독은 10개월 요금으로 12개월 이용' : '월 구독'})<br/><br/>결제한 뒤 초대코드를 팀원에게 보내면 바로 합류해요.`,
+        '팀 요금제'
+      );
       if (planName === 'DayFlow Starter') return showInfoModal(
         'DayFlow Starter 안내',
         `Starter(일반)는 <strong>무료</strong>예요. 결제나 카드 등록 없이 프로그램을 설치하고 가입 · 로그인하면 일정 · 메모 · D-Day를 계속 쓸 수 있어요.<br/><br/>세무 기능이나 클라우드 동기화가 필요하면 프로그램의 <strong>[구독 및 요금제]</strong> 화면에서 구독해 주세요.`,
@@ -1443,7 +1532,7 @@
       {
         cat: 'sync',
         q: 'PC와 스마트폰(Android / iOS)을 동기화하려면 어떻게 하나요?',
-        a: 'PC끼리의 클라우드 동기화는 DayFlow Plus · Tax Prime 요금제에서 같은 계정으로 로그인하면 쓸 수 있습니다. 두 PC가 따로 고친 내용은 합쳐서 어느 쪽도 지우지 않습니다. 모바일 앱(Android · iOS)은 출시 준비 중이며, 출시되면 이 페이지에서 안내합니다.'
+        a: 'PC끼리의 클라우드 동기화는 DayFlow Plus · Tax Prime · Office5 요금제에서 같은 계정으로 로그인하면 쓸 수 있습니다. 두 PC가 따로 고친 내용은 합쳐서 어느 쪽도 지우지 않습니다. 모바일 앱(Android · iOS)은 출시 준비 중이며, 출시되면 이 페이지에서 안내합니다.'
       },
       {
         cat: 'sync',
@@ -1966,7 +2055,7 @@ ${body}`;
       if (!o.team_end) return '구독이 끝났어요 · 다시 결제하면 같은 팀 · 팀원으로 이어서 써요';
       if (!o.auto_renew) return '자동결제 꺼짐 · 이용 만료일 ' + (o.paid_until || o.team_end);
       const yr = o.billing_months === 12, gen = o.kind === 'general';
-      const base = gen ? (yr ? 119000 : 11900) : (yr ? 199000 : 19900), seat = gen ? (yr ? 24900 : 2490) : (yr ? 39000 : 3900);
+      const base = gen ? (yr ? 119000 : 11900) : (yr ? 199000 : 19900), seat = gen ? (yr ? 24900 : 2490) : (yr ? 39900 : 3990);
       const seats = o.pending_seats_total != null ? o.pending_seats_total : o.seats_total, extra = Math.max(0, seats - 5);
       const total = o.next_amount != null ? o.next_amount : base + extra * seat;
       return '구독 중 · 다음 결제일 ' + teamNextDay(o.paid_until) + ' · 다음 결제 예정 ' + teamWon(total) + '원' + (yr ? '/년' : '/월') + (extra > 0 ? ' (기본 ' + teamWon(base) + '원 + 추가 ' + extra + '석 ' + teamWon(extra * seat) + '원)' : '');
