@@ -4,16 +4,35 @@
 
 export const PLANS = {
   GENERAL:      { name: "DayFlow Starter",
-    monthly: 1490, yearly: 14900, subtitle: "일반 · 메모 · D-Day", tag: "즉시 이용 가능", sync: false, accent: "starter", recommended: false },
+    monthly: 0, yearly: 0, subtitle: "일반 · 메모 · D-Day", tag: "즉시 이용 가능", sync: false, accent: "starter", recommended: false },
   GENERAL_SYNC: { name: "DayFlow Plus",
-    monthly: 2490, yearly: 24900, subtitle: "클라우드 동기화 포함", tag: "동기화 포함", sync: true, accent: "plus", recommended: true },
+    monthly: 2990, yearly: 29900, subtitle: "클라우드 동기화 포함", tag: "동기화 포함", sync: true, accent: "plus", recommended: true },
   TAX:          { name: "DayFlow Tax",
     monthly: 1990, yearly: 19900, subtitle: "세무 기능 포함", tag: "즉시 이용 가능", sync: false, accent: "tax", recommended: false },
   TAX_SYNC:     { name: "DayFlow Tax Prime",
-    monthly: 2990, yearly: 29900, subtitle: "세무 기능 + 클라우드", tag: "동기화 포함", sync: true, accent: "prime", recommended: false },
+    monthly: 4990, yearly: 49900, subtitle: "세무 기능 + 클라우드", tag: "동기화 포함", sync: true, accent: "prime", recommended: false },
+  OFFICE5:      { name: "DayFlow Office5",
+    monthly: 19900, yearly: 199000, subtitle: "관리자 포함 5명 · Tax Prime 기능", tag: "팀 요금제", sync: true, accent: "prime", recommended: false },
 };
-export const PLAN_ORDER = ["GENERAL", "GENERAL_SYNC", "TAX", "TAX_SYNC"];
+export const ALL_PLAN_ORDER = ["GENERAL", "GENERAL_SYNC", "TAX", "TAX_SYNC", "OFFICE5"];   // OFFICE5 = 팀 요금제 (2026-12-18 · 추가 좌석은 앱 관리자 창에서 · 실제 금액은 서버가 좌석까지 더해 정함)
+// 판매하지 않는(숨긴) 요금제: 결제 화면에 카드가 안 보이고 고를 수 없어요. 요금 · 이름은 PLANS 에 그대로 둬요(다시 팔 때 여기서만 빼면 돼요 · 앱 License.cs PlanInfo.Hidden 과 같게).
+// 2026-12-18: 세무(로컬 · DayFlow Tax) 숨김 → 일반 · 일반동기화 · 세무동기화 세 가지만 팔아요
+export const HIDDEN_PLANS = ["TAX"];
+// 결제하지 않는 무료 요금제 (2026-12-18: 일반 Starter 무료 · 서버 요금표에서도 꺼 둠 → 74번 SQL). 결제 화면에는 늘 안 보이고 고를 수 없어요 (무료는 앱에서 로그인만 하면 써요)
+export const FREE_PLANS = ["GENERAL"];
+export const PLAN_ORDER = ALL_PLAN_ORDER.filter((c) => !HIDDEN_PLANS.includes(c) && !FREE_PLANS.includes(c));
+/** 결제 화면에 보일 요금제: 판매 중인 유료 요금제 + (숨긴 요금제라도) 지금 구독 중인 것 (앱 구독 창과 같은 규칙) · 무료 요금제는 늘 빠짐 */
+export const plansShown = (current = null) => ALL_PLAN_ORDER.filter((c) => !FREE_PLANS.includes(c) && (!HIDDEN_PLANS.includes(c) || (current && current.code === c)));
+/** 결제 화면에서 고를 수 있는 요금제인지 (숨긴 요금제는 지금 그 요금제를 쓰는 계정만 · 모르는 코드는 false) */
+export const isOffered = (code, current = null) => plansShown(current).includes(code);
 export const DEFAULT_PLAN = "GENERAL_SYNC";   // 추천 요금제
+// Office5 추가 좌석 1석 값 (서버 요금표 OFFICE5_SEAT · 앱 TeamPolicy 와 같음) · 앱이 ?seats=총좌석 으로 알려 줌
+export const OFFICE5_SEAT = { monthly: 3990, yearly: 39900 };
+let office5Extra = 0;
+/** ?seats= 값(총 좌석 5~100)을 받아 추가 좌석 수로 (이상한 값은 0) */
+export function parseSeats(v) { const n = Number(v); return Number.isInteger(n) && n >= 5 && n <= 100 ? n - 5 : 0; }
+export function setOffice5Extra(n) { office5Extra = Number.isInteger(n) && n >= 0 && n <= 95 ? n : 0; }
+export const office5SeatsLabel = (extra) => "총 " + (5 + extra) + "좌석 · 기본 5 + 추가 " + extra;
 
 /**
  * 앱이 알려 준 '지금 쓰는 요금제' (?current=TAX_SYNC&cycle=1). 정해진 요금제 코드 · 주기(1 · 12)만 받아들이고 나머지는 무시해요.
@@ -219,9 +238,12 @@ export function yearlyBenefit(planCode) {
  * discount: 연간 구독이 월 요금 × 12 보다 싼 만큼 (2개월 할인).
  */
 export function quote(planCode, months, once = false, now = Date.now()) {
-  const p = PLANS[planCode];
+  let p = PLANS[planCode];
   if (!p) return null;
   const yearly = months === 12;
+  // Office5: 앱 구독 창에서 고른 추가 좌석만큼 더함 (서버 office5_price 와 같은 계산 · 실제 청구는 서버가)
+  const extra = planCode === "OFFICE5" ? office5Extra : 0;
+  if (extra > 0) p = { ...p, name: p.name + " (" + office5SeatsLabel(extra) + ")", monthly: p.monthly + OFFICE5_SEAT.monthly * extra, yearly: p.yearly + OFFICE5_SEAT.yearly * extra };
   const list = yearly ? p.monthly * 12 : p.monthly;
   const amount = yearly ? p.yearly : p.monthly;
   const per = periodFor(months, now);

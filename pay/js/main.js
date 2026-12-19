@@ -1,5 +1,5 @@
 // 결제 페이지 진입점: 상태 보관 · 화면(ui.js)과 결제(payment.js) · 서버(api.js) 연결.
-import { PLANS, DEFAULT_PLAN, quote, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync } from "./plans.js";
+import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync } from "./plans.js";
 import * as api from "./api.js";
 import * as ui from "./ui.js";
 import { consentPayload, startPayment, resume, onceAllowed, abandonOrder, ONCE_BLOCK_MSG } from "./payment.js";
@@ -11,6 +11,9 @@ const params = new URLSearchParams(location.search);
 // 토스 창에서 돌아오면 주소에 모드가 없어서, 결제를 시작할 때 이 탭에 남긴 표시로 같은 화면을 이어 보여요
 const RETURNED = ["code", "authKey", "paymentKey"].some((k) => params.has(k));
 const CARD_CHANGE = params.get("mode") === "card_change" || (RETURNED && api.session.get("mode") === "card_change");
+// Office5 총 좌석 (앱 구독 창이 ?seats= 로 알려 줌 · 토스 창에서 돌아오면 이 탭에 남긴 값으로)
+if (params.has("seats")) api.session.set("seats", String(parseSeats(params.get("seats")) + 5));
+setOffice5Extra(parseSeats(params.get("seats") ?? api.session.get("seats")));
 // 앱에서 요금제 · 구독 주기를 골라 온 주소(?plan=…&months=1|12) → 다시 고르지 않고 2단계(결제 정보 확인)부터 시작해요
 const CONFIRM = !CARD_CHANGE && Object.prototype.hasOwnProperty.call(PLANS, params.get("plan") || "") && (params.get("months") === "1" || params.get("months") === "12");
 
@@ -38,12 +41,12 @@ const handedAt = () => Number(api.session.get("hat"));   // 앱에서 넘어와 
 const EXPIRED_MSG = "결제창을 연 지 10분이 지났어요. 다른 계정으로 결제되지 않도록, DayFlow 앱의 구독 창에서 결제창을 다시 열어 주세요.";
 (function restore() {
   const t = api.session.get("tier"), m = api.session.get("months"), k = api.session.get("kind");
-  if (PLANS[t]) state.tier = t;
+  if (PLANS[t] && isOffered(t, CURRENT)) state.tier = t;   // 숨긴 요금제(세무 로컬)는 고르지 않아요
   if (m === "1" || m === "12") state.months = Number(m);
   if (k === "once" || k === "recurring") state.kind = k;
   // 앱 [구독하기]가 열어 준 주소(?plan=…&months=…)가 우선
   const plan = params.get("plan"), months = params.get("months");
-  if (plan && PLANS[plan]) state.tier = plan;
+  if (plan && PLANS[plan] && isOffered(plan, CURRENT)) state.tier = plan;
   if (months === "1" || months === "12") state.months = Number(months);
   if (state.months !== 1) state.kind = "recurring";
 })();
