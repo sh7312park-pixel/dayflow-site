@@ -621,7 +621,7 @@
       <!-- Office5 팀 요금제 (2026-12-18 · 결제는 PC 프로그램 구독 창에서 · 가격은 앱 PlanCatalog · 서버 요금표와 같음) -->
       <div id="office5-note" class="mt-8 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5 text-sm text-slate-700">
         <strong class="text-slate-900">사무실 · 팀이라면 DayFlow Office5</strong> — 관리자 포함 <strong>5명</strong>이 Tax Prime 기능을 함께 써요 · <strong>월 19,900원</strong>(연 199,000원 · 2달 무료) · 1명 추가 <strong>월 3,990원</strong>(연 39,900원).
-        팀원은 관리자에게 받은 초대코드로 합류하고, 일정 · 메모는 각자 따로 저장돼요. 좌석 변경은 다음 결제일부터 적용돼요. <span data-beta="베타 기간(2027년 3월 31일까지)에는 PC 프로그램 계정 메뉴에서 결제 없이 팀을 만들어 쓸 수 있어요(최대 5명 · 4월 1일부터 유료).">구독은 설치한 DayFlow 프로그램의 [구독 및 요금제]에서 해요.</span>
+        팀원은 관리자에게 받은 초대코드를 PC 프로그램이나 이 홈페이지의 [내 계정]에서 넣어 합류하고, 일정 · 메모는 각자 따로 저장돼요. 좌석 변경은 다음 결제일부터 적용돼요. <span data-beta="베타 기간(2027년 3월 31일까지)에는 PC 프로그램 계정 메뉴에서 결제 없이 팀을 만들어 쓸 수 있어요(최대 5명 · 4월 1일부터 유료).">구독은 설치한 DayFlow 프로그램의 [구독 및 요금제]에서 해요.</span>
       </div>
     </div>
   </section>
@@ -800,6 +800,11 @@
           <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-pw2">비밀번호 한 번 더</label>
           <div class="pw-wrap"><input id="auth-pw2" type="password" autocomplete="new-password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand" /><button type="button" class="pw-eye" data-for="auth-pw2" aria-label="비밀번호 보기" aria-pressed="false" tabindex="-1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eye-open" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle class="eye-open" cx="12" cy="12" r="3"/><path class="eye-off" d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17 17 0 0 1-3.2 4M6.4 6.5A16.6 16.6 0 0 0 1.5 12S5.5 19 12 19c1.7 0 3.2-.4 4.6-1"/></svg></button></div>
         </div>
+        <div id="row-team" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="auth-team-code">Office5 초대코드 <span class="font-normal text-slate-400">(선택 · 팀 관리자에게 받은 사람만)</span></label>
+          <input id="auth-team-code" type="text" autocomplete="off" spellcheck="false" maxlength="12" placeholder="예: ABCD-EFGH" style="font-family:ui-monospace,Consolas,monospace" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase tracking-wider focus:outline-none focus:border-brand" />
+          <p class="text-[11px] text-slate-500 mt-1">메일 인증이 끝나면 그 팀에 바로 합류해요. 몰라도 괜찮아요. 가입한 뒤 [내 계정]에서 넣어도 돼요.</p>
+        </div>
         <div id="row-terms" class="hidden space-y-1.5">
           <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="agree-terms" type="checkbox" class="rounded text-brand focus:ring-brand" /> <span>[필수] 이용약관에 동의합니다. <a href="terms.html" target="_blank" rel="noopener" class="text-brand underline">보기</a></span></label>
           <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="agree-privacy" type="checkbox" class="rounded text-brand focus:ring-brand" /> <span>[필수] 개인정보 처리방침에 동의합니다. <a href="privacy.html" target="_blank" rel="noopener" class="text-brand underline">보기</a></span></label>
@@ -835,6 +840,26 @@
         <div id="acc-next-row" class="hidden flex justify-between gap-3"><span class="text-slate-500">다음 변경</span><strong id="acc-next" class="text-right"></strong></div>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed bg-brand-sage rounded-xl p-3 mb-5">구독과 결제는 설치한 <strong>DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 진행해요. 여기에 보이는 정보는 읽기만 하는 참고용이에요.</p>
+      <!-- Office5 관리자 보기 (읽기만 · PC 프로그램 [Office5 관리자…] 창과 같은 서버 기능 team_overview · 문구도 같음 · 2026-12-19) -->
+      <div id="acc-team-admin" class="hidden border border-slate-200 rounded-2xl p-4 mb-5 text-xs text-slate-700"></div>
+      <!-- Office5 초대코드 입력 (PC 프로그램 [초대코드 입력 / 팀 합류]와 같은 서버 기능 join_team · 문구도 같음 · 2026-12-19) -->
+      <div class="border border-slate-200 rounded-2xl p-4 mb-5">
+        <label for="acc-team-code" class="block text-xs font-bold text-slate-700 mb-2">Office5 초대코드 입력 / 팀 합류</label>
+        <div class="flex gap-2">
+          <input id="acc-team-code" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="12" placeholder="예: ABCD-EFGH" style="min-width:0;font-family:ui-monospace,Consolas,monospace" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm uppercase tracking-wider focus:outline-none focus:border-brand" onkeydown="if(event.key==='Enter'){event.preventDefault();teamJoin();}">
+          <button id="acc-team-go" type="button" onclick="teamJoin()" class="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-medium disabled:opacity-60 text-white font-bold text-sm whitespace-nowrap">팀 합류</button>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">관리자에게 받은 8자리 코드를 넣어 주세요. PC 프로그램의 계정 메뉴에서도 넣을 수 있어요.</p>
+        <div id="acc-team-switch" class="hidden mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <p class="font-extrabold text-sm mb-1">팀 요금제로 전환할까요?</p>
+          <p class="leading-relaxed mb-3">기존 개인 구독과 팀 요금제는 함께 사용할 수 없어요. 합류하면 이 계정의 요금제가 팀 요금제로 전환되고, 개인 구독의 자동결제는 꺼져요. 이미 결제한 개인 구독 금액은 환불되지 않아요.</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="teamSwitch(false)" class="flex-1 py-2 rounded-xl border border-slate-300 bg-white font-bold">취소</button>
+            <button type="button" onclick="teamSwitch(true)" class="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-medium text-white font-bold">팀 요금제로 전환</button>
+          </div>
+        </div>
+        <div id="acc-team-msg" class="hidden mt-3 text-xs rounded-xl px-3.5 py-2.5 whitespace-pre-line" role="alert"></div>
+      </div>
       <div class="flex gap-2">
         <button onclick="document.getElementById('account-modal').classList.add('hidden')" class="flex-1 py-3 rounded-xl border border-slate-300 font-bold text-sm">닫기</button>
         <button onclick="dfAuth.logout()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm">로그아웃</button>
@@ -1676,7 +1701,7 @@ ${body}`;
         mode = m; msg('');
         const on = 'py-2 rounded-lg text-xs font-bold bg-white text-brand shadow-2xs', off = 'py-2 rounded-lg text-xs font-bold text-slate-600';
         $('tab-signup').className = m === 'signup' ? on : off; $('tab-login').className = m === 'login' ? on : off;
-        $('row-pw2').classList.toggle('hidden', m !== 'signup'); $('row-terms').classList.toggle('hidden', m !== 'signup');
+        $('row-pw2').classList.toggle('hidden', m !== 'signup'); $('row-terms').classList.toggle('hidden', m !== 'signup'); $('row-team').classList.toggle('hidden', m !== 'signup');
         $('late-note').classList.toggle('hidden', !(m === 'signup' && window.DF_LATE));   // 베타 막바지(3/15~3/31): 지금 가입하면 3월 31일까지만 무료
         $('login-links').classList.toggle('hidden', m !== 'login'); $('login-links').classList.toggle('flex', m === 'login');
         $('pw-hint').textContent = m === 'signup' ? '(8자 이상)' : '';
@@ -1698,13 +1723,16 @@ ${body}`;
           if (pw.length < MIN_PW) return msg(`비밀번호는 ${MIN_PW}자 이상으로 만들어 주세요.`);
           if (!pw2) return msg('비밀번호를 한 번 더 입력해 주세요.');
           if (pw !== pw2) return msg('비밀번호 두 칸이 서로 달라요.');
+          const tc = normTeamCode($('auth-team-code').value);
+          if (tc && !TEAM_CODE_RE.test(tc)) return msg('Office5 초대코드를 확인해주세요.\n모르면 칸을 비워 두고 가입한 뒤 [내 계정]에서 넣어도 돼요.');
           if (!$('agree-terms').checked || !$('agree-privacy').checked) return msg('이용약관과 개인정보 처리방침에 모두 동의해 주세요.');
-          return doSignup(email, pw);
+          return doSignup(email, pw, tc);
         }
         return doLogin(email, pw);
       }
 
-      async function doSignup(email, pw) {
+      let signupTeamCode = '';   // 가입 화면에서 넣은 초대코드 (메일 인증이 끝나면 서버가 합류 · 92번 SQL)
+      async function doSignup(email, pw, teamCode) {
         setBusy(true, '확인하는 중…'); msg('');
         const c = await checkEmail(email);
         if (c.s === 'limited') { setBusy(false, submitLabel()); return msg(LIMITED); }
@@ -1712,12 +1740,13 @@ ${body}`;
         if (c.s === 'registered') { setBusy(false, submitLabel()); return msg('이미 가입된 이메일이에요.\n[로그인] 탭에서 로그인해 주세요.'); }
         setBusy(true, '가입하는 중…');
         const data = { terms_version: LEGAL_VERSION, privacy_version: LEGAL_VERSION, accepted_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') };
+        if (teamCode) data.invite_code = teamCode;
         const r = await post('/auth/v1/signup', { email, password: pw, data });
         setBusy(false, submitLabel());
         if (!r.ok) return msg(errText(r));
         const j = r.json || {};
-        $('auth-pw').value = ''; $('auth-pw2').value = '';
-        if (j.access_token) { saveSession(readSession(j)); if (window.lxSignupDone) window.lxSignupDone(j.access_token); closeAuthModal(); return showInfoModal('가입이 끝났어요', '<strong>DayFlow 계정</strong>이 만들어졌어요. 이제 Windows용 DayFlow를 설치해 같은 계정으로 로그인하세요.<br/>' + (window.DF_BETA ? '베타 기간이라 <strong>2027년 3월 31일까지 모든 기능이 무료</strong>예요.' : '가입한 날을 포함해 <strong>45일 무료 체험</strong>이에요.'), '가입 완료'); }
+        $('auth-pw').value = ''; $('auth-pw2').value = ''; $('auth-team-code').value = ''; signupTeamCode = teamCode || '';
+        if (j.access_token) { saveSession(readSession(j)); if (window.lxSignupDone) window.lxSignupDone(j.access_token); closeAuthModal(); if (signupTeamCode) return showSignupTeamResult(j.access_token); return showInfoModal('가입이 끝났어요', '<strong>DayFlow 계정</strong>이 만들어졌어요. 이제 Windows용 DayFlow를 설치해 같은 계정으로 로그인하세요.<br/>' + (window.DF_BETA ? '베타 기간이라 <strong>2027년 3월 31일까지 모든 기능이 무료</strong>예요.' : '가입한 날을 포함해 <strong>45일 무료 체험</strong>이에요.'), '가입 완료'); }
         if (j.id || (j.user && j.user.id)) return showOtp(email);
         msg('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       }
@@ -1788,6 +1817,7 @@ ${body}`;
         if (r.ok && r.json && r.json.access_token) {
           exitOtp(); saveSession(readSession(r.json)); if (window.lxSignupDone) window.lxSignupDone(r.json.access_token); closeAuthModal();
           toast(window.DF_BETA ? '이메일 인증이 완료되었습니다! 베타 무료 이용이 시작됩니다 (2027년 3월 31일까지).' : '이메일 인증이 완료되었습니다! 45일 무료체험이 시작됩니다.');
+          if (signupTeamCode) showSignupTeamResult(r.json.access_token);
           return;
         }
         otpFlagErr(true); otpClear(); otpInputs()[0].focus();
@@ -1876,7 +1906,37 @@ ${body}`;
         return { ok: false, msg: '서버에서 지웠는지 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
       }
 
-      return { submit, switchTab, resend, reset, logout, deleteAccount, gateHome, otpVerify, otpResend, otpEdit, showOtp, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
+      // Office5 팀 합류 (PC 프로그램 TeamClient.JoinAsync 와 같은 서버 기능 · consent = 전환 확인 글 그대로 · 서버 답 글자 또는 오류 코드)
+      async function joinTeam(code, consent) {
+        const tok = await freshToken();
+        if (!tok) return 'not_signed_in';
+        const r = await post('/rest/v1/rpc/join_team', consent ? { p_code: code, p_consent: consent } : { p_code: code }, tok);
+        if (r.status === 401 || r.status === 403) return 'not_signed_in';
+        if (r.ok) return typeof r.json === 'string' ? r.json : (r.json && r.json.status) || null;
+        return (r.json && typeof r.json.message === 'string') ? r.json.message : null;
+      }
+
+      // 가입 때 넣은 초대코드 결과 (92번 SQL signup_team_result · 한 번 읽으면 서버에서 지워져요)
+      async function showSignupTeamResult(tok) {
+        signupTeamCode = '';
+        const r = await post('/rest/v1/rpc/signup_team_result', {}, tok);
+        const code = r.ok && typeof r.json === 'string' ? r.json : null;
+        const again = '\n[내 계정]에서 초대코드를 다시 넣을 수 있어요.';
+        const body = code === 'joined' ? TEAM_TXT.joined + TEAM_PC_NOTE
+          : code === 'needs_switch' ? '개인 유료 구독 중이라 바로 합류하지 않았어요.\n[내 계정]에서 초대코드를 넣고 팀 요금제로 전환할지 골라 주세요.'
+          : (TEAM_TXT[code] || '가입할 때 넣은 초대코드로 합류하지 못했어요.') + again;
+        showInfoModal(code === 'joined' ? 'Office5 팀에 합류했어요' : 'Office5 팀 합류 안내', escapeHtml(body).replace(/\n/g, '<br/>'), 'Office5');
+      }
+
+      // Office5 관리자 보기 (PC 프로그램과 같은 서버 기능 team_overview · 읽기만)
+      async function teamOverview() {
+        const tok = await freshToken();
+        if (!tok) return null;
+        const r = await post('/rest/v1/rpc/team_overview', {}, tok);
+        return r.ok && r.json && typeof r.json === 'object' ? r.json : null;
+      }
+
+      return { submit, switchTab, resend, reset, logout, deleteAccount, joinTeam, teamOverview, gateHome, otpVerify, otpResend, otpEdit, showOtp, loadSession, describePlan, planLine, get session() { return session; }, get plan() { return plan; } };
     })();
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -1892,7 +1952,96 @@ ${body}`;
       document.getElementById('acc-period').textContent = (p && p.state === 'ok') ? p.period : '-';
       const nx = document.getElementById('acc-next-row'); const has = p && p.state === 'ok' && p.next;
       nx.classList.toggle('hidden', !has); nx.classList.toggle('flex', !!has); document.getElementById('acc-next').textContent = has ? p.next + '로 바뀌어요' : '';
+      document.getElementById('acc-team-code').value = ''; teamMsg(null); document.getElementById('acc-team-switch').classList.add('hidden');
       document.getElementById('account-modal').classList.remove('hidden');
+      loadTeamAdmin();
+    }
+    // ── Office5 관리자 보기 (읽기만 · 문구는 PC 프로그램 Team.cs TeamPolicy 와 같음 · 2026-12-19) ──
+    const teamKst = ts => { const t = ts ? new Date(ts) : null; return t && !isNaN(t) ? new Date(t.getTime() + 9 * 3600000).toISOString().slice(0, 10) : null; };
+    const teamNextDay = ymd => /^\d{4}-\d{2}-\d{2}$/.test(ymd || '') ? new Date(Date.parse(ymd + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10) : (ymd || '-');
+    const teamWon = n => Number(n).toLocaleString('en-US');
+    function teamStatusText(o) {   // = TeamPolicy.StatusText
+      if (o.status === 'beta') return '베타 무료 이용 중 · ' + (o.team_end || '2027년 3월 31일') + '까지';
+      if (o.status !== 'active') return '끝난 팀';
+      if (!o.team_end) return '구독이 끝났어요 · 다시 결제하면 같은 팀 · 팀원으로 이어서 써요';
+      if (!o.auto_renew) return '자동결제 꺼짐 · 이용 만료일 ' + (o.paid_until || o.team_end);
+      const yr = o.billing_months === 12, gen = o.kind === 'general';
+      const base = gen ? (yr ? 119000 : 11900) : (yr ? 199000 : 19900), seat = gen ? (yr ? 24900 : 2490) : (yr ? 39900 : 3990);
+      const seats = o.pending_seats_total != null ? o.pending_seats_total : o.seats_total, extra = Math.max(0, seats - 5);
+      const total = o.next_amount != null ? o.next_amount : base + extra * seat;
+      return '구독 중 · 다음 결제일 ' + teamNextDay(o.paid_until) + ' · 다음 결제 예정 ' + teamWon(total) + '원' + (yr ? '/년' : '/월') + (extra > 0 ? ' (기본 ' + teamWon(base) + '원 + 추가 ' + extra + '석 ' + teamWon(extra * seat) + '원)' : '');
+    }
+    async function loadTeamAdmin() {
+      const box = document.getElementById('acc-team-admin'); box.classList.add('hidden'); box.textContent = '';
+      const o = await dfAuth.teamOverview();
+      if (!o || o.role !== 'admin' || document.getElementById('account-modal').classList.contains('hidden')) return;
+      const line = (text, cls) => { const p = document.createElement('p'); p.textContent = text; p.className = cls || 'mt-1'; box.appendChild(p); return p; };
+      const gen = o.kind === 'general';
+      line('Office5 관리자 · 보기 전용', 'font-bold text-slate-500');
+      line(o.team_name || '이름 없는 팀', 'mt-1 text-sm font-extrabold text-slate-800');
+      line('Office5 (' + (gen ? '일반' : '세무') + ') 요금제 · ' + (gen ? '일반 팀' : '세무 팀') + ' · 팀원 모두 ' + (gen ? '일반 (동기화)' : '세무 (동기화)'), 'mt-1 font-bold text-brand');
+      line(teamStatusText(o));
+      const pend = o.pending_seats_total != null && o.pending_seats_total !== o.seats_total ? ' · 다음 결제일 ' + o.pending_seats_total + '석 예정' : '';
+      line('좌석: 총 ' + o.seats_total + '석 중 ' + o.seats_used + '석 이용 중' + pend, 'mt-3 font-bold');
+      if (o.code_live && o.code) {
+        const d = teamKst(o.code_created_at);
+        line('초대코드: ' + o.code.slice(0, 4) + '-' + o.code.slice(4) + (d ? ' (발급일 ' + d + ' · ' + (o.code_reissued ? '재발급' : '최초 발급') + ')' : ''), 'mt-3 font-bold');
+        line('지금까지 ' + (o.code_used || 0) + '명이 이 코드로 합류했어요', 'text-slate-500');
+      } else line('초대코드: 쓸 수 있는 코드가 없어요', 'mt-3 font-bold');
+      const ul = document.createElement('ul'); ul.className = 'mt-3 space-y-1.5 border-t border-slate-100 pt-2';
+      (Array.isArray(o.members) ? o.members : []).forEach(m => {
+        const li = document.createElement('li'); li.className = 'flex justify-between gap-3';
+        const a = document.createElement('span'); a.className = 'truncate'; a.textContent = m.email || '-';
+        const b = document.createElement('span'); b.className = 'text-slate-500 whitespace-nowrap'; b.textContent = (m.role === 'admin' ? '관리자' : '팀원') + ' · 팀 합류일 ' + (teamKst(m.joined_at) || '-');
+        li.append(a, b); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      line('좌석 예약 · 초대코드 재발급 · 멤버 삭제 · 팀 이름 바꾸기는 PC 프로그램의 [Office5 관리자…]에서 해요.', 'mt-3 text-[11px] text-slate-500');
+      box.classList.remove('hidden');
+    }
+    // ── Office5 초대코드 (문구는 PC 프로그램 Team.cs TeamPolicy 와 같음 · 2026-12-19) ──
+    const TEAM_TXT = {
+      joined: 'Office5 팀에 합류했어요.',
+      same: '이미 이 팀에 들어와 있어요.',
+      code_invalid: '코드를 확인해주세요.',
+      seats_full: '좌석이 가득 찼습니다. 관리자에게 문의하세요.',
+      already_in_team: '이미 다른 Office5 팀에 들어가 있어요. 지금 팀 관리자에게 먼저 빼 달라고 해 주세요.',
+      too_many: '코드를 여러 번 틀렸어요. 1시간 뒤에 다시 시도해 주세요.',
+      own_auto_renew: '개인 요금제 자동결제가 켜져 있어요. 계정 하나에 구독 하나만 할 수 있어서, PC 프로그램의 [요금제 선택 / 변경]에서 자동결제를 먼저 끈 뒤 다시 해 주세요. 남은 기간은 팀 요금제로 쓰고 더 결제되지 않아요 (환불은 없어요).',
+      not_signed_in: '로그인 정보가 만료됐어요. 다시 로그인해 주세요.',
+      net: '지금은 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'
+    };
+    const TEAM_SWITCH_RECORD = '팀 요금제로 전환할까요? 기존 개인 구독과 팀 요금제는 함께 사용할 수 없어요. 합류하면 이 계정의 요금제가 팀 요금제로 전환되고, 개인 구독의 자동결제는 꺼져요. 이미 결제한 개인 구독 금액은 환불되지 않아요.';   // = TeamPolicy.SwitchConsentRecord (서버 기록 글 · 화면 글과 같아야 함)
+    const TEAM_PC_NOTE = '\n\nPC 프로그램을 다시 켜면 팀 요금제가 적용돼요. 아직 설치하지 않았다면 아래 [Windows 설치 안내]에서 받아 주세요.';
+    const normTeamCode = v => String(v || '').replace(/[\s-]/g, '').toUpperCase();   // = TeamPolicy.NormalizeCode
+    const TEAM_CODE_RE = /^[2-9A-HJKMNP-Z]{8}$/;   // 초대코드 모양 (PC 와 같음)
+    let teamCode = '', teamBusy = false;
+    function teamMsg(text, ok, link) {
+      const el = document.getElementById('acc-team-msg');
+      if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.textContent = text;
+      if (link) { const a = document.createElement('a'); a.href = '#download'; a.textContent = 'Windows 설치 안내 →'; a.className = 'block mt-1 font-bold underline'; a.onclick = () => document.getElementById('account-modal').classList.add('hidden'); el.appendChild(a); }
+      el.className = 'mt-3 text-xs rounded-xl px-3.5 py-2.5 whitespace-pre-line ' + (ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200');
+    }
+    function teamResult(code, switched) {
+      if (code === 'needs_switch') { document.getElementById('acc-team-switch').classList.remove('hidden'); teamMsg(null); return; }
+      if (code === 'joined') return teamMsg(TEAM_TXT.joined + (switched ? '\n개인 구독은 팀 요금제로 전환됐고 자동결제는 꺼졌어요. 팀에서 나왔을 때 개인 구독 기간이 남아 있으면 그 요금제로 돌아가요.' : '') + TEAM_PC_NOTE, true, true);
+      teamMsg(TEAM_TXT[code] || TEAM_TXT.net, code === 'same');
+    }
+    async function teamJoin() {
+      if (teamBusy) return;
+      const code = normTeamCode(document.getElementById('acc-team-code').value);
+      document.getElementById('acc-team-switch').classList.add('hidden');
+      if (!TEAM_CODE_RE.test(code)) return teamMsg(TEAM_TXT.code_invalid);   // 모양이 틀리면 서버에 묻지 않음 (PC 와 같음)
+      teamCode = code; teamBusy = true; const btn = document.getElementById('acc-team-go'); btn.disabled = true; teamMsg(null);
+      try { teamResult(await dfAuth.joinTeam(code)); } finally { teamBusy = false; btn.disabled = false; }
+    }
+    async function teamSwitch(yes) {
+      document.getElementById('acc-team-switch').classList.add('hidden');
+      if (!yes) return teamMsg('합류하지 않았어요. 개인 구독은 그대로예요.', true);
+      if (teamBusy || !teamCode) return;
+      teamBusy = true; const btn = document.getElementById('acc-team-go'); btn.disabled = true;
+      try { teamResult(await dfAuth.joinTeam(teamCode, TEAM_SWITCH_RECORD), true); } finally { teamBusy = false; btn.disabled = false; }
     }
     let delAccBusy = false;
     function openDeleteAccount() {

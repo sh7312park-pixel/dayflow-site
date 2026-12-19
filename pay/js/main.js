@@ -1,5 +1,5 @@
 // 결제 페이지 진입점: 상태 보관 · 화면(ui.js)과 결제(payment.js) · 서버(api.js) 연결.
-import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync } from "./plans.js";
+import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync, serverTier } from "./plans.js";
 import * as api from "./api.js";
 import * as ui from "./ui.js";
 import { consentPayload, startPayment, resume, onceAllowed, abandonOrder, ONCE_BLOCK_MSG } from "./payment.js";
@@ -70,7 +70,7 @@ function currentPreview() {
   let p = previews.get(key);
   if (!p) {
     p = { state: "wait", data: null }; previews.set(key, p);
-    api.previewChange(cfg, state.token, state.tier, state.months).then((r) => { p.state = r.ok ? "ok" : "fail"; p.data = r.ok ? r.data : null; if (previewKey() === key) refresh(); });
+    api.previewChange(cfg, state.token, serverTier(state.tier), state.months).then((r) => { p.state = r.ok ? "ok" : "fail"; p.data = r.ok ? r.data : null; if (previewKey() === key) refresh(); });
   }
   return p;
 }
@@ -172,7 +172,7 @@ $("go").addEventListener("click", async () => {
     if (currentPreview().state !== "ok") return ui.setStatus(PREVIEW_FAIL, "warn");
     if (sameAsCurrent()) return ui.setStatus("지금 이용 중인 요금제 · 결제 주기와 같아요. 다른 요금제나 결제 주기를 골라 주세요.", "warn");
     state.busy = true; refresh(); persist();
-    await startPayment({ cfg, token: state.token, tier: state.tier, months: state.months, once: isOnce(), cardChange: CARD_CHANGE, consent: consentPayload(document, isOnce()), easyPay: isOnce() && state.method !== "CARD" ? state.method : null }, {
+    await startPayment({ cfg, token: state.token, tier: serverTier(state.tier), months: state.months, once: isOnce(), cardChange: CARD_CHANGE, consent: consentPayload(document, isOnce()), easyPay: isOnce() && state.method !== "CARD" ? state.method : null }, {
       status: (t) => ui.setStatus(t),
       onceBlocked: (t) => { state.kind = "recurring"; persist(); ui.showOnceBlock(t); ui.setStatus(t, "warn"); },
     });

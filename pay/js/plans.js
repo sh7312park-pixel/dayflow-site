@@ -13,8 +13,10 @@ export const PLANS = {
     monthly: 4990, yearly: 49900, subtitle: "세무 기능 + 클라우드", tag: "동기화 포함", sync: true, accent: "prime", recommended: false },
   OFFICE5:      { name: "DayFlow Office5",
     monthly: 19900, yearly: 199000, subtitle: "관리자 포함 5명 · Tax Prime 기능", tag: "팀 요금제", sync: true, accent: "prime", recommended: false },
+  OFFICE5_GENERAL: { name: "DayFlow Office5 (일반)",
+    monthly: 11900, yearly: 119000, subtitle: "관리자 포함 5명 · Plus 기능 · 팀 일정 공유", tag: "팀 요금제", sync: true, accent: "plus", recommended: false },
 };
-export const ALL_PLAN_ORDER = ["GENERAL", "GENERAL_SYNC", "TAX", "TAX_SYNC", "OFFICE5"];   // OFFICE5 = 팀 요금제 (2026-12-18 · 추가 좌석은 앱 관리자 창에서 · 실제 금액은 서버가 좌석까지 더해 정함)
+export const ALL_PLAN_ORDER = ["GENERAL", "GENERAL_SYNC", "TAX", "TAX_SYNC", "OFFICE5", "OFFICE5_GENERAL"];   // OFFICE5_GENERAL = 일반 팀 (2026-12-19 · 94번 SQL)   // OFFICE5 = 팀 요금제 (2026-12-18 · 추가 좌석은 앱 관리자 창에서 · 실제 금액은 서버가 좌석까지 더해 정함)
 // 판매하지 않는(숨긴) 요금제: 결제 화면에 카드가 안 보이고 고를 수 없어요. 요금 · 이름은 PLANS 에 그대로 둬요(다시 팔 때 여기서만 빼면 돼요 · 앱 License.cs PlanInfo.Hidden 과 같게).
 // 2026-12-18: 세무(로컬 · DayFlow Tax) 숨김 → 일반 · 일반동기화 · 세무동기화 세 가지만 팔아요
 export const HIDDEN_PLANS = ["TAX"];
@@ -28,6 +30,11 @@ export const isOffered = (code, current = null) => plansShown(current).includes(
 export const DEFAULT_PLAN = "GENERAL_SYNC";   // 추천 요금제
 // Office5 추가 좌석 1석 값 (서버 요금표 OFFICE5_SEAT · 앱 TeamPolicy 와 같음) · 앱이 ?seats=총좌석 으로 알려 줌
 export const OFFICE5_SEAT = { monthly: 3990, yearly: 39900 };
+export const OFFICE5_GENERAL_SEAT = { monthly: 2490, yearly: 24900 };   // 일반 팀 1석 (서버 OFFICE5_GENERAL_SEAT · 앱 TeamPolicy.GeneralSeat*)
+/** Office5 요금제인지 (세무 팀 · 일반 팀) */
+export const isOffice5 = (code) => code === "OFFICE5" || code === "OFFICE5_GENERAL";
+/** 결제 서버에 보낼 tier: 일반 팀도 'OFFICE5' (팀 종류는 앱이 결제 전에 서버에 알려 둠 · 금액은 서버 office5_price 가 종류대로) */
+export const serverTier = (code) => (code === "OFFICE5_GENERAL" ? "OFFICE5" : code);
 let office5Extra = 0;
 /** ?seats= 값(총 좌석 5~100)을 받아 추가 좌석 수로 (이상한 값은 0) */
 export function parseSeats(v) { const n = Number(v); return Number.isInteger(n) && n >= 5 && n <= 100 ? n - 5 : 0; }
@@ -242,8 +249,9 @@ export function quote(planCode, months, once = false, now = Date.now()) {
   if (!p) return null;
   const yearly = months === 12;
   // Office5: 앱 구독 창에서 고른 추가 좌석만큼 더함 (서버 office5_price 와 같은 계산 · 실제 청구는 서버가)
-  const extra = planCode === "OFFICE5" ? office5Extra : 0;
-  if (extra > 0) p = { ...p, name: p.name + " (" + office5SeatsLabel(extra) + ")", monthly: p.monthly + OFFICE5_SEAT.monthly * extra, yearly: p.yearly + OFFICE5_SEAT.yearly * extra };
+  const extra = isOffice5(planCode) ? office5Extra : 0;
+  const seat = planCode === "OFFICE5_GENERAL" ? OFFICE5_GENERAL_SEAT : OFFICE5_SEAT;
+  if (extra > 0) p = { ...p, name: p.name + " (" + office5SeatsLabel(extra) + ")", monthly: p.monthly + seat.monthly * extra, yearly: p.yearly + seat.yearly * extra };
   const list = yearly ? p.monthly * 12 : p.monthly;
   const amount = yearly ? p.yearly : p.monthly;
   const per = periodFor(months, now);
