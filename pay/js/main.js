@@ -74,6 +74,9 @@ function currentPreview() {
   }
   return p;
 }
+/** Office5: 앱에서 고른 팀 종류 · 좌석으로 서버가 계산한 금액(98번 SQL price)이 이 화면 금액과 다르면 결제하지 않게 (다른 창에서 좌석 · 종류를 바꾼 경우 등) */
+const priceDiffers = (pre) => !CARD_CHANGE && Number.isFinite(pre.data?.price) && pre.data.price !== curQuote().amount;
+const PRICE_DIFF = "결제할 금액이 이 화면과 달라요. 앱에서 고른 팀 종류나 좌석이 바뀐 것 같아요. 앱의 구독 창에서 [구독하기]를 다시 눌러 주세요.";
 const PREVIEW_WAIT = "요금제를 바꾸면 어떻게 되는지 서버에서 확인하는 중이에요…";
 const PREVIEW_FAIL = "서버에서 요금제 변경 내용을 확인하지 못해 결제를 잠갔어요. 인터넷 연결을 확인한 뒤 이 페이지를 새로고침해 주세요.";
 
@@ -106,15 +109,16 @@ function refresh() {
   const label = CARD_CHANGE ? "카드 변경하기" : isOnce() ? won(q.amount) + " 결제하기 (한 번만)" : CURRENT && !pv ? "카드 등록하기 (오늘 결제 0원)" : won(q.amount) + (pv ? " 결제하고 요금제 변경하기" : " 결제하기");
   const same = sameAsCurrent();
   $("same-note").hidden = !same;
-  const note = pre.state === "wait" && CURRENT ? PREVIEW_WAIT : pre.state === "fail" ? PREVIEW_FAIL : changeNoteText(CURRENT, state.tier, isOnce(), pv);   // 다른 요금제로 바꾸면: 오늘부터 바로 · 남은 금액은 날짜로
+  const diff = pre.state === "ok" && priceDiffers(pre);
+  const note = diff ? PRICE_DIFF : pre.state === "wait" && CURRENT ? PREVIEW_WAIT : pre.state === "fail" ? PREVIEW_FAIL : changeNoteText(CURRENT, state.tier, isOnce(), pv);   // 다른 요금제로 바꾸면: 오늘부터 바로 · 남은 금액은 날짜로
   const prev = pv && PLANS[pv.prev_tier] ? pv.prev_tier : CURRENT ? CURRENT.code : null;
-  const head = pre.state === "ok" && note && prev && prev !== state.tier
+  const head = pre.state === "ok" && !diff && note && prev && prev !== state.tier
     ? { title: pv ? "요금제 즉시 변경 안내" : "요금제 변경 안내", pill: pv ? "오늘부터 적용" : "다음 기간부터 적용", from: fullName(prev), to: fullName(state.tier) } : null;
-  ui.renderChange(head, note, pre.state === "fail");
-  const line = same || pre.state !== "ok" ? "" : payLineText(CURRENT, q, isOnce(), CARD_CHANGE, pv);
+  ui.renderChange(head, note, pre.state === "fail" || diff);
+  const line = same || diff || pre.state !== "ok" ? "" : payLineText(CURRENT, q, isOnce(), CARD_CHANGE, pv);
   $("pay-line").textContent = line;
   $("pay-line").hidden = !line;
-  ui.renderButton({ label, enabled: cfg.ok && loggedIn() && all.every((c) => c.checked) && !same && pre.state === "ok", busy: state.busy });
+  ui.renderButton({ label, enabled: cfg.ok && loggedIn() && all.every((c) => c.checked) && !same && pre.state === "ok" && !diff, busy: state.busy });
   $("terms-hint").textContent = (loggedIn() ? "" : "로그인한 뒤 ") + "약관에 모두 동의하면 결제 버튼이 켜져요.";
   $("terms-hint").hidden = cfg.ok && loggedIn() && all.every((c) => c.checked);
 }
@@ -170,6 +174,7 @@ $("go").addEventListener("click", async () => {
     if (!reqs().every((c) => c.checked)) return ui.setStatus("필수 약관에 모두 동의해 주세요.", "warn");   // 버튼이 잠겨 있지만 한 번 더 확인
     if (!loggedIn()) { refresh(); return ui.setStatus(EXPIRED_MSG, "warn"); }   // 버튼을 누르는 순간 한 번 더 (탭을 오래 열어 둔 경우)
     if (currentPreview().state !== "ok") return ui.setStatus(PREVIEW_FAIL, "warn");
+    if (priceDiffers(currentPreview())) return ui.setStatus(PRICE_DIFF, "warn");
     if (sameAsCurrent()) return ui.setStatus("지금 이용 중인 요금제 · 결제 주기와 같아요. 다른 요금제나 결제 주기를 골라 주세요.", "warn");
     state.busy = true; refresh(); persist();
     await startPayment({ cfg, token: state.token, tier: serverTier(state.tier), months: state.months, once: isOnce(), cardChange: CARD_CHANGE, consent: consentPayload(document, isOnce()), easyPay: isOnce() && state.method !== "CARD" ? state.method : null }, {
