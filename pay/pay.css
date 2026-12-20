@@ -22,7 +22,7 @@
 html, body { margin: 0; }
 body {
   font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
-  color: var(--ink); background: #DDE5E1; word-break: keep-all; -webkit-font-smoothing: antialiased; font-size: 13px; line-height: 1.45;
+  color: var(--ink); background: #DDE5E1; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; -webkit-font-smoothing: antialiased; font-size: 13px; line-height: 1.5;
   min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 12px;
 }
 [hidden] { display: none !important; }

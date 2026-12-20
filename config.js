@@ -5,12 +5,12 @@ window.DAYFLOW_CONFIG = {
   gate: 'auto',           // 임시 로그인 화면: true = 켬(회원만 로그인해서 봄 · 새 가입 막힘) · false = 엶 · 'auto' = 2027-04-01 0시(한국)부터 저절로 열되, 서버가 아직 연습 서버면 열지 않아요(연습 서버에 고객이 가입하지 않게 · 2026-12-17). 예전 설명: 2026-12-16 오후 상용 준비 때문에 다시 true
   siteUrl: 'https://www.dayflow.ai.kr',   // 홈페이지 대표 주소 (Supabase 의 Site URL 도 이 주소로)
   server: { url: 'https://hkzibewlwaeicsekxlnx.supabase.co', key: 'sb_publishable_xlRqwus1QP6XWZH21G-uIw_-jTQjlig' },
-  legalVersion: '초안-2026-12.7',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.BetaVersion 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
-  legalVersionOpen: '초안-2027-04.3',   // 2027-04-01 부터의 버전 (베타 조항 뺀 문서 · LegalConfig.OpenVersion) — 아래에서 날짜로 골라요
+  legalVersion: '초안-2026-12.8',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.BetaVersion 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
+  legalVersionOpen: '초안-2027-04.4',   // 2027-04-01 부터의 버전 (베타 조항 뺀 문서 · LegalConfig.OpenVersion) — 아래에서 날짜로 골라요
   legalDraft: true,        // 약관 · 방침이 아직 초안이면 true (페이지에 "초안" 띠와 확인 필요 표시가 나와요). 확정되면 false
   supportEmail: 'support@dayflow.ai.kr',   // 고객센터 이메일 (Resend 수신 → 서버 고객 메일함. 2026-12-10 수신 시험 성공)
-  downloadUrl: 'https://github.com/sh7312park-pixel/dayflow/releases/download/practice/DayFlow_Setup_v1.1.104_Unified.exe',         // Windows 설치 파일 공개 주소 (아직 정해지지 않음)
-  appVersion:'1.1.104',
+  downloadUrl: 'https://github.com/sh7312park-pixel/dayflow/releases/download/practice/DayFlow_Setup_v1.1.105_Unified.exe',         // Windows 설치 파일 공개 주소 (아직 정해지지 않음)
+  appVersion:'1.1.105',
   // ★ 상용 오픈 스위치 (docs/상용전환_스위치_가이드.md) — 사업자 등록 전(베타)에는 false.
   //   false 면 메뉴 · 바닥글의 [이용약관] 초안 링크가 숨겨져요 (가입 동의 칸의 약관 보기는 그대로).
   //   사업자 등록 당일: 약관 초안 표시를 없애고 사업자 정보를 넣은 뒤 true 로 바꿔요 (PC 앱 BillingConfig.CommercialOpen 과 같이).
