@@ -55,7 +55,11 @@ export function parseCurrent(params) {
 }
 
 /** 요금제 이름 뒤의 조사: 받침이 있는 이름(… Prime)은 앞의 것, 없는 이름(Starter · Plus · Tax)은 뒤의 것 */
-const josa = (name, closed, open) => (/Prime$/.test(name) ? closed : open);
+export const PLAN_TAGS = { GENERAL: "일반", GENERAL_SYNC: "일반동기화", TAX: "세무", TAX_SYNC: "세무동기화", OFFICE5: "팀 · 세무동기화", OFFICE5_GENERAL: "팀 · 일반동기화" };   // 앱 SubscribeWindow.TagText 와 같게
+/** 영어 이름 뒤에 한국어 이름: "DayFlow Plus (일반동기화)" */
+export const fullName = (code) => PLANS[code].name + " (" + PLAN_TAGS[code] + ")";
+/** 조사: 괄호 안 마지막 한글의 받침으로 고름 */
+const josa = (name, closed, open) => ((name.replace(/[^가-힣]/g, "").slice(-1).charCodeAt(0) - 0xAC00) % 28 ? closed : open);
 
 /**
  * 서버가 계산한 이용 기간을 고른 내용(q)에 넣어요 — 무료 체험 중이거나 처음 구독할 때 실제와 같은 날짜를 보여 주려고.
@@ -89,8 +93,8 @@ export const changesNow = (pv) => !!pv && pv.immediate === true;
 /** 결제 전 안내: 오늘부터 바로 바뀌는 결제. pv = 서버가 계산한 값 (새 마지막 날 · 남은 금액 · 더해지는 날 · 남은 무료 날) */
 export function immediateNoteText(pv, tier) {
   if (!changesNow(pv) || !PLANS[tier]) return null;
-  const prev = PLANS[pv.prev_tier], next = PLANS[tier], dot = (s) => String(s).replace(/-/g, ".");
-  let t = "결제하면 " + (prev ? "지금 쓰는 " + prev.name + josa(prev.name, "은", "는") + " 바로 끝나고 " : "") + "오늘부터 " + next.name + josa(next.name, "으로", "로") + " 바뀌어요. ";
+  const prev = PLANS[pv.prev_tier], next = PLANS[tier], prevName = prev && fullName(pv.prev_tier), nextName = fullName(tier), dot = (s) => String(s).replace(/-/g, ".");
+  let t = "결제하면 " + (prev ? "지금 쓰는 " + prevName + josa(prevName, "은", "는") + " 바로 끝나고 " : "") + "오늘부터 " + nextName + josa(nextName, "으로", "로") + " 바뀌어요. ";
   if (pv.credit_days > 0) t += "지금 요금제의 남은 금액 " + won(pv.credit_won) + "만큼 새 요금제를 " + pv.credit_days + "일 더 쓸 수 있어요. ";
   if (pv.free_days > 0) t += "남은 무료 " + pv.free_days + "일도 그대로 이어져요. ";
   t += "새 요금제의 마지막 날은 " + dot(pv.end) + "이에요.";
@@ -103,7 +107,7 @@ export function immediateNoteText(pv, tier) {
 export function changeNoteText(current, tier, once, pv = null) {
   if (changesNow(pv)) return immediateNoteText(pv, tier);
   if (!current || current.code === tier || !PLANS[tier]) return null;
-  const name = PLANS[tier].name, from = current.until ? dayAfter(current.until) : null;
+  const name = fullName(tier), from = current.until ? dayAfter(current.until) : null;
   const head = from
     ? "지금 요금제는 " + current.until + "까지 그대로 쓰고, " + from + "부터 " + name + josa(name, "으로", "로") + " 바뀌어요. "
     : "요금제를 바꾸면 지금 요금제는 남은 기간 마지막 날까지 그대로 쓰고, 그다음 날부터 " + name + josa(name, "으로", "로") + " 바뀌어요. ";

@@ -1,10 +1,7 @@
 // 화면 그리기 (결제 로직은 없어요). 값은 모두 textContent 로만 넣고, HTML 로 해석하는 곳은 우리가 만든 고정 글(요금제 데이터)뿐이에요.
-import { PLANS, PLAN_ORDER, plansShown, isTaxPlan, won, dotted } from "./plans.js";
+import { PLANS, PLAN_ORDER, plansShown, isTaxPlan, won, dotted, PLAN_TAGS } from "./plans.js";
 
 export const $ = (id) => document.getElementById(id);
-
-/** 요금제 카드의 한글 배지 (표시용) */
-export const PLAN_TAGS = { GENERAL: "일반", GENERAL_SYNC: "일반동기화", TAX: "세무", TAX_SYNC: "세무동기화", OFFICE5: "팀 · 세무동기화", OFFICE5_GENERAL: "팀 · 일반동기화" };   // 앱 SubscribeWindow.TagText 와 같게
 
 const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
 

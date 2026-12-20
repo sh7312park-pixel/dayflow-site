@@ -1,5 +1,5 @@
 // 결제 페이지 진입점: 상태 보관 · 화면(ui.js)과 결제(payment.js) · 서버(api.js) 연결.
-import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync, serverTier } from "./plans.js";
+import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync, serverTier, fullName } from "./plans.js";
 import * as api from "./api.js";
 import * as ui from "./ui.js";
 import { consentPayload, startPayment, resume, onceAllowed, abandonOrder, ONCE_BLOCK_MSG } from "./payment.js";
@@ -109,7 +109,7 @@ function refresh() {
   const note = pre.state === "wait" && CURRENT ? PREVIEW_WAIT : pre.state === "fail" ? PREVIEW_FAIL : changeNoteText(CURRENT, state.tier, isOnce(), pv);   // 다른 요금제로 바꾸면: 오늘부터 바로 · 남은 금액은 날짜로
   const prev = pv && PLANS[pv.prev_tier] ? pv.prev_tier : CURRENT ? CURRENT.code : null;
   const head = pre.state === "ok" && note && prev && prev !== state.tier
-    ? { title: pv ? "요금제 즉시 변경 안내" : "요금제 변경 안내", pill: pv ? "오늘부터 적용" : "다음 기간부터 적용", from: PLANS[prev].name, to: PLANS[state.tier].name } : null;
+    ? { title: pv ? "요금제 즉시 변경 안내" : "요금제 변경 안내", pill: pv ? "오늘부터 적용" : "다음 기간부터 적용", from: fullName(prev), to: fullName(state.tier) } : null;
   ui.renderChange(head, note, pre.state === "fail");
   const line = same || pre.state !== "ok" ? "" : payLineText(CURRENT, q, isOnce(), CARD_CHANGE, pv);
   $("pay-line").textContent = line;

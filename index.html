@@ -1505,9 +1505,14 @@
         `Starter(일반)는 <strong>무료</strong>예요. 결제나 카드 등록 없이 프로그램을 설치하고 가입 · 로그인하면 일정 · 메모 · D-Day를 계속 쓸 수 있어요.<br/><br/>세무 기능이나 클라우드 동기화가 필요하면 프로그램의 <strong>[구독 및 요금제]</strong> 화면에서 구독해 주세요.`,
         '무료 안내'
       );
+      if (window.DF_BETA) return showInfoModal(
+        `${planName} 안내`,
+        '베타 기간(2027년 3월 31일까지)에는 <strong>결제 없이 무료</strong>예요. 결제는 <strong>4월 1일부터</strong> 프로그램의 [구독 및 요금제] 화면에서 할 수 있어요.<br/><br/>지금은 프로그램을 설치하고 가입한 뒤, 처음 로그인할 때 쓸 요금제를 고르면 돼요(카드 등록 없음).',
+        '베타 무료'
+      );
       showInfoModal(
         `${planName} 구독 안내`,
-        `구독과 결제는 <strong>설치한 DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 진행해요. (${currentBilling === 'yearly' ? '연간 구독은 10개월 요금으로 12개월 이용' : '월 구독'})<br/><br/>먼저 프로그램을 설치하고 가입하면 <strong>${window.DF_BETA ? '카드 등록 없이 2027년 3월 31일까지 모든 기능 무료(베타 기간)' : '카드 등록 없이 45일 무료 체험'}</strong>이 시작돼요.`,
+        `구독과 결제는 <strong>설치한 DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 진행해요. (${currentBilling === 'yearly' ? '연간 구독은 10개월 요금으로 12개월 이용' : '월 구독'})<br/><br/>먼저 프로그램을 설치하고 가입하면 <strong>카드 등록 없이 45일 무료 체험</strong>이 시작돼요.`,
         '구독 안내'
       );
     }
