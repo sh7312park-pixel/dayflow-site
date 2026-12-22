@@ -11,7 +11,7 @@ export const PLANS = {
     monthly: 1990, yearly: 19900, subtitle: "세무 기능 포함", tag: "즉시 이용 가능", sync: false, accent: "tax", recommended: false },
   TAX_SYNC:     { name: "DayFlow Tax Prime",
     monthly: 4990, yearly: 49900, subtitle: "세무 기능 + 클라우드", tag: "동기화 포함", sync: true, accent: "prime", recommended: false },
-  OFFICE5:      { name: "DayFlow Office5",
+  OFFICE5:      { name: "DayFlow Office5 (세무)",
     monthly: 19900, yearly: 199000, subtitle: "관리자 포함 5명 · Tax Prime 기능", tag: "팀 요금제", sync: true, accent: "prime", recommended: false },
   OFFICE5_GENERAL: { name: "DayFlow Office5 (일반)",
     monthly: 11900, yearly: 119000, subtitle: "관리자 포함 5명 · Plus 기능 · 팀 일정 공유", tag: "팀 요금제", sync: true, accent: "plus", recommended: false },
