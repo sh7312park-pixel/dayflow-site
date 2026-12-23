@@ -133,6 +133,8 @@
   #s2-msg{margin:16px 0 0}
   .msg.err{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
   .msg.ok{background:#ECFDF5;color:#064E3B;border:1px solid #A7F3D0}
+  .back-note{margin:4px 0 12px;padding:12px 14px;border:1px solid #FDE68A;background:#FFFBEB;border-radius:12px;font-size:12.5px;line-height:1.65;color:#78350F;white-space:pre-line;text-align:left}
+  .back-note b{display:block;margin-bottom:2px;color:#92400E}
   .links{display:flex;justify-content:flex-end;margin-top:10px}
   .links button{border:0;background:none;color:var(--brand);font-weight:700;font-size:12.5px;padding:4px 0}
   .links button:hover{text-decoration:underline}
@@ -250,6 +252,7 @@
         <p class="hint" id="team-code-hint">메일 인증이 끝나면 그 팀에 바로 합류해요. 몰라도 괜찮아요. 가입한 뒤 [내 계정]에서 넣어도 돼요.</p>
       </div>
       <div class="msg" id="auth-msg" role="alert" hidden></div>
+      <div class="back-note" id="back-note" hidden><b id="back-note-hi"></b><span id="back-note-txt"></span></div>   <!-- 예전에 가입했다 탈퇴한 이메일 (PC 가입 창과 같은 글) -->
       <button type="submit" class="btn main block" id="send-btn">인증 메일 보내기</button>
       <div class="links"><button type="button" id="link-resend">인증 메일 다시 받기</button></div>
     </form>
@@ -278,13 +281,18 @@
     <p class="lead" style="margin-bottom:0">이제 DayFlow 프로그램으로 돌아가 로그인해 주세요.</p>
     <div class="sum" id="sum">
       <div>계정: <b id="sum-email"></b></div>
+      <div id="sum-first-row" hidden>최초 가입일: <b id="sum-first"></b></div>   <!-- 재가입 회원 · 회원 기록에서 읽음 (108번 SQL) -->
       <div id="sum-plan-row">선택 요금제: <b id="sum-plan"></b></div>
       <small id="sum-fixed"></small>
       <small id="sum-april"></small>
+      <small id="sum-trial-end" hidden></small>
+      <div class="team" id="sum-changed" hidden></div>   <!-- 체험이 끝난 재가입 회원: 일반 (무료)로 바뀜 -->
       <div class="team" id="sum-team" hidden></div>
     </div>
+    <div class="back-note" id="sum-back" hidden><b id="sum-back-hi"></b><span id="sum-back-txt"></span></div>
     <p class="already">이미 프로그램을 설치했다면 브라우저를 닫고 DayFlow 창에서 로그인해 주세요.</p>
     <div class="stack">
+      <a class="btn main block" id="sub-btn" href="index.html#pricing" hidden>구독하기</a>   <!-- 재가입 회원만 · 홈페이지 요금제 -->
       <a class="btn main block" id="dl-btn" href="#">DayFlow 프로그램 다운로드 (Windows) ⤓</a>
       <a class="btn line block" href="index.html">홈페이지로 이동</a>
     </div>
@@ -314,7 +322,7 @@
   const FREE_PERIOD = BETA ? '베타 기간' : '45일 무료 체험 기간';
   const won = n => n.toLocaleString('ko-KR') + '원';
 
-  const st = { step: 1, plan: 'TAX_SYNC', email: '', teamCode: '', sent: false, skip: false };   // skip = STEP.2 [팀 초대코드를 받으셨나요?] (요금제를 고르지 않고 초대코드로 가입)
+  const st = { step: 1, plan: 'TAX_SYNC', email: '', teamCode: '', sent: false, skip: false, returning: false };   // returning = 예전에 가입했다가 탈퇴한 이메일   // skip = STEP.2 [팀 초대코드를 받으셨나요?] (요금제를 고르지 않고 초대코드로 가입)
   const planOf = id => PLANS.find(p => p.id === id);
   const visiblePlans = () => PLANS.filter(p => BETA || !p.betaOnly);
 
@@ -440,7 +448,7 @@
     if (!r.ok || !j || typeof j !== 'object') return { s: 'unknown' };
     if (j.status === 'limited') return { s: 'limited' };
     if (j.status === 'ok' && typeof j.registered === 'boolean') {
-      if (!j.registered) return { s: 'new' };
+      if (!j.registered) return { s: j.returning === true ? 'returning' : 'new' };   // returning = 예전에 가입했다가 탈퇴한 이메일 (19번 SQL)
       return { s: j.confirmed === false ? 'unconfirmed' : 'registered' };
     }
     return { s: 'unknown' };
@@ -461,6 +469,15 @@
 
   const UNCONFIRMED_MSG = '이미 가입했지만 인증이 아직이에요.\n[로그인] 탭에서 [인증 메일 다시 받기]를 눌러 주세요.';
   const REGISTERED_MSG = '이미 가입된 이메일이에요.\n[로그인] 탭에서 로그인해 주세요.';
+  // 다시 가입 안내 (PC 가입 창 LoginWindow.ReturningGreeting · ReturningTrialNotice · BackupNotice 와 같은 글)
+  const RETURNING_GREETING = '다시 찾아주셔서 감사합니다.';
+  const RETURNING_TRIAL_NOTICE = '이전에 무료 체험을 이용하신 이력이 확인되어 추가 무료 체험은 제공되지 않습니다.\n단, 처음 가입한 날부터 무료 체험 기간이 남아 있다면 남은 기간 동안은 계속 무료로 이용하실 수 있습니다.\n체험이 끝나면 무료(일반)으로 계속 이용하실 수 있고, 세무 · 동기화는 구독해야 이용하실 수 있습니다.';
+  const BACKUP_NOTICE = '[백업 및 복원 안내]\n암호화된 백업은 그 백업을 만든 계정으로 로그인해야만 복원할 수 있습니다. 계정을 새로 만들면 이전 계정의 암호화된 백업은 열 수 없습니다.\n암호화되지 않은 백업(이전 버전에서 만든 파일 등)도 무료 · 유료 모두 그 백업을 만든 계정으로만 복원할 수 있습니다.';
+  function setReturning(on) {
+    st.returning = !!on;
+    $('back-note-hi').textContent = RETURNING_GREETING; $('back-note-txt').textContent = RETURNING_TRIAL_NOTICE;
+    $('back-note').hidden = !st.returning;
+  }
   const AVAILABLE_MSG = '가입할 수 있는 이메일이에요.';   // PC 가입 창과 같은 글 (SupabaseAuth.CheckEmailForSignupAsync)
 
   // ── STEP.3: 이메일 칸에서 바로 가입 여부 확인 (Enter · 칸을 떠날 때) · Enter 로 다음 칸 (2026-12-23 · PC 가입 창과 같은 흐름) ──
@@ -479,12 +496,13 @@
     if (c.s === 'limited') { say(LIMITED); ok = false; }
     else if (c.s === 'unconfirmed') { say(UNCONFIRMED_MSG); ok = false; }
     else if (c.s === 'registered') { say(REGISTERED_MSG); ok = false; }
-    else if (c.s === 'new') say(AVAILABLE_MSG, 'ok');
-    else say('');   // 확인할 수 없으면 그대로 진행 (보낼 때 서버가 다시 확인)
+    else if (c.s === 'new' || c.s === 'returning') say(AVAILABLE_MSG, 'ok');
+    else say('');
+    setReturning(c.s === 'returning');   // 확인할 수 없으면 그대로 진행 (보낼 때 서버가 다시 확인)
     emailCheck.value = email; emailCheck.ok = c.s === 'limited' ? null : ok;
     return ok;
   }
-  $('auth-email').addEventListener('input', () => { emailCheck.seq++; emailCheck.value = ''; emailCheck.ok = null; msg(''); });
+  $('auth-email').addEventListener('input', () => { emailCheck.seq++; emailCheck.value = ''; emailCheck.ok = null; msg(''); setReturning(false); });
   $('auth-email').addEventListener('change', () => { if (!st.sent && $('auth-email').value.trim()) checkEmailField(); });
   $('s3-form').addEventListener('keydown', async ev => {
     const el = ev.target;
@@ -520,6 +538,7 @@
     if (c.s === 'limited') { setBusy(false); return msg(LIMITED); }
     if (c.s === 'unconfirmed') { setBusy(false); return msg(UNCONFIRMED_MSG); }
     if (c.s === 'registered') { setBusy(false); return msg(REGISTERED_MSG); }
+    if (c.s === 'new' || c.s === 'returning') setReturning(c.s === 'returning');   // 확인할 수 없으면(unknown) 앞서 확인한 값 그대로
     setBusy(true, '가입하는 중…');
     const data = { terms_version: C.legalVersion, privacy_version: C.legalVersion, accepted_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') };
     if (!st.skip) {   // 건너뛰기면 요금제를 보내지 않아요: 팀 요금제(Office5 일반 · 세무)는 초대코드의 팀이 정함 (92번 SQL)
@@ -545,7 +564,7 @@
     if (!isEmail(email)) return msg(email ? EMAIL_FORMAT_MSG : '이메일을 입력해 주세요.');
     setBusy(true); msg('');
     const c = await checkEmail(email);
-    if (c.s === 'new') { setBusy(false); return msg(NOT_REGISTERED); }
+    if (c.s === 'new' || c.s === 'returning') { setBusy(false); return msg(NOT_REGISTERED); }
     if (c.s === 'limited') { setBusy(false); return msg(LIMITED); }
     const r = await post('/auth/v1/resend', { type: 'signup', email });
     setBusy(false);
@@ -650,12 +669,33 @@
     if (st.skip) { $('sum-plan-row').hidden = true; $('sum-fixed').hidden = true; $('sum-april').hidden = true; }   // 건너뛰기: 팀에 들어간 뒤 그 팀 요금제를 보여 줌
     const team = $('sum-team'); team.hidden = true;
     if (!st.skip && p.team) { team.textContent = 'PC DayFlow 에 로그인한 뒤 [팀 만들기]로 팀을 만들어 주세요.'; team.hidden = false; }
+    $('sum-back-hi').textContent = RETURNING_GREETING; $('sum-back-txt').textContent = RETURNING_TRIAL_NOTICE + '\n\n' + BACKUP_NOTICE;
+    $('sum-back').hidden = !st.returning;   // 다시 가입: 추가 무료 체험 없음 · 백업 복원 안내
+    $('sum-first-row').hidden = true; $('sum-trial-end').hidden = true; $('sum-changed').hidden = true;
+    $('sub-btn').hidden = !st.returning;
     go(4);
+    let joined = false;
+    const showJoinInfo = info => {   // 재가입 회원: 최초 가입일 · 체험 상태 (108번 SQL · 못 읽으면 위 안내만)
+      if (!info || typeof info !== 'object' || info.returning !== true) return;
+      st.returning = true; $('sum-back').hidden = false; $('sub-btn').hidden = false;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(info.first_signup || ''))) { $('sum-first').textContent = info.first_signup; $('sum-first-row').hidden = false; }
+      if (joined || st.skip) return;   // 초대코드로 팀에 들어가면 팀 요금제가 우선 (아래 팀 결과 그대로)
+      if (info.trial_over === true) {
+        $('sum-changed').textContent = '선택하신 요금제(' + p.name + ')가 재가입 회원으로 확인되어 일반 (무료) 요금제로 변경되었습니다.';
+        $('sum-changed').hidden = false;
+        $('sum-plan').textContent = planOf('GENERAL').name; $('sum-fixed').hidden = true; $('sum-april').hidden = true;
+      } else if (/^\d{4}-\d{2}-\d{2}$/.test(String(info.trial_end || ''))) {
+        $('sum-trial-end').textContent = '무료 체험 마지막 날: ' + info.trial_end + ' (처음 가입한 날 기준)';
+        $('sum-trial-end').hidden = false;
+      }
+    };
+    const infoP = j.access_token ? post('/rest/v1/rpc/my_join_info', {}, j.access_token).then(r => r.ok ? r.json : null).catch(() => null) : Promise.resolve(null);
     if (st.teamCode && j.access_token) {   // 가입 때 넣은 초대코드 결과 (92번 SQL · 팀이 우선)
       const r = await post('/rest/v1/rpc/signup_team_result', {}, j.access_token);
       const code = r.ok && typeof r.json === 'string' ? r.json : null;
       const again = '\n[내 계정]에서 초대코드를 다시 넣을 수 있어요.';
       if (code === 'joined') {
+        joined = true;
         $('sum-plan-row').hidden = true; $('sum-fixed').hidden = true; $('sum-april').hidden = true; team.textContent = TEAM_TXT.joined + TEAM_PC_NOTE;
         const o = await post('/rest/v1/rpc/team_overview', {}, j.access_token);   // 들어간 팀의 실제 요금제 (팀원도 kind 를 받음 · 98번 SQL)
         const kind = o.ok && o.json && typeof o.json === 'object' ? o.json.kind : null;
@@ -665,6 +705,7 @@
       else team.textContent = (TEAM_TXT[code] || '가입할 때 넣은 초대코드로 합류하지 못했어요.') + again;
       team.hidden = false;
     }
+    showJoinInfo(await infoP);   // 팀 결과를 본 뒤 (팀에 들어갔으면 요금제 변경 줄은 안 보임)
   }
   $('dl-btn').href = C.downloadUrl || 'index.html#download';
 
