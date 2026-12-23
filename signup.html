@@ -445,7 +445,9 @@
     }
     return { s: 'unknown' };
   }
+  let msgCount = 0;   // 안내 글을 쓴 횟수 (이메일 확인 답이 늦게 와서 다른 안내를 덮지 않게)
   function msg(text, kind) {
+    msgCount++;
     const el = $('auth-msg');
     if (!text) { el.hidden = true; return; }
     el.textContent = text; el.className = 'msg ' + (kind === 'ok' ? 'ok' : 'err'); el.hidden = false;
@@ -456,6 +458,44 @@
     ['auth-email', 'auth-pw', 'auth-pw2', 'auth-team-code'].forEach(id => { $(id).readOnly = lock; });
     $('send-btn').hidden = lock;
   }
+
+  const UNCONFIRMED_MSG = '이미 가입했지만 인증이 아직이에요.\n[로그인] 탭에서 [인증 메일 다시 받기]를 눌러 주세요.';
+  const REGISTERED_MSG = '이미 가입된 이메일이에요.\n[로그인] 탭에서 로그인해 주세요.';
+  const AVAILABLE_MSG = '가입할 수 있는 이메일이에요.';   // PC 가입 창과 같은 글 (SupabaseAuth.CheckEmailForSignupAsync)
+
+  // ── STEP.3: 이메일 칸에서 바로 가입 여부 확인 (Enter · 칸을 떠날 때) · Enter 로 다음 칸 (2026-12-23 · PC 가입 창과 같은 흐름) ──
+  const emailCheck = { value: '', ok: null, seq: 0 };   // 마지막으로 확인한 이메일과 결과 (같은 주소는 다시 묻지 않음)
+  async function checkEmailField() {
+    const email = $('auth-email').value.trim();
+    if (!email) { msg('이메일을 입력해 주세요.'); return false; }
+    if (!isEmail(email)) { msg(EMAIL_FORMAT_MSG); return false; }
+    const t = typoMsg(email); if (t) { msg(t); return false; }
+    if (emailCheck.value === email && emailCheck.ok !== null) return emailCheck.ok;
+    const my = ++emailCheck.seq, m0 = msgCount;
+    const c = await checkEmail(email);
+    if (my !== emailCheck.seq || $('auth-email').value.trim() !== email) return false;   // 그 사이 주소를 고침
+    const say = (t, k) => { if (msgCount === m0) msg(t, k); };   // 그 사이 다른 안내(비밀번호 등)가 나왔으면 덮지 않음
+    let ok = true;
+    if (c.s === 'limited') { say(LIMITED); ok = false; }
+    else if (c.s === 'unconfirmed') { say(UNCONFIRMED_MSG); ok = false; }
+    else if (c.s === 'registered') { say(REGISTERED_MSG); ok = false; }
+    else if (c.s === 'new') say(AVAILABLE_MSG, 'ok');
+    else say('');   // 확인할 수 없으면 그대로 진행 (보낼 때 서버가 다시 확인)
+    emailCheck.value = email; emailCheck.ok = c.s === 'limited' ? null : ok;
+    return ok;
+  }
+  $('auth-email').addEventListener('input', () => { emailCheck.seq++; emailCheck.value = ''; emailCheck.ok = null; msg(''); });
+  $('auth-email').addEventListener('change', () => { if (!st.sent && $('auth-email').value.trim()) checkEmailField(); });
+  $('s3-form').addEventListener('keydown', async ev => {
+    const el = ev.target;
+    if (ev.key !== 'Enter' || ev.isComposing || !el.classList || !el.classList.contains('inp') || st.sent || busy) return;
+    ev.preventDefault();
+    const order = Array.prototype.slice.call($('s3-form').querySelectorAll('input.inp'));   // 화면 순서 (건너뛰기면 초대코드가 맨 위)
+    const i = order.indexOf(el);
+    if (el.id === 'auth-email' && !(await checkEmailField())) return;
+    if (i >= 0 && i < order.length - 1) order[i + 1].focus();
+    else $('s3-form').requestSubmit();   // 마지막 칸에서 Enter = [인증 메일 보내기]
+  });
 
   // ── STEP.3: 입력 확인 → 가입 요청 → 6자리 인증코드 ──
   $('s3-form').addEventListener('submit', async e => {
@@ -478,8 +518,8 @@
     setBusy(true, '확인하는 중…'); msg('');
     const c = await checkEmail(email);
     if (c.s === 'limited') { setBusy(false); return msg(LIMITED); }
-    if (c.s === 'unconfirmed') { setBusy(false); return msg('이미 가입했지만 인증이 아직이에요.\n[로그인] 탭에서 [인증 메일 다시 받기]를 눌러 주세요.'); }
-    if (c.s === 'registered') { setBusy(false); return msg('이미 가입된 이메일이에요.\n[로그인] 탭에서 로그인해 주세요.'); }
+    if (c.s === 'unconfirmed') { setBusy(false); return msg(UNCONFIRMED_MSG); }
+    if (c.s === 'registered') { setBusy(false); return msg(REGISTERED_MSG); }
     setBusy(true, '가입하는 중…');
     const data = { terms_version: C.legalVersion, privacy_version: C.legalVersion, accepted_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') };
     if (!st.skip) {   // 건너뛰기면 요금제를 보내지 않아요: 팀 요금제(Office5 일반 · 세무)는 초대코드의 팀이 정함 (92번 SQL)
