@@ -1705,6 +1705,7 @@ ${body}`;
 
       // ── 내 요금제 (읽기만) ── 서버 규칙(RLS)상 로그인한 사용자는 자기 구독 한 줄만 읽을 수 있어요. 이름 · 표시는 프로그램(PlanCatalog · AccountMenuText)과 같은 규칙
       const PLAN_NAMES = { GENERAL: 'DayFlow Starter', GENERAL_SYNC: 'DayFlow Plus', TAX: 'DayFlow Tax', TAX_SYNC: 'DayFlow Tax Prime' };
+      const TRIAL_NAMES = { GENERAL: '일반 (무료)', GENERAL_SYNC: '일반 (동기화)', TAX_SYNC: '세무 (동기화)' };   // 체험 중 고른 요금제 = 가입 STEP.2 · PC 첫 로그인 창과 같은 이름 (TrialModePolicy.StartPlanName · 2026-12-23)
       let plan = null;   // { state: 'loading' | 'ok' | 'none' | 'error', ... }
       const kstToday = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
       const dayDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
@@ -1722,7 +1723,7 @@ ${body}`;
         if (row.plan === 'trial') {
           if (left < 0) return { state: 'ok', ended: true, line: '무료 체험이 끝났어요 (무료 일반으로 이용 중)', badge: '체험 종료', period: `${end}까지`, next, level: 2 };
           return { state: 'ok', trial: true, left, level: left <= 7 ? 1 : 0,
-            line: `무료 체험 중 · ${tax ? '세무 기능 전체' : '일반 기능'}`,
+            line: `무료 체험 중 · ${TRIAL_NAMES[String(row.tier || '').toUpperCase()] || (tax ? '세무 기능 전체' : '일반 기능')}`,
             badge: left <= 0 ? '체험 마지막 날' : `무료체험 D-${left}`,
             period: `${end}까지 (${left <= 0 ? '오늘이 마지막 날' : left + '일 남음'})`, next };
         }
@@ -2044,9 +2045,11 @@ ${body}`;
     })();
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-    function openAuthModal(mode = 'signup') { dfAuth.switchTab(mode); document.getElementById('auth-modal').classList.remove('hidden'); setTimeout(() => document.getElementById('auth-email').focus(), 50); }
+    // 2026-12-23: config.js signupPage 가 true 면 [회원가입] · #signup 은 4단계 가입 페이지로 (예전 가입 창은 그대로 두고 false 로 다시 써요)
+    const useSignupPage = () => !!(window.DAYFLOW_CONFIG && DAYFLOW_CONFIG.signupPage);
+    function openAuthModal(mode = 'signup') { if (mode === 'signup' && useSignupPage()) { location.href = 'signup.html'; return; } dfAuth.switchTab(mode); document.getElementById('auth-modal').classList.remove('hidden'); setTimeout(() => document.getElementById('auth-email').focus(), 50); }
     function closeAuthModal() { if (document.documentElement.classList.contains('gated')) return; document.getElementById('auth-modal').classList.add('hidden'); }
-    function switchAuthTab(m) { dfAuth.switchTab(m); }
+    function switchAuthTab(m) { if (m === 'signup' && useSignupPage()) { location.href = 'signup.html'; return; } dfAuth.switchTab(m); }
     function openAccountModal() {
       const s = dfAuth.session; if (!s) return;
       document.getElementById('acc-email').textContent = s.email;

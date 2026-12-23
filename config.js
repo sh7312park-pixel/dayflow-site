@@ -3,6 +3,7 @@
 window.DAYFLOW_CONFIG = {
   // 지금은 연습(시험) 서버예요. 상용 서버로 바꾸는 것은 개발자가 "상용 전환"을 정한 뒤에만 해요.
   gate: 'auto',           // 임시 로그인 화면: true = 켬(회원만 로그인해서 봄 · 새 가입 막힘) · false = 엶 · 'auto' = 2027-04-01 0시(한국)부터 저절로 열되, 서버가 아직 연습 서버면 열지 않아요(연습 서버에 고객이 가입하지 않게 · 2026-12-17). 예전 설명: 2026-12-16 오후 상용 준비 때문에 다시 true
+  signupPage: true,       // 회원가입: true = 4단계 가입 페이지(signup.html · 2026-12-23) · false = 예전 가입 창(index.html 안 #auth-modal · 코드는 그대로 남겨 둠)
   siteUrl: 'https://www.dayflow.ai.kr',   // 홈페이지 대표 주소 (Supabase 의 Site URL 도 이 주소로)
   server: { url: 'https://hkzibewlwaeicsekxlnx.supabase.co', key: 'sb_publishable_xlRqwus1QP6XWZH21G-uIw_-jTQjlig' },
   legalVersion: '초안-2026-12.10',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.BetaVersion 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
