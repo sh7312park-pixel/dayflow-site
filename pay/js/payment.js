@@ -24,13 +24,14 @@ export function consentPayload(root, once) {
 }
 
 /** 정기결제 · 단건 · 카드 변경 시작 → 토스 창으로 이동해요 (돌아오는 일은 resume 이 맡아요) */
-export async function startPayment({ cfg, token, tier, months, once, cardChange, consent, toss, easyPay }, hooks) {
+export async function startPayment({ cfg, token, tier, months, once, cardChange, consent, toss, easyPay, switchMode }, hooks) {
+  const sw = !cardChange && (switchMode === "now" || switchMode === "later") ? switchMode : undefined;   // 110번 SQL: 다른 요금제로 바꾸는 시점 (서버가 다시 확인해요)
   assertReady(cfg, token);
   const tp = toss || window.TossPayments;
   const back = location.origin + location.pathname;   // 같은 페이지로 돌아와요
   if (once) {
     hooks.status("1) 동의 내용을 서버에 기록하고 주문을 만드는 중…");
-    const o = await call(cfg, token, "toss-payment-confirm", { action: "prepare", tier, consent });
+    const o = await call(cfg, token, "toss-payment-confirm", { action: "prepare", tier, consent, switch_mode: sw });
     if (!o.ok && o.body.error === "recurring_active") { hooks.onceBlocked(ONCE_BLOCK_MSG); return; }
     if (!o.ok) { hooks.status("주문을 만들지 못했어요: " + explain(o)); return; }
     session.set("agreed", "1");
@@ -51,7 +52,7 @@ export async function startPayment({ cfg, token, tier, months, once, cardChange,
     return;
   }
   hooks.status("1) 동의 내용을 서버에 기록하고 customerKey 받는 중…");
-  const p = await call(cfg, token, "toss-billing-issue", { action: "prepare", tier, months, consent, mode: cardChange ? "card_change" : undefined });
+  const p = await call(cfg, token, "toss-billing-issue", { action: "prepare", tier, months, consent, mode: cardChange ? "card_change" : undefined, switch_mode: sw });
   if (!p.ok) { hooks.status("카드 등록을 시작하지 못했어요: " + explain(p)); return; }
   session.set("agreed", "1"); session.set("mode", cardChange ? "card_change" : "");   // 동의한 상태로 카드 등록창에 갔다는 표시 (돌아왔을 때 결제 진행 조건)
   hooks.status("2) 토스 카드 등록 창을 여는 중…");

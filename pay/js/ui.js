@@ -107,6 +107,24 @@ export function renderChange(head, note, warn = false) {
   if (note) $("change-note").textContent = note;
 }
 
+/** 110번: 전환 시점 라디오. show = 보일지 · mode = "later" | "now" · subs = { later, now } 작은 글 · nowWarn = 즉시 전환 글을 주의 색으로 */
+export function renderSwitch(show, mode, subs = {}, nowWarn = false) {
+  $("switch-box").hidden = !show;
+  if (!show) return;
+  $("sw-later").checked = mode !== "now";
+  $("sw-now").checked = mode === "now";
+  $("sw-later-sub").textContent = subs.later || "";
+  $("sw-now-sub").textContent = subs.now || "";
+  $("sw-now-sub").className = nowWarn ? "warn" : "";
+}
+
+/** 110번: 결제 단추 위 '바로 전환할까요?' 확인 칸 (글이 없으면 숨김) */
+export function showNowAsk(text) {
+  $("now-ask").hidden = !text;
+  $("now-ask-t").textContent = text || "";
+  if (text) $("now-yes").focus({ preventScroll: true });
+}
+
 /** 단계 표시줄 (1 · 2 · 3) 과 1 · 2단계 화면. canGo = 단계 글자를 눌러 옮겨 갈 수 있는지 */
 export function renderStep(step, canGo = true) {
   for (const n of [1, 2, 3]) {

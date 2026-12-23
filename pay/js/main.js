@@ -1,5 +1,6 @@
 // 결제 페이지 진입점: 상태 보관 · 화면(ui.js)과 결제(payment.js) · 서버(api.js) 연결.
-import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync, serverTier, fullName } from "./plans.js";
+import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync, serverTier, fullName,
+  isOffice5, switchOffered, scheduledPaid, switchSubText, switchNoteText, nowAskText, OFFICE5_NOW_NOTE } from "./plans.js";
 import * as api from "./api.js";
 import * as ui from "./ui.js";
 import { consentPayload, startPayment, resume, onceAllowed, abandonOrder, ONCE_BLOCK_MSG } from "./payment.js";
@@ -18,7 +19,8 @@ setOffice5Extra(parseSeats(params.get("seats") ?? api.session.get("seats")));
 const CONFIRM = !CARD_CHANGE && Object.prototype.hasOwnProperty.call(PLANS, params.get("plan") || "") && (params.get("months") === "1" || params.get("months") === "12");
 
 // ── 상태: 이 탭에만 임시 보관 (탭을 닫으면 사라짐 · 비밀번호는 저장 안 함) ──
-const state = { tier: DEFAULT_PLAN, months: 12, kind: "recurring", method: "CARD", token: api.session.get("jwt") || "", who: api.session.get("who") || "", busy: false, step: CONFIRM || CARD_CHANGE || RETURNED ? 2 : 1 };
+const state = { tier: DEFAULT_PLAN, months: 12, kind: "recurring", method: "CARD", token: api.session.get("jwt") || "", who: api.session.get("who") || "", busy: false, step: CONFIRM || CARD_CHANGE || RETURNED ? 2 : 1,
+  sw: ["now", "later"].includes(params.get("sw")) ? params.get("sw") : api.session.get("sw") === "now" ? "now" : "later" };   // 110번: 다른 요금제로 바꾸는 시점 (앱 구독 창이 ?sw= 로 알려 줌 · 기본 = 현재 이용 기간 종료 후)
 const handoff = api.takeHandoffCode();   // 앱이 붙인 자동 로그인 코드 (주소에서는 바로 지워요)
 // 앱에서 넘어왔으면 이 탭에 남아 있던 로그인은 먼저 지워요 — 앱에 로그인한 계정이 아닌 계정으로 결제되지 않게
 if (handoff) { state.token = ""; state.who = ""; api.session.del("jwt"); api.session.del("who"); api.session.del("hat"); }
@@ -51,7 +53,7 @@ const EXPIRED_MSG = "결제창을 연 지 10분이 지났어요. 다른 계정�
   if (state.months !== 1) state.kind = "recurring";
 })();
 let askMonthly = false;   // 연간에서 자동 결제를 끄려고 해서 '월간 이용권으로 바꿀까요?'를 묻는 중
-const persist = () => { api.session.set("tier", state.tier); api.session.set("months", String(state.months)); api.session.set("kind", state.kind); api.session.set("jwt", state.token); };
+const persist = () => { api.session.set("tier", state.tier); api.session.set("months", String(state.months)); api.session.set("kind", state.kind); api.session.set("jwt", state.token); api.session.set("sw", state.sw); };
 
 const isOnce = () => state.kind === "once" && state.months === 1 && !CARD_CHANGE;   // 1개월 이용권(단건) 결제 방식
 const curQuote = () => quote(state.tier, state.months, isOnce());
@@ -63,14 +65,15 @@ const sameAsCurrent = () => !!CURRENT && !isOnce() && CURRENT.code === state.tie
 
 // ── 요금제 변경 미리 보기 (서버 계산): 로그인한 뒤 고른 요금제 · 주기마다 한 번 물어봐요. 확인이 끝나기 전 · 실패하면 결제 단추를 잠가요 (틀린 안내를 보고 결제하지 않게)
 const previews = new Map();   // "요금제|개월" → { state: "wait" | "ok" | "fail", data }
-const previewKey = () => state.tier + "|" + state.months;
+const swFor = () => (isOffice5(state.tier) ? null : state.sw);   // Office5 는 고르지 않아요 (결제 즉시 시작)
+const previewKey = () => state.tier + "|" + state.months + "|" + (swFor() || "");
 function currentPreview() {
   if (CARD_CHANGE || !cfg.ok || !loggedIn()) return { state: "ok", data: null };
   const key = previewKey();
   let p = previews.get(key);
   if (!p) {
     p = { state: "wait", data: null }; previews.set(key, p);
-    api.previewChange(cfg, state.token, serverTier(state.tier), state.months).then((r) => { p.state = r.ok ? "ok" : "fail"; p.data = r.ok ? r.data : null; if (previewKey() === key) refresh(); });
+    api.previewChange(cfg, state.token, serverTier(state.tier), state.months, swFor()).then((r) => { p.state = r.ok ? "ok" : "fail"; p.data = r.ok ? r.data : null; if (previewKey() === key) refresh(); });
   }
   return p;
 }
@@ -84,6 +87,10 @@ function refresh() {
   if (!loggedIn() && state.token) { state.token = ""; state.who = ""; api.session.del("who"); api.session.del("hat"); persist(); ui.setStatus(EXPIRED_MSG, "warn"); }
   ui.renderAuth(loggedIn(), state.who);
   const pre = currentPreview(), pv = changesNow(pre.data) ? pre.data : null;
+  const offered = !CARD_CHANGE && pre.state === "ok" && switchOffered(pre.data);   // 110번: 전환 시점을 고를 수 있는 결제 (서버가 알려 줌)
+  const trialPv = offered && Number.isInteger(pre.data.trial_days) && pre.data.trial_days > 0;
+  if (!CARD_CHANGE) ui.renderSwitch(offered, state.sw, { later: switchSubText("later", trialPv), now: switchSubText("now", trialPv) }, !trialPv);
+  if (!offered) ui.showNowAsk(null);
   if (!isOnce()) state.method = "CARD";   // 정기구독 · 카드 변경은 카드만
   ui.renderMethods(state.method, isOnce());
   if (!CARD_CHANGE) {
@@ -92,7 +99,7 @@ function refresh() {
     ui.renderCycle(state.months, state.kind, askMonthly ? quote(state.tier, 1, true).amount : null, gift, PLANS[state.tier]);
     const shown = withPeriod(curQuote(), pre.data);   // 서버가 계산한 이용 기간 (체험 중이면 체험 다음 날부터 등)
     ui.renderSummary(shown, pv ? pv.end.replace(/-/g, ".") : null, gift.text);
-    ui.renderConfirm(confirmInfo(CURRENT, shown, pv, BETA_SYNC), shown, !!pv);
+    ui.renderConfirm(confirmInfo(CURRENT, shown, pv || pre.data, BETA_SYNC), shown, !!pv);
     $("sec-methods").hidden = !isOnce();   // 결제 수단은 1개월 이용권(간편결제를 고를 수 있음)일 때만 보여요 — 정기결제는 카드만이라 고를 게 없어요
     $("yearly-note").hidden = isOnce() || state.months !== 12;   // 연간 구독: 중도 해지 환불 기준
     $("monthly-note").hidden = !$("yearly-note").hidden;
@@ -106,16 +113,20 @@ function refresh() {
   if ($("c-all").checked) ui.warnTerms(false);
   const q = curQuote();
   // 같은 요금제의 주기만 바꾸면 오늘은 결제되지 않고 카드만 등록돼요 (지금 기간이 끝난 다음 날 자동 결제). 다른 요금제는 오늘 결제하고 바로 바뀌어요
-  const label = CARD_CHANGE ? "카드 변경하기" : isOnce() ? won(q.amount) + " 결제하기 (한 번만)" : CURRENT && !pv ? "카드 등록하기 (오늘 결제 0원)" : won(q.amount) + (pv ? " 결제하고 요금제 변경하기" : " 결제하기");
+  const label = CARD_CHANGE ? "카드 변경하기" : isOnce() ? won(q.amount) + " 결제하기 (한 번만)" : offered ? won(q.amount) + " 결제하고 요금제 변경하기" : CURRENT && !pv && !scheduledPaid(pre.data) ? "카드 등록하기 (오늘 결제 0원)" : won(q.amount) + (pv ? " 결제하고 요금제 변경하기" : " 결제하기");
   const same = sameAsCurrent();
   $("same-note").hidden = !same;
   const diff = pre.state === "ok" && priceDiffers(pre);
-  const note = diff ? PRICE_DIFF : pre.state === "wait" && CURRENT ? PREVIEW_WAIT : pre.state === "fail" ? PREVIEW_FAIL : changeNoteText(CURRENT, state.tier, isOnce(), pv);   // 다른 요금제로 바꾸면: 오늘부터 바로 · 남은 금액은 날짜로
-  const prev = pv && PLANS[pv.prev_tier] ? pv.prev_tier : CURRENT ? CURRENT.code : null;
+  const office5Note = !CARD_CHANGE && isOffice5(state.tier) && pre.state === "ok" && !diff ? OFFICE5_NOW_NOTE : null;   // 110번: Office5 는 고르지 않고 한 줄만
+  const note = diff ? PRICE_DIFF : pre.state === "wait" && CURRENT ? PREVIEW_WAIT : pre.state === "fail" ? PREVIEW_FAIL
+    : offered ? switchNoteText(pre.data, state.tier)   // 110번: 고른 전환 시점의 날짜 (서버 계산)
+    : [changeNoteText(CURRENT, state.tier, isOnce(), pv), office5Note].filter(Boolean).join(" ") || null;   // 다른 요금제로 바꾸면: 오늘부터 바로 · 남은 금액은 날짜로
+  const prev = pv && PLANS[pv.prev_tier] ? pv.prev_tier : offered && PLANS[pre.data.prev_tier] ? pre.data.prev_tier : offered && PLANS[pre.data.keep_tier] ? pre.data.keep_tier : CURRENT ? CURRENT.code : null;
+  const later = offered && state.sw === "later";
   const head = pre.state === "ok" && !diff && note && prev && prev !== state.tier
-    ? { title: pv ? "요금제 즉시 변경 안내" : "요금제 변경 안내", pill: pv ? "오늘부터 적용" : "다음 기간부터 적용", from: fullName(prev), to: fullName(state.tier) } : null;
+    ? { title: pv ? "요금제 즉시 변경 안내" : "요금제 변경 안내", pill: later ? "현재 기간 종료 후 적용" : pv || offered ? "오늘부터 적용" : "다음 기간부터 적용", from: fullName(prev), to: fullName(state.tier) } : null;
   ui.renderChange(head, note, pre.state === "fail" || diff);
-  const line = same || diff || pre.state !== "ok" ? "" : payLineText(CURRENT, q, isOnce(), CARD_CHANGE, pv);
+  const line = same || diff || pre.state !== "ok" ? "" : payLineText(CURRENT, q, isOnce(), CARD_CHANGE, pv || pre.data);
   $("pay-line").textContent = line;
   $("pay-line").hidden = !line;
   ui.renderButton({ label, enabled: cfg.ok && loggedIn() && all.every((c) => c.checked) && !same && pre.state === "ok" && !diff, busy: state.busy });
@@ -166,24 +177,33 @@ $("ask-yes").addEventListener("click", () => { askMonthly = false; state.months 
 $("ask-no").addEventListener("click", () => { askMonthly = false; refresh(); });
 $("methods").addEventListener("click", (e) => { const b = e.target.closest("[data-method]"); if (b && !b.disabled) { state.method = b.dataset.method; refresh(); } });
 $("c-all").addEventListener("change", () => { reqs().forEach((c) => { c.checked = $("c-all").checked; }); refresh(); });
+// 110번: 전환 시점 고르기 → 그 시점으로 서버에 다시 물어봐요 (날짜 · 금액 안내가 바뀜)
+for (const id of ["sw-later", "sw-now"]) $(id).addEventListener("change", (e) => { if (e.target.checked) { state.sw = e.target.value === "now" ? "now" : "later"; ui.showNowAsk(null); persist(); refresh(); } });
 document.querySelectorAll(".c-req").forEach((c) => c.addEventListener("change", refresh));
 
 // 결제 시작 → 토스 창으로 이동해요 (성공하면 이 페이지를 떠나요)
-$("go").addEventListener("click", async () => {
+$("now-no").addEventListener("click", () => { ui.showNowAsk(null); $("go").focus(); });
+$("now-yes").addEventListener("click", () => { ui.showNowAsk(null); pay(true); });
+$("go").addEventListener("click", () => pay(false));
+async function pay(nowConfirmed) {
   try {
     if (!reqs().every((c) => c.checked)) return ui.setStatus("필수 약관에 모두 동의해 주세요.", "warn");   // 버튼이 잠겨 있지만 한 번 더 확인
     if (!loggedIn()) { refresh(); return ui.setStatus(EXPIRED_MSG, "warn"); }   // 버튼을 누르는 순간 한 번 더 (탭을 오래 열어 둔 경우)
     if (currentPreview().state !== "ok") return ui.setStatus(PREVIEW_FAIL, "warn");
     if (priceDiffers(currentPreview())) return ui.setStatus(PRICE_DIFF, "warn");
     if (sameAsCurrent()) return ui.setStatus("지금 이용 중인 요금제 · 결제 주기와 같아요. 다른 요금제나 결제 주기를 골라 주세요.", "warn");
+    // 110번: 유료 구독 중 '결제 후 즉시 전환'이면 단추 바로 위에서 한 번 더 물어요 (남은 기간은 환급 없이 끝나요)
+    const pre = currentPreview(), offered = !CARD_CHANGE && switchOffered(pre.data), ask = offered ? nowAskText(pre.data) : null;
+    if (ask && !nowConfirmed) return ui.showNowAsk(ask);
+    if (offered) api.session.set("swnote", switchNoteText(pre.data, state.tier) || ""); else api.session.del("swnote");   // 완료 화면에서 다시 보여 줄 안내 (토스 창에 다녀와도)
     state.busy = true; refresh(); persist();
-    await startPayment({ cfg, token: state.token, tier: serverTier(state.tier), months: state.months, once: isOnce(), cardChange: CARD_CHANGE, consent: consentPayload(document, isOnce()), easyPay: isOnce() && state.method !== "CARD" ? state.method : null }, {
+    await startPayment({ cfg, token: state.token, tier: serverTier(state.tier), months: state.months, once: isOnce(), cardChange: CARD_CHANGE, consent: consentPayload(document, isOnce()), easyPay: isOnce() && state.method !== "CARD" ? state.method : null, switchMode: offered ? state.sw : null }, {
       status: (t) => ui.setStatus(t),
       onceBlocked: (t) => { state.kind = "recurring"; persist(); ui.showOnceBlock(t); ui.setStatus(t, "warn"); },
     });
   } catch (e) { ui.setStatus("오류: " + e.message, "err"); }
   finally { state.busy = false; refresh(); }
-});
+}
 
 // 닫기: 창을 닫아 보고(앱이 연 탭은 못 닫을 수 있어요), 안 닫히면 "닫힘" 화면
 let returning = false;   // 토스에서 돌아와 서버에 결제를 확인하는 중
@@ -206,7 +226,11 @@ function withAutoRows(info, res, q) {
     : [["오늘 결제한 금액", "0원"]];   // card_changed
   return { ...info, rows: [...info.rows, ...add] };
 }
-const receipt = (res) => receiptInfo(res, curQuote());   // 완료 화면 내용 (plans.js · 점검 페이지가 확인)
+const receipt = (res) => {   // 완료 화면 내용 (plans.js · 점검 페이지가 확인) · 110번: 고른 전환 시점 안내를 맨 앞에
+  const info = receiptInfo(res, curQuote()), sw = api.session.get("swnote");
+  api.session.del("swnote");
+  return sw && res.type !== "card_changed" ? { ...info, lead: sw + " " + info.lead } : info;
+};
 (async () => {
   returning = RETURNED;
   let res;

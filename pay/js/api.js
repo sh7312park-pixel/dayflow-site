@@ -49,11 +49,11 @@ export async function call(cfg, token, fn, body) {
  * 요금제를 바꾸면 어떻게 되는지 서버에 미리 물어봐요 (plan_change_preview · 저장하지 않음).
  * { ok: true, data } = data.immediate 가 true 면 오늘부터 바로 바뀜 · { ok: true, data: null } = 아직 이 기능이 없는 서버(예전 방식) · { ok: false } = 확인 실패
  */
-export async function previewChange(cfg, token, tier, months) {
+export async function previewChange(cfg, token, tier, months, mode = null) {
   try {
     const r = await fetch(cfg.url + "/rest/v1/rpc/plan_change_preview", {
       method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.pub, Authorization: "Bearer " + token },
-      body: JSON.stringify({ p_tier: tier, p_months: months }),
+      body: JSON.stringify(mode === "now" || mode === "later" ? { p_tier: tier, p_months: months, p_mode: mode } : { p_tier: tier, p_months: months }),   // p_mode: 110번 SQL 전환 시점
     });
     if (r.status === 404) return { ok: true, data: null };
     const j = await r.json().catch(() => null);

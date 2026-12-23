@@ -87,6 +87,37 @@ export const BETA_SYNC_LOSS = "지금 결제하면 3월 31일까지 쓰던 베�
 /** 앱이 알려 준 '베타 동기화를 켜 둔 체험 계정' 표시 (?betasync=1 · 표시용) */
 export const parseBetaSync = (params) => params.get("betasync") === "1";
 
+/** 110번 SQL: 서버 미리 보기가 '전환 시점을 고를 수 있는 결제'라고 알려 줬는지 (다른 요금제 · 유료 이용 중이거나 무료 체험 중 · Office5 는 아님) */
+export const switchOffered = (pv) => !!pv && (pv.switch_mode === "now" || pv.switch_mode === "later");
+/** 전환 시점이 '종료 후'인데 유료 이용 중이라 오늘 결제하고 다음 기간부터 바뀌는 결제인지 */
+export const scheduledPaid = (pv) => !!pv && pv.scheduled === true;
+/** 무료 체험 중인 계정의 미리 보기인지 (남은 체험 날이 있음) */
+const inTrial = (pv) => !!pv && Number.isInteger(pv.trial_days) && pv.trial_days > 0;
+/** 라디오 아래 작은 글 (고르기 전 설명). trial = 무료 체험 중 */
+export function switchSubText(mode, trial) {
+  if (mode === "later") return trial ? "남은 무료 체험 동안은 지금 요금제를 쓰고, 체험 다음 날부터 새 요금제 시작" : "남은 기간 끝까지 사용 후, 종료 다음 날부터 새 요금제 시작";
+  return trial ? "기능은 오늘 바로 새 요금제로 · 유료 기간은 남은 체험 다음 날부터" : "오늘부터 바로 시작. 일할 계산 · 환급 없이 기존 남은 기간은 종료됩니다.";
+}
+/** 고른 전환 시점의 안내 (서버가 계산한 날짜) · pv = 그 시점으로 받은 미리 보기 */
+export function switchNoteText(pv, tier) {
+  if (!switchOffered(pv) || !PLANS[tier]) return null;
+  const name = fullName(tier), to = josa(name, "으로", "로"), dot = (s) => String(s).replace(/-/g, ".");
+  if (pv.switch_mode === "later") {
+    if (scheduledPaid(pv)) return "남은 기간(" + dot(pv.prev_end) + "까지) 끝까지 사용 후, 종료 다음 날(" + dot(pv.start) + ")부터 " + name + to + " 바뀌어요. 이용 기간은 " + dot(pv.start) + " ~ " + dot(pv.end) + "이에요.";
+    const keep = PLANS[pv.keep_tier] ? fullName(pv.keep_tier) : "지금 요금제";
+    return "남은 무료 체험(" + dot(dayBefore(pv.start) || pv.start) + "까지) 동안은 " + keep + josa(keep, "을", "를") + " 그대로 쓰고, " + dot(pv.start) + "부터 " + name + to + " 바뀌어요. 이용 기간은 " + dot(pv.start) + " ~ " + dot(pv.end) + "이에요.";
+  }
+  if (inTrial(pv)) return "결제하면 기능은 오늘 바로 " + name + to + " 바뀌어요. 유료 이용 기간은 남은 무료 체험 다음 날(" + dot(pv.start) + ")부터 " + dot(pv.end) + "까지예요.";
+  return "결제하면 오늘부터 바로 " + name + to + " 바뀌어요 (" + dot(pv.start) + " ~ " + dot(pv.end) + "). 일할 계산 · 환급 없이 기존 남은 기간" + (pv.dropped_days > 0 ? " " + pv.dropped_days + "일" : "") + "은 종료됩니다.";
+}
+/** 유료 구독 중 '결제 후 즉시 전환'이라 결제 전에 한 번 더 물어야 하는지 · 물을 글 */
+export function nowAskText(pv) {
+  if (!switchOffered(pv) || pv.switch_mode !== "now" || pv.immediate !== true) return null;
+  return "지금 요금제의 남은 기간" + (pv.dropped_days > 0 ? " " + pv.dropped_days + "일" : "") + "은 일할 계산 · 환급 없이 오늘 종료돼요. 바로 전환할까요?";
+}
+/** Office5 를 고르면 전환 시점 대신 보여 주는 한 줄 */
+export const OFFICE5_NOW_NOTE = "팀원 초대를 위해 결제 즉시 시작됩니다.";
+
 /** 서버 미리 보기(plan_change_preview)가 '오늘부터 바로 바뀜'인지 */
 export const changesNow = (pv) => !!pv && pv.immediate === true;
 
@@ -125,7 +156,7 @@ export function payLineText(current, q, once, cardChange, pv = null) {
   if (!q) return "";
   if (once) return "오늘 " + won(q.amount) + " 한 번만 결제 · 자동 결제 없음";
   const every = q.yearly ? "매년" : "매월";
-  if (current && !changesNow(pv)) return "오늘은 결제되지 않아요 · 지금 기간이 끝난 뒤부터 " + every + " " + won(q.amount) + " 자동 결제";
+  if (current && !changesNow(pv) && !scheduledPaid(pv)) return "오늘은 결제되지 않아요 · 지금 기간이 끝난 뒤부터 " + every + " " + won(q.amount) + " 자동 결제";
   return "오늘 " + won(q.amount) + " 결제 · 이후 " + every + " 자동 결제";
 }
 
@@ -194,7 +225,7 @@ function receiptInfoBase(res, q) {
  */
 export function confirmInfo(current, q, pv = null, betaSync = false) {
   if (!q) return null;
-  const p = q.plan, once = q.once, now = changesNow(pv), scheduled = !!current && !once && !now;
+  const p = q.plan, once = q.once, now = changesNow(pv), scheduled = !!current && !once && !now && !scheduledPaid(pv);   // 110번: 다른 요금제를 '종료 후 전환'으로 고르면 오늘 결제해요
   const dot = (s) => String(s).replace(/-/g, ".");
   const cycle = once ? "1개월 이용권 (한 번만 결제)" : q.yearly ? "연간 구독 (12개월)" : "월간 구독 (매월)";
   const amount = scheduled ? won(0) : won(q.amount);
