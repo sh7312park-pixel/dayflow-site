@@ -90,7 +90,7 @@ function refresh() {
   const offered = !CARD_CHANGE && pre.state === "ok" && switchOffered(pre.data);   // 110번: 전환 시점을 고를 수 있는 결제 (서버가 알려 줌)
   const trialPv = offered && Number.isInteger(pre.data.trial_days) && pre.data.trial_days > 0;
   const team = isOffice5(state.tier);   // 111번: Office5 즉시 전환은 기존 요금제 기간이 그대로 유효 (잃는 것이 없어 빨간 글이 아님)
-  if (!CARD_CHANGE) ui.renderSwitch(offered, state.sw, { later: switchSubText("later", trialPv, team), now: switchSubText("now", trialPv, team) }, !trialPv && !team);
+  if (!CARD_CHANGE) ui.renderSwitch(offered, state.sw, { later: switchSubText("later", trialPv, team), now: switchSubText("now", trialPv, team) }, trialPv || !team);   // 112번: 체험 중 즉시 전환은 남은 체험이 없어져서 빨간 글
   if (!offered) ui.showNowAsk(null);
   if (!isOnce()) state.method = "CARD";   // 정기구독 · 카드 변경은 카드만
   ui.renderMethods(state.method, isOnce());

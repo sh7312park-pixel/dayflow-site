@@ -6,8 +6,8 @@ window.DAYFLOW_CONFIG = {
   signupPage: true,       // 회원가입: true = 4단계 가입 페이지(signup.html · 2026-12-23) · false = 예전 가입 창(index.html 안 #auth-modal · 코드는 그대로 남겨 둠)
   siteUrl: 'https://www.dayflow.ai.kr',   // 홈페이지 대표 주소 (Supabase 의 Site URL 도 이 주소로)
   server: { url: 'https://hkzibewlwaeicsekxlnx.supabase.co', key: 'sb_publishable_xlRqwus1QP6XWZH21G-uIw_-jTQjlig' },
-  legalVersion: '초안-2026-12.14',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.BetaVersion 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
-  legalVersionOpen: '초안-2027-04.10',   // 2027-04-01 부터의 버전 (베타 조항 뺀 문서 · LegalConfig.OpenVersion) — 아래에서 날짜로 골라요
+  legalVersion: '초안-2026-12.17',   // 가입할 때 동의한 약관 · 방침 버전 (프로그램의 LegalConfig.BetaVersion 과 같은 값 — 문서가 바뀌면 같이 바꿔요)
+  legalVersionOpen: '초안-2027-04.13',   // 2027-04-01 부터의 버전 (베타 조항 뺀 문서 · LegalConfig.OpenVersion) — 아래에서 날짜로 골라요
   legalDraft: true,        // 약관 · 방침이 아직 초안이면 true (페이지에 "초안" 띠와 확인 필요 표시가 나와요). 확정되면 false
   supportEmail: 'support@dayflow.ai.kr',   // 고객센터 이메일 (Resend 수신 → 서버 고객 메일함. 2026-12-10 수신 시험 성공)
   downloadUrl: 'https://github.com/sh7312park-pixel/dayflow/releases/download/practice/DayFlow_Setup_v1.1.115_Unified.exe',         // Windows 설치 파일 공개 주소 (아직 정해지지 않음)

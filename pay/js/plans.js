@@ -3,7 +3,7 @@
 //    tests/server 가 이 파일의 요금을 읽어 서버 · 앱 요금과 대조해요 → 아래 한 줄 모양(`코드: { name: "…",` 다음 줄 `monthly: …, yearly: …`)을 바꾸지 마세요.
 
 export const PLANS = {
-  GENERAL:      { name: "DayFlow Starter",
+  GENERAL:      { name: "DayFlow 무료(일반)",
     monthly: 0, yearly: 0, subtitle: "일반 · 메모 · D-Day", tag: "즉시 이용 가능", sync: false, accent: "starter", recommended: false },
   GENERAL_SYNC: { name: "DayFlow Plus",
     monthly: 2990, yearly: 29900, subtitle: "클라우드 동기화 포함", tag: "동기화 포함", sync: true, accent: "plus", recommended: true },
@@ -20,7 +20,7 @@ export const ALL_PLAN_ORDER = ["GENERAL", "GENERAL_SYNC", "TAX", "TAX_SYNC", "OF
 // 판매하지 않는(숨긴) 요금제: 결제 화면에 카드가 안 보이고 고를 수 없어요. 요금 · 이름은 PLANS 에 그대로 둬요(다시 팔 때 여기서만 빼면 돼요 · 앱 License.cs PlanInfo.Hidden 과 같게).
 // 2026-12-18: 세무(로컬 · DayFlow Tax) 숨김 → 일반 · 일반동기화 · 세무동기화 세 가지만 팔아요
 export const HIDDEN_PLANS = ["TAX"];
-// 결제하지 않는 무료 요금제 (2026-12-18: 일반 Starter 무료 · 서버 요금표에서도 꺼 둠 → 74번 SQL). 결제 화면에는 늘 안 보이고 고를 수 없어요 (무료는 앱에서 로그인만 하면 써요)
+// 결제하지 않는 무료 요금제 (2026-12-18: 무료(일반) · 서버 요금표에서도 꺼 둠 → 74번 SQL). 결제 화면에는 늘 안 보이고 고를 수 없어요 (무료는 앱에서 로그인만 하면 써요)
 export const FREE_PLANS = ["GENERAL"];
 export const PLAN_ORDER = ALL_PLAN_ORDER.filter((c) => !HIDDEN_PLANS.includes(c) && !FREE_PLANS.includes(c));
 /** 결제 화면에 보일 요금제: 판매 중인 유료 요금제 + (숨긴 요금제라도) 지금 구독 중인 것 (앱 구독 창과 같은 규칙) · 무료 요금제는 늘 빠짐 */
@@ -54,7 +54,7 @@ export function parseCurrent(params) {
   return { code, cycle: cycle === 1 || cycle === 12 ? cycle : 0, until: typeof until === "string" && /^\d{4}-\d{2}-\d{2}$/.test(until) && Number.isFinite(Date.parse(until + "T00:00:00Z")) ? until : null };
 }
 
-/** 요금제 이름 뒤의 조사: 받침이 있는 이름(… Prime)은 앞의 것, 없는 이름(Starter · Plus · Tax)은 뒤의 것 */
+/** 요금제 이름 뒤의 조사: 받침이 있는 이름(… Prime)은 앞의 것, 없는 이름(Plus · Tax)은 뒤의 것 · 무료(일반)은 '반' 받침이라 앞의 것 */
 export const PLAN_TAGS = { GENERAL: "일반", GENERAL_SYNC: "일반동기화", TAX: "세무", TAX_SYNC: "세무동기화", OFFICE5: "팀 · 세무동기화", OFFICE5_GENERAL: "팀 · 일반동기화" };   // 앱 SubscribeWindow.TagText 와 같게
 /** 영어 이름 뒤에 한국어 이름: "DayFlow Plus (일반동기화)" */
 export const fullName = (code) => PLANS[code].name + " (" + PLAN_TAGS[code] + ")";
@@ -68,7 +68,7 @@ const josa = (name, closed, open) => ((name.replace(/[^가-힣]/g, "").slice(-1)
 export function withPeriod(q, data) {
   if (!q || !data || data.immediate !== false || !dayAfter(data.start) || !dayAfter(data.end) || data.end < data.start) return q;
   const at = (s) => new Date(s + "T00:00:00Z");
-  return { ...q, period: { start: at(data.start), end: at(data.end), next: at(dayAfter(data.end)) }, exact: true, trialDays: Number.isInteger(data.trial_days) && data.trial_days > 0 ? data.trial_days : 0 };
+  return { ...q, period: { start: at(data.start), end: at(data.end), next: at(dayAfter(data.end)) }, exact: true, trialDays: data.trial_dropped === true ? Math.max(Number(data.dropped_days) || 0, 0) : Number.isInteger(data.trial_days) && data.trial_days > 0 ? data.trial_days : 0, trialDropped: data.trial_dropped === true };   // 112번: 체험 중 즉시 전환은 없어지는 체험 날
 }
 
 /** 무료 체험 중에 결제할 때의 한 줄 (체험이 아니면 빈 글): 비동기화 요금제는 체험을 다 쓴 뒤 시작 · 동기화 요금제는 바로 시작하고 체험은 끝남.
@@ -77,7 +77,7 @@ function trialText(q, now = Date.now(), betaSync = false) {
   if (!q.exact || !q.trialDays) return "";
   // 베타 기간에 동기화를 켜 둔 체험 계정이 동기화 없는 요금제를 고르면: 결제하면 베타 동기화가 바로 꺼져요 (앱이 ?betasync=1 로 알려 줌 · 2026-12-17)
   const loss = betaSync && !q.plan.sync && ymd(todayKST(now)) <= BETA_LAST_DAY ? BETA_SYNC_LOSS : "";
-  const kept = !q.plan.sync || (q.period && q.period.start > todayKST(now));
+  const kept = !q.trialDropped && (!q.plan.sync || (q.period && q.period.start > todayKST(now)));   // 112번: 체험 중 즉시 전환은 남은 체험이 끝나요
   return loss + (kept ? "남은 무료 체험 " + q.trialDays + "일을 그대로 다 쓴 뒤에 시작돼요. " : "결제하면 오늘부터 바로 시작되고, 남은 무료 체험 " + q.trialDays + "일은 끝나요. ");
 }
 /** 베타 마지막 날 (앱 BetaConfig.End · 서버 beta_end() 와 같음) */
@@ -96,9 +96,11 @@ const inTrial = (pv) => !!pv && Number.isInteger(pv.trial_days) && pv.trial_days
 /** 라디오 아래 작은 글 (고르기 전 설명). trial = 무료 체험 중 */
 export function switchSubText(mode, trial, team = false) {
   if (mode === "later") return trial ? "남은 무료 체험 동안은 지금 요금제를 쓰고, 체험 다음 날부터 새 요금제 시작" : "남은 기간 끝까지 사용 후, 종료 다음 날부터 새 요금제 시작";
-  if (trial) return "기능은 오늘 바로 새 요금제로 · 유료 기간은 남은 체험 다음 날부터";
+  if (trial) return TRIAL_NOW_SUB;
   return team ? OFFICE5_HOLD_SUB : "오늘부터 바로 시작. 일할 계산 · 환급 없이 기존 남은 기간은 종료됩니다.";
 }
+/** 112번: 무료 체험 중 '결제 후 즉시 전환' 설명 (결제한 날부터 유료 기간 · 남은 체험은 보상 없이 끝남) — 앱 PlanSwitch.TrialNowSub 와 같은 글 */
+export const TRIAL_NOW_SUB = "오늘부터 바로 새 요금제와 유료 기간 시작. 남은 무료 체험 기간은 보상 없이 종료됩니다.";
 /** 111번: Office5 '결제 후 즉시 전환' 설명 (기존 요금제 기간은 그대로 유효 · Office5 가 끝난 뒤 남아 있으면 기존 요금제로) — 앱 SubscribeWindow.Office5HoldSub 와 같은 글 */
 export const OFFICE5_HOLD_SUB = "오늘부터 바로 시작. 기존 요금제는 원래 끝나는 날까지 유효하고, Office5가 끝난 뒤 남아 있으면 기존 요금제로 돌아갑니다.";
 /** 고른 전환 시점의 안내 (서버가 계산한 날짜) · pv = 그 시점으로 받은 미리 보기 */
@@ -110,6 +112,7 @@ export function switchNoteText(pv, tier) {
     const keep = PLANS[pv.keep_tier] ? fullName(pv.keep_tier) : "지금 요금제";
     return "남은 무료 체험(" + dot(dayBefore(pv.start) || pv.start) + "까지) 동안은 " + keep + josa(keep, "을", "를") + " 그대로 쓰고, " + dot(pv.start) + "부터 " + name + to + " 바뀌어요. 이용 기간은 " + dot(pv.start) + " ~ " + dot(pv.end) + "이에요.";
   }
+  if (pv.trial_dropped === true) return "결제하면 오늘부터 바로 " + name + to + " 바뀌어요 (" + dot(pv.start) + " ~ " + dot(pv.end) + "). 남은 무료 체험" + (pv.dropped_days > 0 ? " " + pv.dropped_days + "일" : " 기간") + "은 보상 없이 종료됩니다.";   // 112번: 체험 중 즉시 전환
   if (inTrial(pv)) return "결제하면 기능은 오늘 바로 " + name + to + " 바뀌어요. 유료 이용 기간은 남은 무료 체험 다음 날(" + dot(pv.start) + ")부터 " + dot(pv.end) + "까지예요.";
   if (pv.hold_tier && PLANS[pv.hold_tier] && pv.hold_end) {   // 111번: Office5 로 즉시 — 기존 요금제 기간은 그대로 유효
     const old = fullName(pv.hold_tier);
@@ -119,6 +122,7 @@ export function switchNoteText(pv, tier) {
 }
 /** 유료 구독 중 '결제 후 즉시 전환'이라 결제 전에 한 번 더 물어야 하는지 · 물을 글 */
 export function nowAskText(pv) {
+  if (switchOffered(pv) && pv.switch_mode === "now" && pv.trial_dropped === true) return "남은 무료 체험" + (pv.dropped_days > 0 ? " " + pv.dropped_days + "일" : " 기간") + "은 보상 없이 오늘 종료돼요. 바로 전환할까요?";   // 112번: 체험 중 즉시 전환
   if (!switchOffered(pv) || pv.switch_mode !== "now" || pv.immediate !== true || pv.hold_tier) return null;   // 111번: Office5 는 기존 기간이 그대로 유효해서 묻지 않아요
   return "지금 요금제의 남은 기간" + (pv.dropped_days > 0 ? " " + pv.dropped_days + "일" : "") + "은 일할 계산 · 환급 없이 오늘 종료돼요. 바로 전환할까요?";
 }

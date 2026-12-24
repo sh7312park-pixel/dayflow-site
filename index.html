@@ -169,7 +169,7 @@
 <style>
 :root{--df:#087F5B;--ink:#142c25}body{color:var(--ink)}header{box-shadow:0 3px 20px #123b2510} .df-wrap{max-width:1200px;margin:auto;padding-left:28px;padding-right:28px}.df-hero{background:radial-gradient(ellipse at 85% 35%,#d5eee1 0,transparent 58%),#f6faf8;padding:88px 0 76px;overflow:hidden}.df-hero-grid{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:45px}.df-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--df);margin-bottom:24px}.df-hero h1{font-size:clamp(35px,4.2vw,60px);line-height:1.23;letter-spacing:-.065em;font-weight:800;color:var(--ink)}.df-hero h1 em{font-style:normal;color:var(--df)}.df-hero p{font-size:16px;line-height:1.9;color:#52665e;margin:24px 0}.df-actions{display:flex;gap:10px;flex-wrap:wrap}.df-primary,.df-secondary{display:inline-flex;align-items:center;justify-content:center;padding:15px 22px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s}.df-primary{background:var(--df);color:white;box-shadow:0 8px 20px #087f5b25}.df-primary:hover{background:#065d43;transform:translateY(-2px)}.df-secondary{background:white;border:1px solid #cbded4;color:var(--df)}.df-secondary:hover{background:#eaf5ef}.df-note{font-size:12px;color:#60736a;margin-top:18px}.df-product{position:relative;padding:18px 38px 38px 0}.df-window{background:white;border:1px solid #d4e5dc;border-radius:18px;box-shadow:0 28px 65px #164c3024;overflow:hidden}.df-windowbar,.df-windowfoot{display:flex;justify-content:space-between;padding:14px;background:#087f5b;color:white;font-size:12px}.df-windowfoot{background:#f1f7f3;color:#087f5b}.df-calendar{padding:14px}.df-days,.df-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.df-days span{text-align:center;font-size:11px;color:#77877e;padding:8px}.df-dates>div{min-height:59px;border:1px solid #edf2ee;padding:5px;font-size:11px;overflow:hidden}.df-dates small{display:block;background:#eaf5ef;color:#087f5b;font-size:8px;padding:3px;margin-top:4px;border-radius:3px}.df-dates .red,.df-phone-task.red{background:#fff0ed;color:#b83d31}.df-today{background:#eaf5ef}.df-phone{position:absolute;right:0;bottom:26px;width:155px;background:white;border:5px solid #203e33;border-radius:23px;padding:13px 9px;box-shadow:0 14px 35px #163b3040;font-size:12px}.df-phone-top{color:#087f5b;font-weight:800;display:flex;justify-content:space-between;margin-bottom:20px}.df-phone small{display:block;color:#78867e;margin:5px 0 12px}.df-phone-task{background:#eaf5ef;border-left:3px solid #087f5b;margin:7px 0;padding:8px 5px;font-size:9px;border-radius:4px}.df-phone-bottom{font-size:9px;text-align:center;margin-top:24px;color:#087f5b}.df-shot{border-radius:16px;overflow:hidden;border:1px solid #d4e5dc;box-shadow:0 28px 65px #164c3024;background:#1c4a4f}.df-shot img{display:block;width:100%;height:auto}.df-compact{position:absolute;right:0;bottom:26px;width:150px;height:auto;border-radius:14px;box-shadow:0 14px 35px #163b3055;border:2px solid #ffffff55}.df-preview-label{position:absolute;bottom:0;left:0;font-size:11px;color:#64786d}.df-strip{border-block:1px solid #e0ebe5;background:white}.df-strip-grid{display:grid;grid-template-columns:repeat(3,1fr);padding-block:27px;gap:20px}.df-strip-grid b,.df-strip-grid span{display:block}.df-strip-grid b{font-size:16px;margin-bottom:6px}.df-strip-grid span,.df-download p{font-size:12px;color:#65786e}.df-download{display:flex;align-items:center;gap:12px;padding-block:26px;border-bottom:1px solid #e0ebe5}.df-download>div{margin-right:auto}#pricing [id^=price-] .text-2xl{font-size:29px;letter-spacing:-1px}#pricing h3{font-size:16px}#pricing li{line-height:1.65}#pricing button{font-size:13px}section[id]{scroll-margin-top:80px}@media(max-width:800px){.df-hero-grid{grid-template-columns:1fr;gap:25px}.df-hero{padding:48px 0}.df-wrap{padding-inline:20px}.df-strip-grid{grid-template-columns:1fr;gap:16px}.df-download{flex-wrap:wrap}.df-download>div{width:100%}.df-dates>div{min-height:43px}.df-compact{width:104px}.df-product{padding-right:24px}} 
 
-/* 요금제 5장(세무 로컬 숨김): 넓은 화면 = 윗줄 개인 3장 · 아랫줄 Office5 2장 / 중간 화면 = Starter 한 줄 + 2장씩 */
+/* 요금제 5장(세무 로컬 숨김): 넓은 화면 = 윗줄 개인 3장 · 아랫줄 Office5 2장 / 중간 화면 = 무료(일반) 한 줄 + 2장씩 */
 @media (min-width:640px) and (max-width:1023px){#pricing-grid>:first-child{grid-column:span 2}}
 @media (min-width:1024px){#pricing-grid{grid-template-columns:repeat(6,minmax(0,1fr));max-width:64rem}#pricing-grid>*{grid-column:span 2}#pricing-grid>.df-team{grid-column:span 3}}
 </style></head>
@@ -465,7 +465,7 @@
         <!-- 버전 전환 탭 -->
         <div class="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs mt-6">
           <button id="ver-btn-general" onclick="switchVersionTab('general')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-brand transition-all">
-            일반용 (Starter / Plus)
+            일반용 (무료(일반) / Plus)
           </button>
           <button id="ver-btn-tax" onclick="switchVersionTab('tax')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand text-white transition-all">
             세무용 (Tax Prime)
@@ -515,11 +515,11 @@
       <!-- 요금제 카드 그리드 -->
       <div id="pricing-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto mt-8">
         
-        <!-- 1. DayFlow Starter -->
+        <!-- 1. DayFlow 무료(일반) -->
         <div class="rounded-3xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-brand/40 transition-all">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-lg font-extrabold text-slate-900">DayFlow Starter</h3>
+              <h3 class="text-lg font-extrabold text-slate-900">DayFlow 무료(일반)</h3>
               <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">일반 · 로컬</span>
             </div>
             <div id="price-starter" class="mb-4">
@@ -536,7 +536,7 @@
               <li class="flex items-center gap-2 text-slate-400"><span>—</span> 모바일 앱 동기화 미포함</li>
             </ul>
           </div>
-          <button onclick="selectPlan('DayFlow Starter')" class="w-full py-3 rounded-xl border border-slate-300 hover:border-brand hover:text-brand font-bold text-xs transition-colors">
+          <button onclick="selectPlan('DayFlow 무료(일반)')" class="w-full py-3 rounded-xl border border-slate-300 hover:border-brand hover:text-brand font-bold text-xs transition-colors">
             무료로 시작하기
           </button>
         </div>
@@ -556,10 +556,10 @@
               <div class="text-xs text-brand font-medium mt-1">일정 · 메모 클라우드 동기화</div>
             </div>
             <p class="text-xs text-slate-700 pb-4 mb-4 border-b border-brand/15 font-medium">
-              Starter 전체 기능 + 일정 · 메모 클라우드 동기화
+              무료(일반) 전체 기능 + 일정 · 메모 클라우드 동기화
             </p>
             <ul class="space-y-2.5 text-xs text-slate-800 mb-6">
-              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <strong>DayFlow Starter 모든 기능 포함</strong></li>
+              <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <strong>DayFlow 무료(일반) 모든 기능 포함</strong></li>
               <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> <strong>모바일 앱 연동 (앱 출시 준비 중)</strong></li>
               <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 사무실·집 여러 PC의 변경을 합쳐서 보존</li>
               <li class="flex items-center gap-2"><span class="text-brand font-bold">✓</span> 동기화 직전 자동 백업</li>
@@ -1384,7 +1384,7 @@
                 무거운 웹 캘린더를 켤 필요 없이 바탕화면 위에서 투명도를 조절해 쓰세요. 체크리스트, 포스트잇, 환율 계산기까지 실무 효율을 높여줍니다.
               </p>
               <a href="#pricing" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline">
-                Starter / Plus 요금제 확인하기 →
+                무료(일반) / Plus 요금제 확인하기 →
               </a>
             </div>
             <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1411,7 +1411,7 @@
     }
 
     // 요금표 (앱 PlanCatalog · 서버 요금표와 같아야 해요): [월 요금, 연 요금]. 정상가 · 할인율은 여기서 계산해요
-    const PLAN_PRICES = { 'price-starter': [0, 0], 'price-plus': [2990, 29900], 'price-tax': [1990, 19900], 'price-tax-prime': [4990, 49900], 'price-office5-general': [11900, 119000], 'price-office5-tax': [19900, 199000] };   // Starter(일반) = 무료
+    const PLAN_PRICES = { 'price-starter': [0, 0], 'price-plus': [2990, 29900], 'price-tax': [1990, 19900], 'price-tax-prime': [4990, 49900], 'price-office5-general': [11900, 119000], 'price-office5-tax': [19900, 199000] };   // 무료(일반) = 무료
     const OFFICE5_CARDS = [['office5-general', 'Plus를', 'price-plus', [2490, 24900]], ['office5-tax', 'Tax Prime을', 'price-tax-prime', [3990, 39900]]];   // [카드, 비교할 개인 요금제, 추가 1명 값]
     const wonText = (n) => n.toLocaleString('ko-KR') + '원';
     function yearlyBenefit([monthly, yearly]) {
@@ -1510,9 +1510,9 @@
           : `구독과 결제는 <strong>설치한 DayFlow 프로그램</strong>의 <strong>[구독 및 요금제]</strong> 화면에서 관리자 한 명이 진행해요. (${currentBilling === 'yearly' ? '연간 구독은 10개월 요금으로 12개월 이용' : '월 구독'})<br/><br/>결제한 뒤 초대코드를 팀원에게 보내면 바로 합류해요.`,
         '팀 요금제'
       );
-      if (planName === 'DayFlow Starter') return showInfoModal(
-        'DayFlow Starter 안내',
-        `Starter(일반)는 <strong>무료</strong>예요. 결제나 카드 등록 없이 프로그램을 설치하고 가입 · 로그인하면 일정 · 메모 · D-Day를 계속 쓸 수 있어요.<br/><br/>세무 기능이나 클라우드 동기화가 필요하면 프로그램의 <strong>[구독 및 요금제]</strong> 화면에서 구독해 주세요.`,
+      if (planName === 'DayFlow 무료(일반)') return showInfoModal(
+        'DayFlow 무료(일반) 안내',
+        `무료(일반)은 <strong>무료</strong>예요. 결제나 카드 등록 없이 프로그램을 설치하고 가입 · 로그인하면 일정 · 메모 · D-Day를 계속 쓸 수 있어요.<br/><br/>세무 기능이나 클라우드 동기화가 필요하면 프로그램의 <strong>[구독 및 요금제]</strong> 화면에서 구독해 주세요.`,
         '무료 안내'
       );
       if (window.DF_BETA) return showInfoModal(
@@ -1551,7 +1551,7 @@
       },
       {
         cat: 'sync',
-        q: '일반용(Starter/Plus)과 세무용(Tax Prime)은 어떤 차이가 있나요?',
+        q: '일반용(무료(일반)/Plus)과 세무용(Tax Prime)은 어떤 차이가 있나요?',
         a: '일반용은 바탕화면 달력, 체크리스트, 포스트잇, D-Day, 일반·환율 계산기를 제공합니다. 세무용은 여기에 더해 부가세·원천세·법인세 자동 이월 캘린더, 마감 역산 준비 일정, 전표 누적 부가세 계산기, 4대보험·간이세액표 급여 계산기 및 급여명세서 PDF·급여대장 출력, 법정동 기반 관할 기관 찾기 기능이 추가로 포함됩니다.'
       },
       {
@@ -1704,7 +1704,7 @@ ${body}`;
 
 
       // ── 내 요금제 (읽기만) ── 서버 규칙(RLS)상 로그인한 사용자는 자기 구독 한 줄만 읽을 수 있어요. 이름 · 표시는 프로그램(PlanCatalog · AccountMenuText)과 같은 규칙
-      const PLAN_NAMES = { GENERAL: 'DayFlow Starter', GENERAL_SYNC: 'DayFlow Plus', TAX: 'DayFlow Tax', TAX_SYNC: 'DayFlow Tax Prime' };
+      const PLAN_NAMES = { GENERAL: 'DayFlow 무료(일반)', GENERAL_SYNC: 'DayFlow Plus', TAX: 'DayFlow Tax', TAX_SYNC: 'DayFlow Tax Prime' };
       const TRIAL_NAMES = { GENERAL: '일반 (무료)', GENERAL_SYNC: '일반 (동기화)', TAX_SYNC: '세무 (동기화)' };   // 체험 중 고른 요금제 = 가입 STEP.2 · PC 첫 로그인 창과 같은 이름 (TrialModePolicy.StartPlanName · 2026-12-23)
       let plan = null;   // { state: 'loading' | 'ok' | 'none' | 'error', ... }
       const kstToday = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
