@@ -1,6 +1,6 @@
 // 결제 페이지 진입점: 상태 보관 · 화면(ui.js)과 결제(payment.js) · 서버(api.js) 연결.
 import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync, serverTier, fullName,
-  isOffice5, switchOffered, scheduledPaid, switchSubText, switchNoteText, nowAskText, OFFICE5_NOW_NOTE } from "./plans.js";
+  isOffice5, switchOffered, scheduledPaid, switchSubText, switchNoteText, nowAskText } from "./plans.js";
 import * as api from "./api.js";
 import * as ui from "./ui.js";
 import { consentPayload, startPayment, resume, onceAllowed, abandonOrder, ONCE_BLOCK_MSG } from "./payment.js";
@@ -65,7 +65,7 @@ const sameAsCurrent = () => !!CURRENT && !isOnce() && CURRENT.code === state.tie
 
 // ── 요금제 변경 미리 보기 (서버 계산): 로그인한 뒤 고른 요금제 · 주기마다 한 번 물어봐요. 확인이 끝나기 전 · 실패하면 결제 단추를 잠가요 (틀린 안내를 보고 결제하지 않게)
 const previews = new Map();   // "요금제|개월" → { state: "wait" | "ok" | "fail", data }
-const swFor = () => (isOffice5(state.tier) ? null : state.sw);   // Office5 는 고르지 않아요 (결제 즉시 시작)
+const swFor = () => state.sw;   // 111번: Office5 도 전환 시점을 골라요
 const previewKey = () => state.tier + "|" + state.months + "|" + (swFor() || "");
 function currentPreview() {
   if (CARD_CHANGE || !cfg.ok || !loggedIn()) return { state: "ok", data: null };
@@ -89,7 +89,8 @@ function refresh() {
   const pre = currentPreview(), pv = changesNow(pre.data) ? pre.data : null;
   const offered = !CARD_CHANGE && pre.state === "ok" && switchOffered(pre.data);   // 110번: 전환 시점을 고를 수 있는 결제 (서버가 알려 줌)
   const trialPv = offered && Number.isInteger(pre.data.trial_days) && pre.data.trial_days > 0;
-  if (!CARD_CHANGE) ui.renderSwitch(offered, state.sw, { later: switchSubText("later", trialPv), now: switchSubText("now", trialPv) }, !trialPv);
+  const team = isOffice5(state.tier);   // 111번: Office5 즉시 전환은 기존 요금제 기간이 그대로 유효 (잃는 것이 없어 빨간 글이 아님)
+  if (!CARD_CHANGE) ui.renderSwitch(offered, state.sw, { later: switchSubText("later", trialPv, team), now: switchSubText("now", trialPv, team) }, !trialPv && !team);
   if (!offered) ui.showNowAsk(null);
   if (!isOnce()) state.method = "CARD";   // 정기구독 · 카드 변경은 카드만
   ui.renderMethods(state.method, isOnce());
@@ -117,10 +118,9 @@ function refresh() {
   const same = sameAsCurrent();
   $("same-note").hidden = !same;
   const diff = pre.state === "ok" && priceDiffers(pre);
-  const office5Note = !CARD_CHANGE && isOffice5(state.tier) && pre.state === "ok" && !diff ? OFFICE5_NOW_NOTE : null;   // 110번: Office5 는 고르지 않고 한 줄만
   const note = diff ? PRICE_DIFF : pre.state === "wait" && CURRENT ? PREVIEW_WAIT : pre.state === "fail" ? PREVIEW_FAIL
     : offered ? switchNoteText(pre.data, state.tier)   // 110번: 고른 전환 시점의 날짜 (서버 계산)
-    : [changeNoteText(CURRENT, state.tier, isOnce(), pv), office5Note].filter(Boolean).join(" ") || null;   // 다른 요금제로 바꾸면: 오늘부터 바로 · 남은 금액은 날짜로
+    : changeNoteText(CURRENT, state.tier, isOnce(), pv);   // 다른 요금제로 바꾸면: 오늘부터 바로 · 남은 금액은 날짜로
   const prev = pv && PLANS[pv.prev_tier] ? pv.prev_tier : offered && PLANS[pre.data.prev_tier] ? pre.data.prev_tier : offered && PLANS[pre.data.keep_tier] ? pre.data.keep_tier : CURRENT ? CURRENT.code : null;
   const later = offered && state.sw === "later";
   const head = pre.state === "ok" && !diff && note && prev && prev !== state.tier
