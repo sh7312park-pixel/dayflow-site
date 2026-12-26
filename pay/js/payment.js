@@ -110,6 +110,8 @@ export async function resume({ cfg, token, search }, hooks) {
     const c = await call(cfg, token, "toss-billing-charge", { action: "first" });
     // 이미 유료 기간이 남아 있음(409 already_paid): 실패가 아니라 '변경 예약' — 지금 기간이 끝나면 등록한 카드 · 새 주기로 자동 결제돼요
     if (!c.ok && c.status === 409 && c.body.error === "already_paid") return { type: "scheduled", end: typeof c.body.end === "string" ? c.body.end : null, card };
+    // 카드를 등록하는 사이 Office5 팀에 합류함: 서버가 결제하지 않고 자동결제도 껐어요 (아래의 '다시 시도할 수 있어요' 안내는 맞지 않음)
+    if (c.body.error === "in_team" || c.body.error === "member_of_other_team") return { type: "charge_failed", card, message: "결제하지 않았고 자동결제도 꺼 두었어요: " + explain(c) };
     return c.ok
       ? { type: "billing_done", end: c.body.end, card, receipt: typeof c.body.receipt_url === "string" ? c.body.receipt_url : null }
       : { type: "charge_failed", card, message: "카드는 등록됐지만 첫 결제가 되지 않았어요: " + explain(c)

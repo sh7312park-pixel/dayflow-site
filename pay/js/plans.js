@@ -242,7 +242,7 @@ export function confirmInfo(current, q, pv = null, betaSync = false) {
   let next, note;
   if (once) {
     next = "없음 (자동 결제 안 함)";
-    note = trialText(q, Date.now(), betaSync) + (now ? "새 요금제의 마지막 날은 " + dot(pv.end) : "이용 기간은 " + dotted(q.period.start) + " ~ " + dotted(q.period.end)) + "이에요. 끝나면 읽기 전용으로 바뀌고, 계속 쓰려면 다시 결제해 주세요.";
+    note = trialText(q, Date.now(), betaSync) + (now ? "새 요금제의 마지막 날은 " + dot(pv.end) : "이용 기간은 " + dotted(q.period.start) + " ~ " + dotted(q.period.end)) + "이에요. 끝나면 무료(일반)로 바뀌고, 계속 쓰려면 다시 결제해 주세요.";
   } else if (scheduled) {
     const from = current.until ? dayAfter(current.until) : null;
     next = (from ? dot(from) : "지금 이용 기간이 끝난 다음 날") + " · " + won(q.amount);
