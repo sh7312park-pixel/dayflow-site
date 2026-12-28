@@ -260,7 +260,7 @@ if (CARD_CHANGE) {
   for (const id of ["sel", "sec-auto", "refund-box", "stepper", "back", "cf-cycle"]) $(id).hidden = true;
   $("cc-note").hidden = false; $("title").textContent = "카드 변경"; $("h-sum").textContent = "새 카드 등록";
 }
-if (cfg.ok) $("env-banner").hidden = false;
+if (cfg.ok && cfg.env === "practice") $("env-banner").hidden = false;   // 실제 결제 페이지에는 '테스트 결제 환경' 안내를 보이지 않아요
 ui.showView("form");
 if (!cfg.ok) ui.setStatus("결제 페이지 설정(config.js)이 없어요. 관리자에게 문의해 주세요.", "err");
 refresh();

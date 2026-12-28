@@ -6,7 +6,7 @@
 //
 // hooks: { status(text), onceBlocked(text) } · 결과(resume): { type: none | cancelled | once_done | billing_done | scheduled | card_changed | charge_failed | error, ... }
 //   scheduled = 구독 중에 같은 요금제의 결제 주기만 바꿔 카드를 등록함: 지금은 결제하지 않고 지금 기간(end)이 끝난 다음 날 자동 결제 (변경 예약). 다른 요금제는 바로 결제돼서 billing_done
-import { call, assertReady, session } from "./api.js";
+import { call, assertReady, session, NoAnswerError } from "./api.js";
 import { explain } from "./errors.js";
 
 // 동의 안내문 버전: index.html 의 동의 글(data-consent)을 고치면 함께 올려요. 서버(consent_documents)에 같은 버전 · 같은 글이 게시돼 있어야 동의가 기록돼요 (tests/server 가 글이 같은지 확인해요)
@@ -14,6 +14,16 @@ export const CONSENT_VERSION = "2026-12-draft4";
 /** 사용자가 토스 창에서 직접 취소(닫기)한 경우의 코드 — 오류가 아니라 '취소'로 안내해요 */
 export const USER_CANCEL_CODES = ["PAY_PROCESS_CANCELED", "USER_CANCEL"];
 export const ONCE_BLOCK_MSG = "현재 정기구독 이용 중입니다. 단건 결제는 정기구독 해지 및 만료 후에 이용할 수 있습니다";
+
+// 토스에서 돌아온 뒤 서버의 답을 못 받았을 때: 결제됐는지 모르므로 '실패'라고 하지 않고, 두 번 결제하지 않게 안내해요.
+//   서버 쪽: 이용권은 토스에 물어봐서 맞추고 · 카드 등록 뒤 첫 결제는 갱신 작업(10분마다)이 이어서 처리해요 (toss-billing-charge run_due)
+const CHECK_APP = " 10분쯤 뒤 DayFlow 앱의 구독 창에서 확인해 주세요.";
+export const NO_ANSWER = {
+  once: "인터넷 연결이 끊겼거나 서버의 답이 늦어서 결제 결과를 확인하지 못했어요.\n결제됐을 수도 있으니 [결제하기]를 다시 누르지 말아 주세요. 결제됐다면 서버가 토스에 물어봐서 자동으로 맞춰요(약 10분 안)." + CHECK_APP,
+  issue: "인터넷 연결이 끊겼거나 서버의 답이 늦어서 카드가 등록됐는지 확인하지 못했어요.\n카드가 등록됐다면 서버가 약 10분 안에 첫 결제를 이어서 진행하니, [결제하기]를 다시 누르지 말아 주세요." + CHECK_APP,
+  card: "인터넷 연결이 끊겼거나 서버의 답이 늦어서 카드가 바뀌었는지 확인하지 못했어요. 이 화면에서는 결제하지 않았어요.\nDayFlow 앱의 구독 창에서 카드 번호를 확인해 주세요.",
+  first: "카드는 등록됐지만, 인터넷 연결이 끊겼거나 서버의 답이 늦어서 첫 결제 결과를 확인하지 못했어요.\n서버가 약 10분 안에 이어서 처리하니, [결제하기]를 다시 누르지 말아 주세요." + CHECK_APP,
+};
 
 /** 화면에 보인 동의 글 그대로 (공백만 한 칸으로 정리) — 지문은 서버가 계산. 1개월 이용권(단건)은 자동 갱신이 없어서 정기결제 동의는 빼고 3가지만 보내요 */
 export function consentPayload(root, once) {
@@ -87,17 +97,19 @@ export async function resume({ cfg, token, search }, hooks) {
         receipt: typeof c.body.receipt_url === "string" ? c.body.receipt_url : null, payLabel: typeof c.body.pay_label === "string" ? c.body.pay_label : null };
       return { type: "error", message: "결제가 완료되지 않았어요: " + explain(c)
         + (c.body.status === "pending" ? "\n승인 결과를 확인하지 못했어요. 중복 결제되지 않게 [결제하기]를 다시 누르지 말고 기다려 주세요 — 서버가 토스에 물어봐서 자동으로 맞춰요(약 10분 안)." : "") };
-    } catch (e) { return { type: "error", message: "오류: " + e.message }; }
+    } catch (e) { return { type: "error", message: e instanceof NoAnswerError ? NO_ANSWER.once : "오류: " + e.message }; }
   }
 
   // 정기결제 카드 등록창에서 돌아옴 → 빌링키 발급(서버) → 첫 결제(서버)
   const authKey = q.get("authKey"), customerKey = q.get("customerKey");
   if (!authKey || !customerKey) return { type: "none" };
   history.replaceState(null, "", location.pathname);   // 주소창에서 authKey 지우기
+  let step = "issue";   // 답을 못 받았을 때 어디까지 갔는지 (안내가 달라요)
   try {
     if (session.get("agreed") !== "1") return { type: "error", message: "약관 동의 확인이 없어서 결제를 진행하지 않았어요. 처음부터 다시 진행해 주세요." };
     session.del("agreed");
     assertReady(cfg, token);
+    if (session.get("mode") === "card_change") step = "card";
     hooks.status("3) 서버에 카드 등록(빌링키 발급) 요청 중… (최대 60초)");
     const r = await call(cfg, token, "toss-billing-issue", { action: "issue", authKey, customerKey });
     if (!r.ok) return { type: "error", message: "카드를 등록하지 못했어요: " + explain(r) };
@@ -106,6 +118,7 @@ export async function resume({ cfg, token, search }, hooks) {
       session.del("mode");
       return { type: "card_changed", card };
     }
+    step = "first";
     hooks.status("카드 등록 완료 (" + card + ")\n4) 첫 결제 진행 중… (최대 60초)");
     const c = await call(cfg, token, "toss-billing-charge", { action: "first" });
     // 이미 유료 기간이 남아 있음(409 already_paid): 실패가 아니라 '변경 예약' — 지금 기간이 끝나면 등록한 카드 · 새 주기로 자동 결제돼요
@@ -117,7 +130,11 @@ export async function resume({ cfg, token, search }, hooks) {
       : { type: "charge_failed", card, message: "카드는 등록됐지만 첫 결제가 되지 않았어요: " + explain(c)
           // 서버 규칙: 첫 결제가 실패해도 자동결제는 켜진 채 남아서, 이용 기간이 끝나면 등록한 카드로 다시 결제를 시도할 수 있어요 (결제_승인_설정.sql billing_due)
           + "\n등록한 카드로 자동결제가 켜져 있어서, 이용 기간이 끝나면 이 카드로 다시 결제를 시도할 수 있어요. 원하지 않으시면 DayFlow 앱의 구독 창에서 [자동 결제 해지] 또는 [카드 정보 삭제]를 눌러 주세요. 다른 카드로 결제하려면 처음부터 다시 진행해 주세요." };
-  } catch (e) { return { type: "error", message: "오류: " + e.message }; }
+  } catch (e) {
+    if (!(e instanceof NoAnswerError)) return { type: "error", message: "오류: " + e.message };
+    if (step === "card") session.del("mode");
+    return { type: "error", message: NO_ANSWER[step] };
+  }
 }
 
 /**

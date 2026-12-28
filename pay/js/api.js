@@ -7,20 +7,23 @@ export const session = {
   del: (k) => sessionStorage.removeItem("dfw_" + k),
 };
 
-/** config.js 읽기. 지금은 연습(practice) 환경 · 값이 다 있을 때만 ok (실결제는 의식적으로 켜기 전까지 막힘) */
+/** config.js 읽기. 환경은 practice(연습) · production(상용) 두 가지뿐이고, 값이 다 있을 때만 ok */
 export function loadConfig() {
   const c = window.DAYFLOW_PAY_CONFIG || {};
   const cfg = { env: c.env, url: String(c.supabaseUrl || "").trim().replace(/\/+$/, ""), pub: String(c.publishableKey || "").trim(), ck: String(c.tossClientKey || "").trim() };
-  cfg.ok = cfg.env === "practice" && !!cfg.url && !!cfg.pub && !!cfg.ck;
+  cfg.ok = (cfg.env === "practice" || cfg.env === "production") && !!cfg.url && !!cfg.pub && !!cfg.ck;
   return cfg;
 }
 
-/** 서버 · 키 확인 (로그인 전에도 쓰는 부분). 문제가 있으면 사용자에게 보일 글로 Error */
+/** 서버 · 키 확인 (로그인 전에도 쓰는 부분). 문제가 있으면 사용자에게 보일 글로 Error. 연습 = 연습 서버 + 테스트 키 · 상용 = 상용 서버 + 실서비스 키 — 하나라도 섞이면 거절해요 */
 export function assertConfig(cfg) {
   if (!cfg.ok) throw new Error("결제 페이지가 아직 준비되지 않았어요. 고객센터로 문의해 주세요.");
   if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(cfg.url)) throw new Error("서버 주소 설정이 올바르지 않아요");
-  if (cfg.url.includes("iboreccphqjapseumgvl")) throw new Error("상용 서버 주소예요. 지금은 연습 서버(hkzibewlwaeicsekxlnx)만 쓸 수 있어요");
-  if (!cfg.ck.startsWith("test_ck_")) throw new Error("토스 클라이언트 키는 test_ck_ 로 시작하는 테스트 키만 쓸 수 있어요");
+  const prod = cfg.env === "production", prodUrl = cfg.url === "https://iboreccphqjapseumgvl.supabase.co";
+  if (prod && !prodUrl) throw new Error("실제 결제 페이지인데 상용 서버 주소가 아니에요");
+  if (!prod && prodUrl) throw new Error("상용 서버 주소예요. 연습 결제 페이지에서는 연습 서버(hkzibewlwaeicsekxlnx)만 쓸 수 있어요");
+  if (prod && !cfg.ck.startsWith("live_ck_")) throw new Error("실제 결제 페이지에서는 토스 실서비스 키(live_ck_)만 쓸 수 있어요");
+  if (!prod && !cfg.ck.startsWith("test_ck_")) throw new Error("토스 클라이언트 키는 test_ck_ 로 시작하는 테스트 키만 쓸 수 있어요");
 }
 
 export function jwtExp(t) { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000; } catch { return 0; } }
@@ -34,14 +37,26 @@ export function assertReady(cfg, token) {
   if (!isLoggedIn(token)) throw new Error("로그인 시간이 지났어요 (약 1시간). 다시 로그인해 주세요.");
 }
 
-/** 서버 함수 호출 (Supabase Edge Function) */
-export async function call(cfg, token, fn, body) {
-  const r = await fetch(cfg.url + "/functions/v1/" + fn, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: cfg.pub, Authorization: "Bearer " + token },
-    body: JSON.stringify(body),
-  });
-  const j = await r.json().catch(() => ({}));
+/** 서버의 답을 기다리는 시간. 서버가 토스를 최대 60초 기다리므로 그보다 길게 (짧으면 결제된 것을 못 보고 끊어요) */
+export const CALL_TIMEOUT_MS = 90 * 1000;
+/** 인터넷이 끊기거나 답이 너무 늦음 → 서버가 처리했는지 알 수 없는 상태 (거절 · 실패와 구분해서 안내해요) */
+export class NoAnswerError extends Error {
+  constructor() { super("인터넷 연결이 끊겼거나 서버의 답이 늦어요. 연결을 확인하고 다시 시도해 주세요."); this.name = "NoAnswerError"; }
+}
+
+/** 서버 함수 호출 (Supabase Edge Function). 답을 못 받으면 NoAnswerError */
+export async function call(cfg, token, fn, body, timeoutMs = CALL_TIMEOUT_MS) {
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeoutMs);
+  let r, j;
+  try {
+    r = await fetch(cfg.url + "/functions/v1/" + fn, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: cfg.pub, Authorization: "Bearer " + token },
+      body: JSON.stringify(body), signal: ac.signal,
+    });
+    j = await r.json().catch((e) => { if (r.ok || ac.signal.aborted) throw e; return {}; });   // 성공이라는데 내용을 못 읽었으면 결과를 모르는 것
+  } catch { throw new NoAnswerError(); }
+  finally { clearTimeout(timer); }
   return { ok: r.ok, status: r.status, body: j };
 }
 
