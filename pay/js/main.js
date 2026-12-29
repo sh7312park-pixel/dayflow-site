@@ -1,5 +1,5 @@
 // 결제 페이지 진입점: 상태 보관 · 화면(ui.js)과 결제(payment.js) · 서버(api.js) 연결.
-import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, withPeriod, parseBetaSync, serverTier, fullName,
+import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, dueToday, PAY_AT, withPeriod, parseBetaSync, serverTier, fullName,
   isOffice5, switchOffered, scheduledPaid, switchSubText, switchNoteText, nowAskText } from "./plans.js";
 import * as api from "./api.js";
 import * as ui from "./ui.js";
@@ -113,8 +113,8 @@ function refresh() {
   $("c-all").checked = all.length > 0 && all.every((c) => c.checked);
   if ($("c-all").checked) ui.warnTerms(false);
   const q = curQuote();
-  // 같은 요금제의 주기만 바꾸면 오늘은 결제되지 않고 카드만 등록돼요 (지금 기간이 끝난 다음 날 자동 결제). 다른 요금제는 오늘 결제하고 바로 바뀌어요
-  const label = CARD_CHANGE ? "카드 변경하기" : isOnce() ? won(q.amount) + " 결제하기 (한 번만)" : offered ? won(q.amount) + " 결제하고 요금제 변경하기" : CURRENT && !pv && !scheduledPaid(pre.data) ? "카드 등록하기 (오늘 결제 0원)" : won(q.amount) + (pv ? " 결제하고 요금제 변경하기" : " 결제하기");
+  // 같은 요금제의 주기만 바꾸면 오늘은 결제되지 않고 카드만 등록돼요 (지금 기간 마지막 날 오전 7시에 자동 결제). 다른 요금제는 오늘 결제하고 바로 바뀌어요
+  const label = CARD_CHANGE ? "카드 변경하기" : isOnce() ? won(q.amount) + " 결제하기 (한 번만)" : offered ? won(q.amount) + " 결제하고 요금제 변경하기" : CURRENT && !pv && !scheduledPaid(pre.data) ? (dueToday(CURRENT.until) ? "카드 등록하기" : "카드 등록하기 (오늘 결제 0원)") : won(q.amount) + (pv ? " 결제하고 요금제 변경하기" : " 결제하기");
   const same = sameAsCurrent();
   $("same-note").hidden = !same;
   const diff = pre.state === "ok" && priceDiffers(pre);
@@ -220,7 +220,7 @@ $("done-close").addEventListener("click", closeModal);
 // ── 토스에서 돌아왔을 때 ──
 /** 완료 화면에 자동 결제 상태 · 다음 결제일 · 오늘 결제한 금액을 더해요 (서버가 준 마지막 날 · 고른 금액만 씀) */
 function withAutoRows(info, res, q) {
-  const add = res.type === "billing_done" ? [["자동 결제", "켜짐 (언제든 해지 가능)"], ["다음 자동 결제일", res.end && dayAfter(res.end) ? dayAfter(res.end) + " · " + won(q.amount) : "앱 구독 창에서 확인해 주세요"]]
+  const add = res.type === "billing_done" ? [["자동 결제", "켜짐 (언제든 해지 가능)"], ["다음 자동 결제일", res.end && dayAfter(res.end) ? res.end + PAY_AT + " · " + won(q.amount) : "앱 구독 창에서 확인해 주세요"]]
     : res.type === "once_done" ? [["자동 결제", "없음 (한 번만 결제)"]]
     : res.type === "scheduled" ? [["자동 결제", "켜짐 (언제든 해지 가능)"], ["오늘 결제한 금액", "0원"]]
     : [["오늘 결제한 금액", "0원"]];   // card_changed

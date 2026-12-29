@@ -5,12 +5,12 @@
 //  카드 변경: prepare(mode=card_change) → 카드 등록창 → issue → 결제하지 않고 끝
 //
 // hooks: { status(text), onceBlocked(text) } · 결과(resume): { type: none | cancelled | once_done | billing_done | scheduled | card_changed | charge_failed | error, ... }
-//   scheduled = 구독 중에 같은 요금제의 결제 주기만 바꿔 카드를 등록함: 지금은 결제하지 않고 지금 기간(end)이 끝난 다음 날 자동 결제 (변경 예약). 다른 요금제는 바로 결제돼서 billing_done
+//   scheduled = 구독 중에 같은 요금제의 결제 주기만 바꿔 카드를 등록함: 지금은 결제하지 않고 지금 기간 마지막 날(end) 오전 7시에 자동 결제 (변경 예약). 다른 요금제는 바로 결제돼서 billing_done
 import { call, assertReady, session, NoAnswerError } from "./api.js";
 import { explain } from "./errors.js";
 
 // 동의 안내문 버전: index.html 의 동의 글(data-consent)을 고치면 함께 올려요. 서버(consent_documents)에 같은 버전 · 같은 글이 게시돼 있어야 동의가 기록돼요 (tests/server 가 글이 같은지 확인해요)
-export const CONSENT_VERSION = "2026-12-draft4";
+export const CONSENT_VERSION = "2026-12-draft5";
 /** 사용자가 토스 창에서 직접 취소(닫기)한 경우의 코드 — 오류가 아니라 '취소'로 안내해요 */
 export const USER_CANCEL_CODES = ["PAY_PROCESS_CANCELED", "USER_CANCEL"];
 export const ONCE_BLOCK_MSG = "현재 정기구독 이용 중입니다. 단건 결제는 정기구독 해지 및 만료 후에 이용할 수 있습니다";
@@ -121,15 +121,15 @@ export async function resume({ cfg, token, search }, hooks) {
     step = "first";
     hooks.status("카드 등록 완료 (" + card + ")\n4) 첫 결제 진행 중… (최대 60초)");
     const c = await call(cfg, token, "toss-billing-charge", { action: "first" });
-    // 이미 유료 기간이 남아 있음(409 already_paid): 실패가 아니라 '변경 예약' — 지금 기간이 끝나면 등록한 카드 · 새 주기로 자동 결제돼요
+    // 이미 유료 기간이 남아 있음(409 already_paid): 실패가 아니라 '변경 예약' — 지금 기간 마지막 날 오전 7시에 등록한 카드 · 새 주기로 자동 결제돼요
     if (!c.ok && c.status === 409 && c.body.error === "already_paid") return { type: "scheduled", end: typeof c.body.end === "string" ? c.body.end : null, card };
     // 카드를 등록하는 사이 Office5 팀에 합류함: 서버가 결제하지 않고 자동결제도 껐어요 (아래의 '다시 시도할 수 있어요' 안내는 맞지 않음)
     if (c.body.error === "in_team" || c.body.error === "member_of_other_team") return { type: "charge_failed", card, message: "결제하지 않았고 자동결제도 꺼 두었어요: " + explain(c) };
     return c.ok
       ? { type: "billing_done", end: c.body.end, card, receipt: typeof c.body.receipt_url === "string" ? c.body.receipt_url : null }
       : { type: "charge_failed", card, message: "카드는 등록됐지만 첫 결제가 되지 않았어요: " + explain(c)
-          // 서버 규칙: 첫 결제가 실패해도 자동결제는 켜진 채 남아서, 이용 기간이 끝나면 등록한 카드로 다시 결제를 시도할 수 있어요 (결제_승인_설정.sql billing_due)
-          + "\n등록한 카드로 자동결제가 켜져 있어서, 이용 기간이 끝나면 이 카드로 다시 결제를 시도할 수 있어요. 원하지 않으시면 DayFlow 앱의 구독 창에서 [자동 결제 해지] 또는 [카드 정보 삭제]를 눌러 주세요. 다른 카드로 결제하려면 처음부터 다시 진행해 주세요." };
+          // 서버 규칙: 첫 결제가 실패해도 자동결제는 켜진 채 남아서, 이용 기간 마지막 날 오전 7시에 등록한 카드로 다시 결제를 시도할 수 있어요 (결제_승인_설정.sql billing_due)
+          + "\n등록한 카드로 자동결제가 켜져 있어서, 이용 기간 마지막 날 오전 7시부터 이 카드로 다시 결제를 시도할 수 있어요. 원하지 않으시면 DayFlow 앱의 구독 창에서 [자동 결제 해지] 또는 [카드 정보 삭제]를 눌러 주세요. 다른 카드로 결제하려면 처음부터 다시 진행해 주세요." };
   } catch (e) {
     if (!(e instanceof NoAnswerError)) return { type: "error", message: "오류: " + e.message };
     if (step === "card") session.del("mode");

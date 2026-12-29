@@ -38,7 +38,7 @@ export function renderCycle(months, kind, askAmount = null, benefit = null, plan
   const once = months === 1 && kind === "once";
   for (const b of document.querySelectorAll("#cycleSeg [data-months]")) b.setAttribute("aria-checked", String(Number(b.dataset.months) === months));
   $("c-auto").checked = !once;
-  $("auto-sub").textContent = once ? "꺼짐 · 한 번만 결제" : "이용 기간이 끝날 때마다 등록한 카드로 자동 결제돼요";
+  $("auto-sub").textContent = once ? "꺼짐 · 한 번만 결제" : "이용 기간 마지막 날 오전 7시마다 등록한 카드로 자동 결제돼요";
   $("s-monthly").textContent = once ? "1개월 이용권" : "매월 자동 결제";
   $("auto-off-note").hidden = !once;
   $("ask-monthly").hidden = months !== 12 || askAmount === null;

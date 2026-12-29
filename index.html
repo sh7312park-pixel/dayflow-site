@@ -1566,7 +1566,7 @@
       {
         cat: 'policy',
         q: '결제 후 환불 규정, 기기 변경, 클라우드 데이터 보관 기간이 궁금합니다.',
-        a: '• 환불: 연간 구독은 결제 후 <strong>7일 이내에 해지하면 전액 환불</strong>됩니다. 7일이 지나면 일할 계산 없이 이용한 개월 수만큼 월 정상 요금을 빼고 환불합니다. 월간 구독은 7일 이내에 사용하지 않은 경우 전액 환불됩니다. 자세한 기준은 이용약관을 따릅니다.<br/>• 자동 결제는 앱에서 언제든 해지할 수 있습니다.<br/>• 데이터: 구독이 끝나도 내 PC의 일정·메모·백업 파일은 지워지지 않습니다. 클라우드 동기화로 서버에 올린 자료는 앱의 안내와 이용약관에 따라 처리됩니다.'
+        a: '• 환불: 연간 구독은 결제 후 <strong>7일 이내에 해지하면 전액 환불</strong>됩니다. 7일이 지나면 일할 계산 없이 이용한 개월 수만큼 월 정상 요금을 빼고 환불합니다. 월간 구독은 7일 이내에 사용하지 않은 경우 전액 환불됩니다. 자세한 기준은 이용약관을 따릅니다.<br/>• 자동 결제는 이용 기간 마지막 날 오전 7시에 진행되며 앱에서 언제든 해지할 수 있습니다. 다음 결제를 원하지 않으시면 그날 오전 7시 이전까지 해지해 주세요.<br/>• 데이터: 구독이 끝나도 내 PC의 일정·메모·백업 파일은 지워지지 않습니다. 클라우드 동기화로 서버에 올린 자료는 앱의 안내와 이용약관에 따라 처리됩니다.'
       }
     ];
 
@@ -2084,7 +2084,6 @@ ${body}`;
     }
     // ── Office5 관리자 보기 (읽기만 · 문구는 PC 프로그램 Team.cs TeamPolicy 와 같음 · 2026-12-19) ──
     const teamKst = ts => { const t = ts ? new Date(ts) : null; return t && !isNaN(t) ? new Date(t.getTime() + 9 * 3600000).toISOString().slice(0, 10) : null; };
-    const teamNextDay = ymd => /^\d{4}-\d{2}-\d{2}$/.test(ymd || '') ? new Date(Date.parse(ymd + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10) : (ymd || '-');
     const teamWon = n => Number(n).toLocaleString('en-US');
     function teamStatusText(o) {   // = TeamPolicy.StatusText
       if (o.status === 'beta') return '베타 무료 이용 중 · ' + (o.team_end || '2027년 3월 31일') + '까지';
@@ -2095,7 +2094,7 @@ ${body}`;
       const base = gen ? (yr ? 119000 : 11900) : (yr ? 199000 : 19900), seat = gen ? (yr ? 24900 : 2490) : (yr ? 39900 : 3990);
       const seats = o.pending_seats_total != null ? o.pending_seats_total : o.seats_total, extra = Math.max(0, seats - 5);
       const total = o.next_amount != null ? o.next_amount : base + extra * seat;
-      return '구독 중 · 다음 결제일 ' + teamNextDay(o.paid_until) + ' · 다음 결제 예정 ' + teamWon(total) + '원' + (yr ? '/년' : '/월') + (extra > 0 ? ' (기본 ' + teamWon(base) + '원 + 추가 ' + extra + '석 ' + teamWon(extra * seat) + '원)' : '');
+      return '구독 중 · 다음 결제일 ' + (o.paid_until || '-') + ' · 다음 결제 예정 ' + teamWon(total) + '원' + (yr ? '/년' : '/월') + (extra > 0 ? ' (기본 ' + teamWon(base) + '원 + 추가 ' + extra + '석 ' + teamWon(extra * seat) + '원)' : '');
     }
     async function loadTeamAdmin() {
       const box = document.getElementById('acc-team-admin'); box.classList.add('hidden'); box.textContent = '';
