@@ -93,6 +93,7 @@
   .nav .notes{flex:1;margin:0;font-size:12px;color:var(--mute)}
   .band{display:table;margin:0 auto 22px;max-width:100%;text-align:center;background:var(--sage);color:#065F46;border:1px solid #D1EFDF;border-radius:999px;padding:9px 20px;font-size:13.5px;font-weight:700}
   .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:16px;align-items:stretch}
+  @media(min-width:701px) and (max-width:1079px){.plans{grid-template-columns:repeat(6,minmax(0,1fr))}.plan{grid-column:span 2}.plan.team{grid-column:span 3}}   /* 요금제 5장: 넓으면 한 줄 · 중간이면 개인 3장 + 팀 2장 */
   .plan{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 16px 16px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04);cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
   .plan:hover{border-color:#86EFAC}
   .plan.sel{border:2px solid var(--brand);padding:27px 15px 15px;box-shadow:0 14px 28px -16px rgba(8,127,91,.5);background:#F3FBF7}
@@ -311,9 +312,12 @@
 
   // ── 요금제 (이름 · 정가 · 설명은 PC 프로그램과 같은 값: PlanCatalog · TrialModePolicy.StartPlanName/StartPlanBody/TeamRowText) ──
   const PLANS = [
-    { id: 'GENERAL', tier: 'GENERAL', name: '일반 (무료)', list: 0, body: '달력 · 일정 · 메모 · D-Day\n이 PC에만 저장\n무료 기간이 끝나도 계속 무료' },
+    { id: 'GENERAL', tier: 'GENERAL', name: '일반 (무료)', list: 0, body: '달력 · 일정 · 메모 · D-Day\n이 PC에만 저장 · 기간 없이 무료\n45일 무료 체험은 미포함' },
     { id: 'GENERAL_SYNC', tier: 'GENERAL_SYNC', name: '일반 (동기화)', list: 2990, body: '달력 · 일정 · 메모 · D-Day\n+ PC · 휴대폰 클라우드 동기화' },
-    { id: 'TAX_SYNC', tier: 'TAX_SYNC', name: '세무 (동기화)', list: 4990, body: '일반 기능 + 세무 일정 자동 표시 · 마감 알림 · 세무 · 급여 계산기\n+ PC · 휴대폰 클라우드 동기화', badge: '★ 모든 기능 체험' }
+    { id: 'TAX_SYNC', tier: 'TAX_SYNC', name: '세무 (동기화)', list: 4990, body: '일반 기능 + 세무 일정 자동 표시 · 마감 알림 · 세무 · 급여 계산기\n+ PC · 휴대폰 클라우드 동기화', badge: '★ 모든 기능 체험' },
+    // Office5 (132번 SQL · 2026-12-29): 고르면 서버가 결제 없이 45일 무료 팀(관리자 포함 5명)을 만들어요. tier = 팀이 쓰는 기능 · team = 서버로 보내는 팀 종류(team_kind)
+    { id: 'TEAM_GENERAL', tier: 'GENERAL_SYNC', team: 'TEAM_GENERAL', name: 'Office5 일반', list: 11900, body: '관리자 포함 5명 · 팀 일정 공유\n+ 모두 일반 (동기화)\n내가 관리자인 새 팀이 만들어져요' },
+    { id: 'TEAM_TAX', tier: 'TAX_SYNC', team: 'TEAM_TAX', name: 'Office5 세무', list: 19900, body: '관리자 포함 5명 · 팀 일정 공유\n+ 모두 세무 (동기화)\n내가 관리자인 새 팀이 만들어져요' }
   ];
   const TAX_CONSENT_VERSION = '2026-12-18';   // = TrialModePolicy.TaxConsentVersion (77번 SQL)
   const TAX_CONSENT_TITLE = '[필수] 제공 정보 및 계산 결과 참고용 안내 동의';
@@ -351,7 +355,7 @@
     const box = $('plans'); box.textContent = '';
     PLANS.forEach(p => {
       const el = document.createElement('div');
-      el.className = 'plan' + (p.id === st.plan ? ' sel' : ''); el.dataset.plan = p.id;
+      el.className = 'plan' + (p.team ? ' team' : '') + (p.id === st.plan ? ' sel' : ''); el.dataset.plan = p.id;
       el.setAttribute('role', 'radio'); el.setAttribute('aria-checked', String(p.id === st.plan)); el.tabIndex = 0;
       const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; el.appendChild(e); return e; };
       if (p.badge) add('span', 'badge', p.badge);
@@ -373,7 +377,7 @@
   function pickPlan(id) { if (st.plan !== id) { st.plan = id; renderPlans(); } }
   $('s2-band').innerHTML = '45일 무료 체험 기간에는 고른 요금제가 <strong>무료</strong>예요 · 카드 등록 없음';
   $('tax-consent-title').textContent = TAX_CONSENT_TITLE; $('tax-consent-text').textContent = TAX_CONSENT_TEXT;
-  $('s2-notes').textContent = '선택한 요금제는 45일 무료 체험 기간 동안 변경되지 않으니 신중히 선택해 주세요.\n무료 기간이 끝나면 어떤 요금제든 구독할 수 있어요.';
+  $('s2-notes').textContent = '선택한 요금제는 45일 무료 체험 기간 동안 변경되지 않으니 신중히 선택해 주세요.\n무료 기간이 끝나면 어떤 요금제든 구독할 수 있어요.\nOffice5는 끝나기 전에 관리자가 결제하면 팀이 이어지고, 결제하지 않으면 모두 팀에서 나가지고 팀 일정은 삭제돼요.';
   $('s2-notes').style.whiteSpace = 'pre-line';
   $('s2-prev').addEventListener('click', () => go(1));
   // 초대코드 칸: 건너뛰기로 왔으면 맨 위로 올려 강조 · 꼭 넣어야 함 / 요금제를 골랐으면 원래 자리(선택)
@@ -390,7 +394,7 @@
   });
   $('s2-next').addEventListener('click', () => {
     const p = planOf(st.plan);
-    if (p.tier === 'TAX_SYNC' && !$('agree-tax').checked) { $('s2-msg').textContent = '세무 (동기화)는 [필수] 참고용 안내에 동의해야 시작할 수 있어요.'; $('s2-msg').hidden = false; return; }
+    if (p.tier === 'TAX_SYNC' && !$('agree-tax').checked) { $('s2-msg').textContent = p.name + '는 [필수] 참고용 안내에 동의해야 시작할 수 있어요.'; $('s2-msg').hidden = false; return; }
     setSkip(false); go(3); if (!st.sent) setTimeout(() => $('auth-email').focus(), 50);
   });
 
@@ -539,6 +543,7 @@
     if (!st.skip) {   // 건너뛰기면 요금제를 보내지 않아요: 팀 요금제(Office5 일반 · 세무)는 초대코드의 팀이 정함 (92번 SQL)
       data.plan_choice = p.tier;
       if (p.tier === 'TAX_SYNC') data.tax_consent = TAX_CONSENT_VERSION;
+      if (p.team) data.team_kind = p.team;   // 132번 SQL: 메일 인증이 끝나면 서버가 45일 무료 팀을 만듦 (초대코드로 합류하면 만들지 않음)
     }
     if (tc) data.invite_code = tc;
     const r = await post('/auth/v1/signup', { email, password: pw, data });
@@ -657,7 +662,7 @@
     const p = planOf(st.plan);
     $('sum-email').textContent = (j.user && j.user.email) || st.email;
     $('sum-plan').textContent = p.name;
-    $('sum-fixed').textContent = '고른 요금제는 ' + FREE_PERIOD + ' 동안 바뀌지 않아요 · 자동 결제 없음';
+    $('sum-fixed').textContent = p.tier === 'GENERAL' ? '기간 없이 계속 무료 · 자동 결제 없음' : '고른 요금제는 ' + FREE_PERIOD + ' 동안 바뀌지 않아요 · 자동 결제 없음';   // 일반 (무료)는 체험 기간을 보여 주지 않음 (2026-12-29)
     if (st.skip) { $('sum-plan-row').hidden = true; $('sum-fixed').hidden = true; }   // 건너뛰기: 팀에 들어간 뒤 그 팀 요금제를 보여 줌
     const team = $('sum-team'); team.hidden = true;
     $('sum-back-hi').textContent = RETURNING_GREETING; $('sum-back-txt').textContent = RETURNING_TRIAL_NOTICE + '\n\n' + BACKUP_NOTICE;
@@ -665,17 +670,18 @@
     $('sum-first-row').hidden = true; $('sum-trial-end').hidden = true; $('sum-changed').hidden = true;
     $('sub-btn').hidden = !st.returning;
     go(4);
-    let joined = false;
+    let joined = false, trialOver = false;
     const showJoinInfo = info => {   // 재가입 회원: 최초 가입일 · 체험 상태 (108번 SQL · 못 읽으면 위 안내만)
       if (!info || typeof info !== 'object' || info.returning !== true) return;
       st.returning = true; $('sum-back').hidden = false; $('sub-btn').hidden = false;
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(info.first_signup || ''))) { $('sum-first').textContent = info.first_signup; $('sum-first-row').hidden = false; }
       if (joined || st.skip) return;   // 초대코드로 팀에 들어가면 팀 요금제가 우선 (아래 팀 결과 그대로)
       if (info.trial_over === true) {
+        trialOver = true;
         $('sum-changed').textContent = '선택하신 요금제(' + p.name + ')가 재가입 회원으로 확인되어 일반 (무료) 요금제로 변경되었습니다.';
         $('sum-changed').hidden = false;
         $('sum-plan').textContent = planOf('GENERAL').name; $('sum-fixed').hidden = true;
-      } else if (/^\d{4}-\d{2}-\d{2}$/.test(String(info.trial_end || ''))) {
+      } else if (p.tier !== 'GENERAL' && /^\d{4}-\d{2}-\d{2}$/.test(String(info.trial_end || ''))) {
         $('sum-trial-end').textContent = '무료 체험 마지막 날: ' + info.trial_end + ' (처음 가입한 날 기준)';
         $('sum-trial-end').hidden = false;
       }
@@ -697,6 +703,15 @@
       team.hidden = false;
     }
     showJoinInfo(await infoP);   // 팀 결과를 본 뒤 (팀에 들어갔으면 요금제 변경 줄은 안 보임)
+    if (p.team && !st.skip && !joined && !trialOver && j.access_token) {   // Office5 를 고름: 만들어진 팀의 초대코드 (132번 SQL)
+      const o = await post('/rest/v1/rpc/team_overview', {}, j.access_token);
+      const t = o.ok && o.json && typeof o.json === 'object' && o.json.role === 'admin' ? o.json : null;
+      const text = t && /^[2-9A-Z]{8}$/.test(String(t.code || ''))
+        ? p.name + ' 팀을 만들었어요. 초대코드: ' + t.code.slice(0, 4) + '-' + t.code.slice(4) + '\n직원은 가입할 때나 [내 계정] · PC 프로그램에서 이 코드를 넣으면 합류해요 (관리자 포함 5명까지).\n코드는 PC 프로그램의 계정 메뉴 [Office5 관리자…]에서 다시 볼 수 있어요.'
+        : '팀이 만들어졌는지 확인하지 못했어요.\nPC 프로그램에 로그인한 뒤 계정 메뉴의 [Office5 관리자…]에서 팀과 초대코드를 확인해 주세요.';
+      team.textContent = team.hidden ? text : team.textContent + '\n\n' + text;   // 넣은 초대코드로 합류하지 못한 안내가 있으면 그 아래에
+      team.hidden = false;
+    }
   }
   $('dl-btn').href = C.downloadUrl || 'index.html#download';
 
