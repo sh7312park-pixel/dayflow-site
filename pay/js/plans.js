@@ -72,21 +72,12 @@ export function withPeriod(q, data) {
 }
 
 /** 무료 체험 중에 결제할 때의 한 줄 (체험이 아니면 빈 글): 비동기화 요금제는 체험을 다 쓴 뒤 시작 · 동기화 요금제는 바로 시작하고 체험은 끝남.
- *  단, 베타 기간(~2027-03-31)에는 서버(68번)가 동기화 요금제도 체험을 다 쓴 뒤(4월 1일)부터 시작해요 → 서버가 준 시작일이 오늘보다 뒤면 그렇게 안내 */
-function trialText(q, now = Date.now(), betaSync = false) {
+ *  단, 서버(109번)가 동기화 요금제도 체험을 다 쓴 다음 날부터 시작하게 했으면(= 서버가 준 시작일이 오늘보다 뒤면) 그렇게 안내 */
+function trialText(q, now = Date.now()) {
   if (!q.exact || !q.trialDays) return "";
-  // 베타 기간에 동기화를 켜 둔 체험 계정이 동기화 없는 요금제를 고르면: 결제하면 베타 동기화가 바로 꺼져요 (앱이 ?betasync=1 로 알려 줌 · 2026-12-17)
-  const loss = betaSync && !q.plan.sync && ymd(todayKST(now)) <= BETA_LAST_DAY ? BETA_SYNC_LOSS : "";
   const kept = !q.trialDropped && (!q.plan.sync || (q.period && q.period.start > todayKST(now)));   // 112번: 체험 중 즉시 전환은 남은 체험이 끝나요
-  return loss + (kept ? "남은 무료 체험 " + q.trialDays + "일을 그대로 다 쓴 뒤에 시작돼요. " : "결제하면 오늘부터 바로 시작되고, 남은 무료 체험 " + q.trialDays + "일은 끝나요. ");
+  return (kept ? "남은 무료 체험 " + q.trialDays + "일을 그대로 다 쓴 뒤에 시작돼요. " : "결제하면 오늘부터 바로 시작되고, 남은 무료 체험 " + q.trialDays + "일은 끝나요. ");
 }
-/** 베타 마지막 날 (앱 BetaConfig.End · 서버 beta_end() 와 같음) */
-export const BETA_LAST_DAY = "2027-03-31";
-/** 베타 동기화를 켠 체험 계정이 동기화 없는 요금제를 결제할 때의 안내 (앱 SubscribeWindow.BetaSyncLossNote 와 같은 뜻) */
-export const BETA_SYNC_LOSS = "지금 결제하면 3월 31일까지 쓰던 베타 동기화가 바로 꺼져요. 요금은 4월 1일부터 시작해서 3월 31일에 결제해도 손해가 없어요. ";
-/** 앱이 알려 준 '베타 동기화를 켜 둔 체험 계정' 표시 (?betasync=1 · 표시용) */
-export const parseBetaSync = (params) => params.get("betasync") === "1";
-
 /** 110번 SQL: 서버 미리 보기가 '전환 시점을 고를 수 있는 결제'라고 알려 줬는지 (다른 요금제 · 유료 이용 중이거나 무료 체험 중 · 111번부터 Office5 포함) */
 export const switchOffered = (pv) => !!pv && (pv.switch_mode === "now" || pv.switch_mode === "later");
 /** 전환 시점이 '종료 후'인데 유료 이용 중이라 오늘 결제하고 다음 기간부터 바뀌는 결제인지 */
@@ -245,7 +236,7 @@ function receiptInfoBase(res, q) {
  *  · 1개월 이용권: 오늘 한 번만 결제 · 다음 자동 결제 없음
  * 표시용이에요 — 실제 청구 여부 · 금액은 서버가 정해요.
  */
-export function confirmInfo(current, q, pv = null, betaSync = false) {
+export function confirmInfo(current, q, pv = null) {
   if (!q) return null;
   const p = q.plan, once = q.once, now = changesNow(pv), scheduled = !!current && !once && !now && !scheduledPaid(pv);   // 110번: 다른 요금제를 '종료 후 전환'으로 고르면 오늘 결제해요
   const dot = (s) => String(s).replace(/-/g, ".");
@@ -256,7 +247,7 @@ export function confirmInfo(current, q, pv = null, betaSync = false) {
   let next, note;
   if (once) {
     next = "없음 (자동 결제 안 함)";
-    note = trialText(q, Date.now(), betaSync) + (now ? "새 요금제의 마지막 날은 " + dot(pv.end) : "이용 기간은 " + dotted(q.period.start) + " ~ " + dotted(q.period.end)) + "이에요. 끝나면 무료(일반)로 바뀌고, 계속 쓰려면 다시 결제해 주세요.";
+    note = trialText(q) + (now ? "새 요금제의 마지막 날은 " + dot(pv.end) : "이용 기간은 " + dotted(q.period.start) + " ~ " + dotted(q.period.end)) + "이에요. 끝나면 무료(일반)로 바뀌고, 계속 쓰려면 다시 결제해 주세요.";
   } else if (scheduled) {
     next = (current.until ? dot(current.until) + (due && due !== "오늘" + PAY_AT ? "" : PAY_AT) : "지금 이용 기간 마지막 날" + PAY_AT) + " · " + won(q.amount);
     note = current.code === q.code
@@ -267,7 +258,7 @@ export function confirmInfo(current, q, pv = null, betaSync = false) {
     note = null;   // 남은 금액 · 더해지는 날 안내는 아래 change-note 가 해요
   } else {
     next = dotted(q.period.end) + PAY_AT + " · " + won(q.amount);
-    note = trialText(q, Date.now(), betaSync) + "이용 기간은 " + dotted(q.period.start) + " ~ " + dotted(q.period.end) + "이에요. " + CANCEL_DEADLINE + (q.exact ? "" : " 날짜는 오늘 결제한다고 가정한 안내예요.");
+    note = trialText(q) + "이용 기간은 " + dotted(q.period.start) + " ~ " + dotted(q.period.end) + "이에요. " + CANCEL_DEADLINE + (q.exact ? "" : " 날짜는 오늘 결제한다고 가정한 안내예요.");
   }
   return { plan: p.name + " (" + p.subtitle + ")", cycle, amount, amountSub, next, note, scheduled };
 }

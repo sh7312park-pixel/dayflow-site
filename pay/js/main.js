@@ -1,5 +1,5 @@
 // 결제 페이지 진입점: 상태 보관 · 화면(ui.js)과 결제(payment.js) · 서버(api.js) 연결.
-import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, dueToday, PAY_AT, withPeriod, parseBetaSync, serverTier, fullName,
+import { PLANS, DEFAULT_PLAN, isOffered, quote, parseSeats, setOffice5Extra, yearlyBenefit, won, parseCurrent, receiptInfo, changeNoteText, payLineText, confirmInfo, changesNow, dayAfter, dueToday, PAY_AT, withPeriod, serverTier, fullName,
   isOffice5, switchOffered, scheduledPaid, switchSubText, switchNoteText, nowAskText } from "./plans.js";
 import * as api from "./api.js";
 import * as ui from "./ui.js";
@@ -31,13 +31,6 @@ const CURRENT = CARD_CHANGE ? null : (() => {
   if (RETURNED) return parseCurrent(new URLSearchParams(api.session.get("cur") || ""));
   api.session.del("cur");
   return null;
-})();
-// 앱이 알려 준 '베타 동기화를 켜 둔 체험 계정' (표시용 — 동기화 없는 요금제를 고르면 결제 전 안내). 토스 창에서 돌아와도 같게 이 탭에 적어 둬요
-const BETA_SYNC = CARD_CHANGE ? false : (() => {
-  if (parseBetaSync(params)) { api.session.set("bsync", "1"); return true; }
-  if (RETURNED) return api.session.get("bsync") === "1";
-  api.session.del("bsync");
-  return false;
 })();
 const handedAt = () => Number(api.session.get("hat"));   // 앱에서 넘어와 로그인한 시각 (이 탭에만)
 const EXPIRED_MSG = "결제창을 연 지 10분이 지났어요. 다른 계정으로 결제되지 않도록, DayFlow 앱의 구독 창에서 결제창을 다시 열어 주세요.";
@@ -100,7 +93,7 @@ function refresh() {
     ui.renderCycle(state.months, state.kind, askMonthly ? quote(state.tier, 1, true).amount : null, gift, PLANS[state.tier]);
     const shown = withPeriod(curQuote(), pre.data);   // 서버가 계산한 이용 기간 (체험 중이면 체험 다음 날부터 등)
     ui.renderSummary(shown, pv ? pv.end.replace(/-/g, ".") : null, gift.text);
-    ui.renderConfirm(confirmInfo(CURRENT, shown, pv || pre.data, BETA_SYNC), shown, !!pv);
+    ui.renderConfirm(confirmInfo(CURRENT, shown, pv || pre.data), shown, !!pv);
     $("sec-methods").hidden = !isOnce();   // 결제 수단은 1개월 이용권(간편결제를 고를 수 있음)일 때만 보여요 — 정기결제는 카드만이라 고를 게 없어요
     $("yearly-note").hidden = isOnce() || state.months !== 12;   // 연간 구독: 중도 해지 환불 기준
     $("monthly-note").hidden = !$("yearly-note").hidden;
