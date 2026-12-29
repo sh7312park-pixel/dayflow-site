@@ -204,6 +204,13 @@
 </header>
 
 <main>
+  <!-- 새 가입 스위치가 꺼져 있을 때 (서버 130번 SQL · app_status 의 signup_open) -->
+  <section class="card" id="s-closed" hidden>
+    <h1>가입 준비 중</h1>
+    <p class="lead">지금은 새 가입을 받지 않아요. 정식으로 열리면 이 페이지에서 가입할 수 있어요.<br>이미 가입한 계정은 앱에서 그대로 로그인할 수 있어요.</p>
+    <a class="btn main block" href="index.html" style="margin-top:24px">홈페이지로 가기</a>
+  </section>
+
   <!-- STEP.1 약관 동의 -->
   <section class="card" id="s1">
     <h1>약관 동의</h1>
@@ -414,6 +421,7 @@
   }
   const NOT_CONFIRMED = '이메일 인증이 아직 끝나지 않았어요.\n[인증 메일 다시 받기]를 눌러 메일로 받은 6자리 코드를 입력해 주세요.';
   const NOT_REGISTERED = '가입된 이메일이 아니에요.\n먼저 [회원가입]을 해 주세요.';
+  const CLOSED_MSG = '지금은 새 가입을 받지 않아요.\n정식으로 열리면 이 페이지에서 가입할 수 있어요.';
   const LIMITED = '확인 요청이 너무 많아요. 잠시(몇 분) 뒤에 다시 시도해 주세요.';
   const EMAIL_FORMAT_MSG = '이메일 형식이 맞지 않아요. 예) abc@example.com  (****@***.*** 모양)';
   function errText(r) {
@@ -424,7 +432,7 @@
     if (code === 'email_not_confirmed') return NOT_CONFIRMED;
     if (code === 'weak_password') return '비밀번호가 너무 쉬워요. 더 길고 복잡하게 만들어 주세요.';
     if (code === 'user_already_exists' || code === 'email_exists') return '이미 가입된 이메일이에요. 로그인하거나 비밀번호를 다시 정해 주세요.';
-    if (code === 'signup_disabled') return '지금은 새로 가입할 수 없어요.';
+    if (code === 'signup_disabled' || /새 가입을 받지 않아요/.test(m)) return CLOSED_MSG;
     if (code === 'email_address_invalid' || code === 'email_address_not_authorized') return '이 주소로는 메일을 보낼 수 없어요.\n이메일 주소를 확인해 주세요.';
     if (code === 'user_banned') return '이용이 정지된 계정이에요.\n고객센터에 문의해 주세요.';
     if (/^Error sending/i.test(m)) return '메일을 보내지 못했어요. 이메일 주소를 확인해 주세요.\n주소가 맞으면 잠시 뒤 다시 시도하거나 문의해 주세요.';
@@ -718,6 +726,11 @@
   }));
 
   renderPlans(); syncAgree(); go(1);
+  // 새 가입이 닫혀 있으면 입력을 받기 전에 알려요. 확인하지 못하면 그대로 두고, 마지막에 서버가 거절해요
+  post('/rest/v1/rpc/app_status', {}).then(r => {
+    if (!r.ok || !r.json || r.json.signup_open !== false) return;
+    ['s1', 's2', 's3', 's4', 'steps'].forEach(id => { $(id).hidden = true; }); $('s-closed').hidden = false;
+  });
   window.dfSignup = { go, pickPlan, get state() { return st; } };   // 점검용
 })();
 </script>
