@@ -91,6 +91,9 @@
   .btn.line:hover{background:#F8FAFC}
   .btn.block{width:100%}
   .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px}
+  .rules{width:fit-content;max-width:100%;margin:12px auto 16px;padding-left:18px;list-style:disc;text-align:left;font-size:13.5px;line-height:1.75;color:var(--sub)}
+  .rules b{color:var(--ink)}
+  @media (max-width:420px){.rules{font-size:12.5px;padding-left:15px}}
   .nav .notes{flex:1;margin:0;font-size:12px;color:var(--mute)}
   .band{display:table;margin:0 auto 22px;max-width:100%;text-align:center;background:var(--sage);color:#065F46;border:1px solid #D1EFDF;border-radius:999px;padding:9px 20px;font-size:13.5px;font-weight:700}
   .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:16px;align-items:stretch}
@@ -225,6 +228,7 @@
   <section class="card wide" id="s2" hidden>
     <h1>사용할 요금제를 선택해 주세요</h1>
     <p class="band" id="s2-band"></p>
+    <ul class="rules" id="s2-rules"><li><b>무료 체험</b>: 45일 이용 가능 (처음 가입한 날부터)</li><li><b>요금 전환</b>: 체험 중 · 일반 (무료) 모두 구독 후 가능</li></ul>
     <div class="skipbox"><button type="button" class="btn line" id="s2-skip">팀 초대코드를 받으셨나요? (요금제 선택 건너뛰기)</button></div>
     <div class="plans" id="plans" role="radiogroup" aria-label="요금제"></div>
     <div class="consent" id="tax-consent" hidden>
@@ -378,7 +382,7 @@
   function pickPlan(id) { if (st.plan !== id) { st.plan = id; renderPlans(); } }
   $('s2-band').innerHTML = '45일 무료 체험 기간에는 고른 요금제가 <strong>무료</strong>예요 · 카드 등록 없음';
   $('tax-consent-title').textContent = TAX_CONSENT_TITLE; $('tax-consent-text').textContent = TAX_CONSENT_TEXT;
-  $('s2-notes').textContent = '선택한 요금제는 45일 무료 체험 기간 동안 변경되지 않으니 신중히 선택해 주세요.\n무료 기간이 끝나면 어떤 요금제든 구독할 수 있어요.\nOffice5는 끝나기 전에 관리자가 결제하면 팀이 이어지고, 결제하지 않으면 모두 팀에서 나가지고 팀 일정은 삭제돼요.';
+  $('s2-notes').textContent = '선택한 요금제는 45일 무료 체험 기간 동안 변경되지 않으니 신중히 선택해 주세요.\nOffice5는 끝나기 전에 관리자가 결제하면 팀이 이어지고, 결제하지 않으면 모두 팀에서 나가지고 팀 일정은 삭제돼요.';
   $('s2-notes').style.whiteSpace = 'pre-line';
   $('s2-prev').addEventListener('click', () => go(1));
   // 초대코드 칸: 건너뛰기로 왔으면 맨 위로 올려 강조 · 꼭 넣어야 함 / 요금제를 골랐으면 원래 자리(선택)
